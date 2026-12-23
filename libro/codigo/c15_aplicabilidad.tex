@@ -1,0 +1,22 @@
+\begin{codigo}
+cv, g = esquemas["Entidades completas"]; Z = (mun[propias].values - mun[propias].values.mean(0)) / mun[propias].values.std(0)
+imp = bosque().fit(Z, y).feature_importances_; Zi = Z * imp; m = Zi[rng.choice(len(Zi), 1000)]
+base = np.linalg.norm(m[:500] - m[500:], axis=1).mean(); e, di = np.zeros(len(y)), np.zeros(len(y))
+for tr, te in cv.split(Z, y, g):
+    e[te] = bosque().fit(Z[tr], y[tr]).predict(Z[te]); di[te] = cKDTree(Zi[tr]).query(Zi[te])[0] / base
+q3, q1 = np.percentile(di, [75, 25]); lim = q3 + 1.5 * (q3 - q1)
+print(f"Umbral del índice de disimilitud: {lim:.3f}; fuera del área de aplicabilidad: {(di > lim).sum()} municipios ({(di > lim).mean():.1%})")
+print(f"RECM dentro {recm(y[di <= lim], e[di <= lim]):.3f}; fuera {recm(y[di > lim], e[di > lim]):.3f}")
+print(pd.Series((y - e)**2).groupby(pd.qcut(di, 5, labels=["Q1 (parecidos)", "Q2", "Q3", "Q4", "Q5 (raros)"]), observed=True).mean().pow(.5).round(3).to_string())
+raros = mun.assign(di=di).nlargest(5, "di"); print("Más disimiles:", ", ".join(raros.municipio))
+\end{codigo}
+\begin{salida}
+Umbral del índice de disimilitud: 0.345; fuera del área de aplicabilidad: 100 municipios (4.1%)
+RECM dentro 0.731; fuera 1.092
+Q1 (parecidos)    0.615
+Q2                0.672
+Q3                0.745
+Q4                0.759
+Q5 (raros)        0.920
+Más disimiles: Batopilas de Manuel Gómez Morín, Cochoapa el Grande, Santa María la Asunción, San Miguel Santa Flor, Riva Palacio
+\end{salida}

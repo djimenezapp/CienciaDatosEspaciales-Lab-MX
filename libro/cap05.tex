@@ -1,0 +1,159 @@
+\chapter{Autocorrelación local: LISA y puntos calientes}
+\begin{objetivos}
+\item Descomponer el índice de Moran en contribuciones locales.\index{moran, indice de@Moran, índice de}
+\item Clasificar unidades en los cuatro tipos de asociación.
+\item Corregir por comparaciones múltiples y usar bien el valor $p$ de la biblioteca.
+\item Distinguir LISA de la estadística $G_i^*$.\index{getis-ord, estadistica de@Getis-Ord, estadística de}\index{lisa@LISA}
+\item Reconocer que un foco localiza valores altos, pero no demuestra una causa local.\index{focos}
+\end{objetivos}
+El índice global confirmó que la mortalidad registrada está agrupada. Para actuar hace falta saber en qué lugares. Este capítulo localiza los focos y dedica buena parte a evitar los falsos.
+
+\section{El índice local}
+Anselin~\cite{anselin} llamó LISA (\emph{local indicators of spatial association}) a las estadísticas que cumplen dos requisitos: miden el agrupamiento alrededor de cada unidad, y su suma es proporcional a un índice global. El primero sirve para localizar focos; el segundo, para saber qué unidades sostienen el resultado global. Con valores estandarizados $z_i$ (media 0, desviación 1) y pesos por filas, el Moran local es
+\[
+I_i=z_i\sum_j w^*_{ij}z_j,\qquad \frac1n\sum_i I_i=I .
+\]
+Es el producto del valor de la unidad por el promedio de sus vecinos. El signo de cada factor define cuatro tipos:
+
+\begin{table}[htbp]\centering\small
+\caption{Los cuatro tipos de asociación local.}
+\begin{tabularx}{\linewidth}{@{}l c c Y@{}}\toprule
+\textbf{Tipo} & \textbf{Unidad} & \textbf{Vecinos} & \textbf{Lectura}\\\midrule
+Alto-Alto & $+$ & $+$ & Foco de valores altos\\
+Bajo-Bajo & $-$ & $-$ & Foco de valores bajos\\
+Alto-Bajo & $+$ & $-$ & Atípico: alto entre bajos\\
+Bajo-Alto & $-$ & $+$ & Atípico: bajo entre altos\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{amano}
+En la malla de $3\times3$, la desviación estándar es $\sqrt{47.556/9}=2.299$. Para la celda 1:
+\begin{itemize}
+\item $z_1=3.778/2.299=1.643$.
+\item Sus vecinas son 2 y 4, con $z_2=1.208$ y $z_4=0.773$; el promedio es $0.991$.
+\item $I_1=1.643\times0.991=1.63$, del tipo Alto-Alto.
+\end{itemize}
+Para la celda 3, $z_3=-0.532$ y el promedio de sus vecinas es $0.121$: $I_3=-0.06$, Bajo-Alto, aunque tan cerca de cero que no dice nada.
+\end{amano}
+
+\cod{05_mano}{Los nueve índices locales y su promedio.}
+
+El promedio es 0.5434, el mismo $I$ global con pesos por filas del capítulo 4.
+
+\subsection{La versión local de Geary}
+La misma idea se aplica al índice de Geary, con diferencias en lugar de productos:\index{geary, indice de@Geary, índice de}
+\[
+c_i=\sum_j w^*_{ij}(z_i-z_j)^2 .
+\]
+Un valor cercano a cero indica que la unidad se parece a sus vecinas; uno grande, que se distingue de ellas. Para la celda 1, $c_1=\frac{(1.643-1.208)^2+(1.643-0.773)^2}{2}=0.47$.
+\cod{05_geary}{Geary local y su relación con el índice global.}
+La celda 3 tiene el valor más alto: vale 3 y colinda con un 7. El Moran local de esa celda era casi cero y no lo mostraba.
+
+\section{Significancia local}
+Para cada unidad se hace una \emph{permutación condicional}: se deja fijo su valor y se eligen al azar los de sus vecinos entre los del resto del mapa. Si el promedio observado de los vecinos es extremo frente a esos sorteos, el índice local es significativo.\index{permutacion@permutación}
+
+Anselin comprobó por simulación que la distribución normal no es una buena aproximación en este caso, porque las colas del índice local son más pesadas, y recomendó la permutación.
+
+Hay dos detalles que cambian el mapa.
+
+\textbf{Una o dos colas.} La biblioteca \texttt{esda} devuelve en \texttt{p\_sim} la proporción de la cola \emph{más pequeña}. Al buscar focos altos y bajos a la vez, la prueba es de dos colas y ese valor debe duplicarse. Usarlo directamente con 0.05 equivale a trabajar al 10\,\%.
+
+\textbf{Comparaciones múltiples.} Se hace una prueba por municipio. Con 2\,456 pruebas al 5\,\%, se esperan unos 123 hallazgos aunque no exista ningún foco. Hay dos correcciones comunes:
+\begin{itemize}
+\item \emph{Bonferroni}: exige $p<0.05/n$. Controla la probabilidad de cometer un solo error y es muy estricta.\index{bonferroni@Bonferroni}
+\item \emph{Tasa de falsos descubrimientos} (FDR) de Benjamini y Hochberg~\cite{bh}: ordena los valores $p$ y busca el mayor $k$ tal que $p_{(k)}\le \alpha k/n$. Controla la proporción esperada de errores entre lo que se declara significativo~\cite{castro}.\index{fdr@FDR}
+\end{itemize}
+
+\cod{05_lisa}{Municipios significativos según el criterio.}
+
+\figura[1]{f05_lisa}{Asociación local de la mortalidad registrada, sin corrección y con FDR del 5\,\%.}
+
+\begin{interpretacion}Sin corregir hay 592 municipios significativos; con FDR quedan 172. El cero de Bonferroni no indica ausencia de focos: exige $p<0.00002$, y con 9\,999 permutaciones el menor valor de dos colas es 0.0002. La prueba no puede alcanzar ese umbral. Harían falta unas cien mil permutaciones.\end{interpretacion}
+
+\section{¿Qué produce el puro azar?}
+Para comprobar la corrección, barajamos la mortalidad entre municipios cien veces. En esos mapas no hay focos: todo lo que se marque es falso.
+
+\cod{05_azar}{Falsos focos en cien mapas barajados.}
+
+Sin duplicar el valor $p$, un mapa sin ningún patrón muestra 244 municipios ``significativos''. Con dos colas son 122, el 5\,\% esperado. Con FDR no aparece ninguno en cien mapas. El control es incluso más estricto que el 5\,\% nominal, en parte porque los valores $p$ por permutación avanzan en escalones.
+
+\begin{ideaclave}Antes de creer en un mapa de focos, produzca el mismo mapa con los datos barajados. Si se parecen, el foco es del método.\end{ideaclave}
+
+\section{Focos sin causa local}
+La prueba anterior compara contra un mapa \emph{sin ninguna} autocorrelación. Pero en el capítulo 4 vimos que la mortalidad sí la tiene en todo el país. ¿Qué pasa si un mismo proceso, igual en todas partes, produce valores parecidos entre vecinos?\index{autocorrelacion espacial@autocorrelación espacial}
+
+Lo simulamos con $x=\rho Wx+\varepsilon$, donde $\varepsilon$ es ruido independiente. Ningún municipio es especial: las reglas son idénticas en todo el mapa.
+\cod{05_sar}{Focos en procesos homogéneos con autocorrelación creciente (promedio de 25 mapas).}
+\figura[1]{f05_sar}{Dos mapas simulados con reglas iguales en todo el país y los focos que detecta LISA con FDR del 5\,\%. Izquierda, sin dependencia; derecha, $\rho=0.9$.}
+
+\begin{interpretacion}Con $\rho=0.9$ aparecen en promedio 390 focos \emph{después} de corregir con FDR, más del doble de los 172 que tiene la mortalidad real. La corrección no falla: esos grupos de valores altos existen en cada mapa simulado. Lo que no existe es una causa local que los explique; si el proceso se repitiera, saldrían en otro lugar.\end{interpretacion}
+
+Anselin ya advertía que la autocorrelación global altera la distribución de los índices locales y que conviene examinarla primero. La simulación muestra que ni la permutación ni FDR eliminan ese efecto. Un foco responde a la pregunta ``¿dónde se juntaron los valores altos?''. No responde a ``¿qué tiene de especial este lugar?''. Para la segunda se necesita más evidencia: que el foco persista en el tiempo (capítulo 19), que siga ahí después de considerar las explicativas (capítulo 7) o que el riesgo se mantenga alto en un modelo que incluya la dependencia (capítulo 10).\index{dependencia espacial}
+
+\section{Quién sostiene el índice global}
+El segundo requisito de un LISA tiene un uso propio. Como el promedio de los $I_i$ es $I$, los valores extremos señalan las unidades que más influyen en él. La regla habitual marca las que se alejan más de dos desviaciones estándar del promedio. No es una prueba de significancia, sino un aviso para revisar.
+
+En el ejemplo original, con conflictos en 42 países africanos, $I=0.417$. Dos países, Sudán y Egipto, rebasaban ese límite, y al quitarlos el índice bajó a 0.254. Seguía siendo significativo, pero era otro resultado.
+\cod{05_influencia}{Municipios con mayor peso en el índice global.}
+
+Con el logaritmo, 61 municipios (2.5\,\%) aportan 39\,\% de la suma, y los tres mayores son de los Altos de Chiapas, con mortalidad registrada muy baja. Sin los 61, el índice baja de 0.61 a 0.50: el agrupamiento no depende de ellos, aunque sí su magnitud. Con la tasa sin transformar ocurre lo contrario y el índice \emph{sube}, porque los valores extremos inflan la varianza, que está en el denominador. Un dato de este tipo también puede ser un error de captura o una vecindad mal construida, y conviene revisarlo antes de interpretarlo.
+
+\section{Dónde están y qué significan}
+Con los focos ya filtrados, contamos cuántos hay por entidad. Para interpretarlos agregamos una variable del sistema de vigilancia: las personas evaluadas por cada 100 mil habitantes.
+\cod{05_donde}{Entidades con más municipios en cada tipo.}
+
+Los focos altos están en el Valle de México, Hidalgo, Sonora y Yucatán. El foco bajo más grande está en Chiapas, con 70 municipios.
+
+Sería fácil escribir que Chiapas ``resistió mejor'' la pandemia. El dato de pruebas invita a otra lectura: en los municipios Bajo-Bajo se evaluó a unas 2\,300 personas por cada 100 mil habitantes; en los Alto-Alto, a 8\,700, casi cuatro veces esa cifra. (Esa variable existe solo para los municipios con 30 casos o más, así que la diferencia real puede ser mayor.) El foco de mortalidad baja es también un foco de \emph{poca detección}. Con estos datos no es posible separar cuánto corresponde a cada causa, y así debe informarse.\index{deteccion, sesgo de@detección, sesgo de}
+
+\section{La estadística $G_i^*$}
+Getis y Ord~\cite{getis,ordgetis} proponen otra pregunta: ¿es alta la suma de los valores en la vecindad de $i$, incluida la propia unidad? En su forma simple,
+\[
+G_i^*=\frac{\sum_j w_{ij}y_j}{\sum_j y_j},
+\]
+que después se estandariza. Un valor alto y significativo es un \emph{punto caliente}; uno bajo, un \emph{punto frío}. No distingue atípicos.
+
+\cod{05_gi}{Comparación de $G_i^*$ con LISA.}
+
+Los dos métodos coinciden en todos los focos Alto-Alto y Bajo-Bajo. No es casualidad: en la permutación condicional lo único que cambia es la suma de los vecinos, que es la misma en ambas estadísticas. Difieren en los atípicos: $G_i^*$ clasifica como caliente al municipio Bajo-Alto, porque su entorno es alto, y como fríos a los cuatro Alto-Bajo. Si la decisión es sobre zonas completas, $G_i^*$ basta; si interesan los municipios que se apartan de su entorno, conviene LISA.
+
+\section{Cómo informar un mapa de focos}
+\begin{enumerate}
+\item Variable, periodo y unidad.
+\item Matriz de pesos y estandarización.
+\item Número de permutaciones, prueba de una o dos colas y corrección.
+\item Cuántas unidades resultaron significativas sin corregir y corregidas.
+\item Qué parte del patrón puede venir de la forma en que se midió.
+\end{enumerate}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Usar \texttt{p\_sim} de \texttt{esda} como si fuera de dos colas.
+\item Colorear los cuatro cuadrantes sin filtrar por significancia.
+\item Aplicar Bonferroni con pocas permutaciones y concluir que no hay focos.
+\item Leer ``no significativo'' como ``valor normal'' o ``sin riesgo''.
+\item Interpretar un foco bajo como éxito sin revisar la detección.
+\item Suponer que todo foco tiene una causa local: un proceso homogéneo con dependencia también los produce.
+\item Tomar el borde coloreado como límite exacto del foco: LISA señala el centro de una vecindad.
+\end{itemize}
+
+\section{Resumen}
+El Moran local reparte el índice global entre las unidades y las clasifica en cuatro tipos. Su lectura exige una prueba de dos colas y una corrección por comparaciones múltiples; en México, eso redujo los municipios significativos de 592 a 172. $G_i^*$ da un resultado casi igual, sin distinguir atípicos. Los focos bajos coinciden con una menor detección, por lo que describen el registro tanto como la enfermedad. Además, donde hay autocorrelación global los focos aparecen aunque ningún lugar sea especial: localizan, no explican.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule $I_9$ en la malla de $3\times3$ y clasifique la celda.
+\item Cinco pruebas dan $p=0.001,\ 0.012,\ 0.014,\ 0.04$ y $0.30$. ¿Cuántas son significativas al 5\,\% sin corregir, con Bonferroni y con FDR?
+\item ¿Cuántas permutaciones se necesitan para que una prueba de dos colas pueda pasar el umbral de Bonferroni con 2\,456 unidades?
+\item Un municipio sale Bajo-Alto en un mapa de mortalidad. Proponga dos explicaciones y diga qué dato pediría para distinguirlas.
+\item Calcule el Geary local $c_9$ y compárelo con $c_3$.
+\item Cinco unidades tienen $I_i=0.2,\ 0.1,\ 0.3,\ 0.2$ y $3.2$. ¿Cuánto vale $I$? ¿Qué parte de la suma aporta la última?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita el LISA solo con los municipios de Oaxaca. ¿Conservan su clasificación nacional? Explique la diferencia.
+\item Cambie la matriz por 6 vecinos más cercanos y cuente cuántos municipios cambian de categoría.
+\item Calcule el LISA de \texttt{evaluadas\_100k} en los municipios con dato y compárelo con el de mortalidad.
+\end{enumerate}
+\material{05\_autocorrelacion\_local\_lisa\_y\_puntos\_calientes.ipynb}

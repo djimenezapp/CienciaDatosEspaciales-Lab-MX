@@ -1,0 +1,24 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from libpysal.weights import Queen
+
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+mun["y"] = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion)
+def z(v): return (v - v.mean()) / v.std()
+mun["marg"] = z(-mun.im_2020)                                          # mayor = más marginado
+mun["dens"] = z(np.log(mun.poblacion / (mun.area / 1e6)))              # habitantes por km²
+mun["rural"] = z(mun.rural)
+mun["prueba"] = z(np.log(1e5 * (mun.negativos + 1) / mun.poblacion))   # pruebas negativas por 100 mil
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); w.transform = "r"
+print(mun[["y", "marg", "dens", "rural", "prueba"]].corr().round(2).to_string())
+\end{codigo}
+\begin{salida}
+           y  marg  dens  rural  prueba
+y       1.00 -0.60  0.06  -0.35    0.52
+marg   -0.60  1.00 -0.26   0.59   -0.55
+dens    0.06 -0.26  1.00  -0.50    0.23
+rural  -0.35  0.59 -0.50   1.00   -0.48
+prueba  0.52 -0.55  0.23  -0.48    1.00
+\end{salida}

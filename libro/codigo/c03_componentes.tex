@@ -1,0 +1,13 @@
+\begin{codigo}
+todos = gpd.read_file(DATOS / "municipios_mx.gpkg")
+wt = Queen.from_dataframe(todos, use_index=False, silence_warnings=True)
+print("Componentes con los 2 469 municipios:", wt.n_components)
+suelto = pd.Series(criterios["Reina"].component_labels) != 0
+print("Al quitar los 13 sin población queda aislado:", ", ".join(mun[suelto].municipio), "|", mun[suelto].entidad.unique()[0])
+print("Quitados en la península:", ", ".join(todos[todos.poblacion.isna() & todos.cvegeo.str.startswith("02")].municipio))
+\end{codigo}
+\begin{salida}
+Componentes con los 2 469 municipios: 1
+Al quitar los 13 sin población queda aislado: Comondú, Mulegé, La Paz, Los Cabos, Loreto | Baja California Sur
+Quitados en la península: San Quintín
+\end{salida}

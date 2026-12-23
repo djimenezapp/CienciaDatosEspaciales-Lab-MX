@@ -1,0 +1,21 @@
+\begin{codigo}
+u = vec(nulo, "u"); mu0 = vec(nulo, "constante").mean(); nc = d.groupby("cvegeo").confirmados.sum().loc[g.categories].values
+dev = u.mean(0) - mu0; se = u.std(0)
+print("Desviación estándar posterior de u, según casos confirmados")
+print(pd.Series(se).groupby(pd.cut(nc, [0, 30, 100, 1000, 10000, 1e6], labels=["1-30", "31-100", "101-1000", "1001-10000", "> 10000"]), observed=True).agg(["size", "mean"]).round(3).to_string())
+from esda.moran import Moran
+sub = mun[mun.cvegeo.isin(g.categories)].set_index("cvegeo").loc[g.categories].reset_index(); ws = Queen.from_dataframe(sub, use_index=False, silence_warnings=True); ws.transform = "r"
+for nombre, r, base in [("nulo", nulo, 0), ("completo", completo, Z @ vec(completo, "gamma").mean(0))]:
+    e = vec(r, "u").mean(0) - base; np.random.seed(11); print(f"I de Moran de los efectos municipales, modelo {nombre}: {Moran(e, ws, permutations=999).I:.3f}")
+\end{codigo}
+\begin{salida}
+Desviación estándar posterior de u, según casos confirmados
+            size   mean
+1-30         568  0.542
+31-100       458  0.391
+101-1000     897  0.242
+1001-10000   385  0.105
+> 10000      129  0.034
+I de Moran de los efectos municipales, modelo nulo: 0.489
+I de Moran de los efectos municipales, modelo completo: 0.454
+\end{salida}

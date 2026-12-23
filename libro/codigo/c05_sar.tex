@@ -1,0 +1,20 @@
+\begin{codigo}
+from scipy.sparse import identity
+from scipy.sparse.linalg import splu
+rng = np.random.default_rng(55); I_n = identity(len(mun), format="csc")
+print("rho    I global   |I_i - I| > 2 desv.   dos colas p < 0.05   FDR 5 %")
+for rho in [0, 0.3, 0.6, 0.9]:
+    F = splu((I_n - rho * w.sparse).tocsc()); res = []
+    for r in range(25):
+        x = F.solve(rng.standard_normal(len(mun)))        # mismo proceso en todo el país: no hay zonas especiales
+        L = Moran_Local(x, w, permutations=9999, seed=r, n_jobs=1); q = np.minimum(2 * L.p_sim, 1)
+        res.append([L.Is.mean(), (np.abs(L.Is - L.Is.mean()) > 2 * L.Is.std()).sum(), (q < 0.05).sum(), (q <= fdr(q)).sum()])
+    g = np.mean(res, 0); print(f"{rho:.1f}   {g[0]:7.3f}   {g[1]:18.0f}   {g[2]:18.0f}   {g[3]:7.0f}")
+\end{codigo}
+\begin{salida}
+rho    I global   |I_i - I| > 2 desv.   dos colas p < 0.05   FDR 5 %
+0.0     0.000                  148                  125         0
+0.3     0.125                  138                  202         0
+0.6     0.321                  118                  375        29
+0.9     0.712                  108                  727       390
+\end{salida}

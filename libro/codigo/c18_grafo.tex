@@ -1,0 +1,30 @@
+\begin{codigo}
+import geopandas as gpd
+from libpysal.weights import Queen
+from sklearn.model_selection import GroupKFold, KFold
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True); p = mun.representative_point()
+yv = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion).values; Xv = np.column_stack([-mun.im_2020, np.log(mun.poblacion / (mun.area / 1e6)), np.log(mun.poblacion), mun.rural, np.log(1e5 * (mun.negativos + 1) / mun.poblacion), mun.analfabetismo, mun.sin_basica, mun.ingreso_bajo])
+Xv = torch.tensor((Xv - Xv.mean(0)) / Xv.std(0), dtype=torch.float32); yt = torch.tensor((yv - yv.mean()) / yv.std(), dtype=torch.float32)
+S = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); S.transform = "r"; S = S.sparse.tocoo(); W = torch.sparse_coo_tensor(np.stack([S.row, S.col]), S.data.astype("float32"), S.shape).coalesce()
+class Grafo(nn.Module):                                    # GraphSAGE: lo propio y el promedio de los vecinos
+    def __init__(s, usa, c=32): super().__init__(); s.usa = usa; s.a, s.b, s.f = nn.Linear(16, c), nn.Linear(2 * c, c), nn.Linear(c, 1); s.do = nn.Dropout(.3)
+    def une(s, h): return torch.cat([h, torch.sparse.mm(W, h) if s.usa else h * 0], 1)
+    def forward(s, x): h = s.do(torch.relu(s.a(s.une(x)))); h = s.do(torch.relu(s.b(s.une(h)))); return s.f(h)[:, 0]
+kk = np.floor((np.column_stack([p.x, p.y]) / 1000 - 37) / 300).astype(int); blo = kk[:, 0] * 1000 + kk[:, 1]
+def vc(usa, pl):
+    e = np.zeros(len(yv))
+    for f, (tr, te) in enumerate(pl):
+        for s in range(3):                                 # promedio de tres inicios
+            torch.manual_seed(s); g = Grafo(usa); op = torch.optim.AdamW(g.parameters(), 5e-3, weight_decay=1e-2)
+            for _ in range(200): g.train(); l = ((g(Xv)[tr] - yt[tr])**2).mean(); op.zero_grad(); l.backward(); op.step()
+            g.eval(); e[te] += g(Xv).detach().numpy()[te] / 3
+    return 1 - np.mean((yt.numpy() - e)**2)
+az, bq = list(KFold(10, shuffle=True, random_state=0).split(yv)), list(GroupKFold(10).split(yv, groups=blo))
+print("R2                        al azar   por bloques")
+for n, us in [("Red sin grafo", False), ("Red con grafo (SAGE)", True)]: print(f"{n:24s} {vc(us, az):8.3f} {vc(us, bq):11.3f}")
+\end{codigo}
+\begin{salida}
+R2                        al azar   por bloques
+Red sin grafo               0.532       0.374
+Red con grafo (SAGE)        0.625       0.438
+\end{salida}

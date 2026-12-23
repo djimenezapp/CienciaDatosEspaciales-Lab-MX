@@ -1,0 +1,115 @@
+\chapter{Qué es un modelo de ciencia de datos espaciales}
+\index{2SFCA|see{captación flotante}}\index{E2SFCA|see{captación flotante}}\index{uniones|see{conteo de uniones}}\index{puntos calientes|see{focos}}
+\begin{objetivos}
+\item Explicar por qué la dependencia espacial invalida análisis que funcionan con otros datos.\index{dependencia espacial}
+\item Distinguir dependencia, heterogeneidad y escala.\index{escala}\index{heterogeneidad espacial}
+\item Describir las seis etapas del modelo metodológico y el producto de cada una.\index{modelo metodologico@modelo metodológico}
+\item Elegir una familia de métodos a partir de la pregunta, el tipo de dato y el diagnóstico.
+\end{objetivos}
+
+\section{Dos mapas que no tienen nada que ver}
+Tome dos variables generadas al azar, sin ninguna relación entre ellas, y calcule su correlación. Con un nivel de significancia de 5\,\%, se equivocará cerca de 5 veces de cada 100. Esa es la garantía que ofrece la prueba.
+
+Ahora repita el ejercicio con dos \emph{mapas} al azar, también independientes, pero en los que las celdas cercanas se parecen, como ocurre con la temperatura, el ingreso o la incidencia de una enfermedad. La figura muestra ambos casos.
+
+\figura{f01_campos}{Pares de mapas independientes entre sí. A la izquierda, cada celda es ajena a sus vecinas; a la derecha, las celdas cercanas se parecen.}
+
+El código genera mil pares de mapas de $20\times20$ celdas para cuatro grados de dependencia. El \emph{alcance} controla qué tan lejos se extiende el parecido: la correlación entre dos celdas a distancia $d$ es $e^{-d/\text{alcance}}$.
+
+\cod{01_campos}{Regresiones entre mapas independientes: proporción de falsos hallazgos.}
+
+\begin{interpretacion}Sin dependencia, la prueba falla alrededor de 5\,\% de las veces, como promete. Con alcance de 6 celdas declara ``significativa'' una relación inexistente en dos de cada tres casos. El cálculo es correcto; lo que falla es el supuesto de que las 400 celdas son 400 observaciones independientes.\end{interpretacion}
+
+La intuición es sencilla: si una celda se parece mucho a sus vecinas, conocer a las vecinas agrega poca información. Hay 400 datos, pero el tamaño de muestra \emph{efectivo} es mucho menor, y los errores estándar que calcula la regresión son demasiado pequeños~\cite{clifford}. El problema se conoce desde hace mucho. En 1889, Galton objetó un estudio que comparaba costumbres de distintos pueblos: si varios las habían heredado de un origen común, eran copias de una misma observación y no datos independientes~\cite{clifford81}. Por eso un modelo espacial no es un adorno: sin él, el análisis puede encontrar relaciones donde no las hay.
+
+\section{Tres propiedades de los datos con ubicación}
+Los métodos de este libro responden a tres rasgos que aparecen juntos con frecuencia.
+\subsection{Dependencia}
+Es el parecido entre lugares cercanos, lo que Tobler enunció como la primera ley de la geografía~\cite{tobler}. Puede tener varios orígenes: un proceso que se propaga (un contagio), una causa común que también está agrupada (la altitud, la pobreza) o la forma de medir (un hospital que registra casos de varios municipios). El mapa no dice cuál de ellos actúa.\index{tobler, ley de@Tobler, ley de}
+
+\subsection{Heterogeneidad}
+Es el cambio de las relaciones de un lugar a otro. La distancia al hospital puede pesar mucho en la sierra y casi nada en una ciudad. Un solo coeficiente nacional promedia ambas realidades y puede no describir ninguna.
+
+\subsection{Escala}
+Los resultados dependen de las unidades con que se agregan los datos. La misma variable analizada por localidad, municipio o entidad puede dar correlaciones distintas. Es el \emph{problema de la unidad de área modificable}~\cite{openshaw}, que mediremos con datos reales en el capítulo 2.\index{unidad de area modificable@unidad de área modificable}
+
+\begin{ideaclave}Un modelo de ciencia de datos espaciales es un procedimiento que representa de forma explícita la ubicación o la vecindad de las observaciones, comprueba si importan y valida sus resultados de acuerdo con esa estructura.\end{ideaclave}
+
+Poner en un mapa el resultado de una regresión común no la convierte en un modelo espacial. Tampoco basta con agregar latitud y longitud como columnas: hay que diagnosticar la dependencia y evaluar el modelo tomándola en cuenta.
+
+\section{El modelo metodológico de seis etapas}
+Los métodos espaciales abundan. Lo que suele faltar es un procedimiento que indique cuándo usar cada uno. El que sigue este libro adapta el ciclo CRISP-DM~\cite{crisp} y descansa en cuatro principios:\index{crisp-dm@CRISP-DM}
+\begin{enumerate}
+\item \textbf{La pregunta precede al algoritmo.} Describir, explicar y predecir requieren métodos distintos aunque los datos sean los mismos.
+\item \textbf{La estructura espacial se diagnostica, no se supone.} Que el resultado sea ``no hay dependencia'' también es información.
+\item \textbf{La validación refleja el uso previsto.} No es lo mismo estimar entre puntos medidos que predecir en una región sin datos~\cite{roberts}.
+\item \textbf{La incertidumbre y la trazabilidad acompañan al resultado.} Todo mapa declara su escala, sus fuentes y qué tan seguro es.\index{trazabilidad}
+\end{enumerate}
+
+\figura{f01_etapas}{Las seis etapas y el componente formal que produce cada una.}
+
+En notación compacta, el modelo es la séptupla
+\[
+\mathcal{M}=\langle\,\mathcal{P},\ \mathcal{Z},\ \mathcal{S},\ \phi,\ \hat f,\ \mathcal{V},\ \mathcal{C}\,\rangle .
+\]
+
+\begin{table}[htbp]\centering\small
+\caption{Qué produce cada etapa y cuándo se considera terminada.}
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}\toprule
+\textbf{Etapa} & \textbf{Componente} & \textbf{Criterio de cierre}\\\midrule
+1. Pregunta & $\mathcal{P}=(q,D,\mathcal{U},\mathcal{T},\ell)$: tipo de pregunta, territorio, unidades, periodo y nivel de decisión & La pregunta cabe en una frase y tiene unidad y periodo\\
+2. Datos & $\mathcal{Z}$: tabla integrada con geometría en un solo sistema de referencia & Claves únicas, geometrías válidas, faltantes explicados\\
+3. Diagnóstico & $\mathcal{S}=(W,\bm\delta)$: vecindad y resultado de las pruebas & Cada componente de $\bm\delta$ sale de una regla escrita\\
+4. Modelado & $\phi$ y $\hat f$: regla de selección y modelo ajustado & Hay un modelo de referencia con el cual comparar\\
+5. Validación & $\mathcal{V}$: error y residuos & Los residuos no conservan patrón espacial\\
+6. Comunicación & $\mathcal{C}$: mapas, incertidumbre y recomendaciones & Otra persona puede reproducir el resultado\\\bottomrule
+\end{tabularx}
+\end{table}
+
+El vector $\bm\delta=(\delta_{\text{dep}},\delta_{\text{het}},\delta_{\text{esc}})$ resume el diagnóstico con ceros y unos: si hay dependencia, si hay heterogeneidad y si las conclusiones cambian con la escala. La flecha de regreso de la figura es parte del método. Si después de ajustar el modelo los residuos siguen agrupados en el mapa, algo faltó y hay que volver al diagnóstico.\index{residuos}
+
+\section{La función de selección}
+La función $\phi(q,\tau,\bm\delta)$ recibe la pregunta $q$, el tipo de dato $\tau$ y el diagnóstico, y devuelve una familia de métodos. Escrita como código es una serie de condiciones:
+
+\cod{01_phi}{Una versión simplificada de la función de selección.}
+
+La función no reemplaza el criterio de quien analiza. Su utilidad es dejar por escrito la razón de la elección, de modo que pueda discutirse. También funciona como mapa del libro: la Parte II desarrolla la descripción y el riesgo; la III, la explicación; la IV, los datos continuos y de puntos; y la V, la predicción.
+
+\begin{amano}
+Una secretaría de salud quiere saber qué municipios de Oaxaca tuvieron una mortalidad mayor que la esperada en 2021, para repartir recursos.
+\begin{itemize}
+\item $q$ = estimar riesgo. No pide causas ni pronósticos.
+\item $D$ = Oaxaca; $\mathcal{U}$ = 570 municipios; $\mathcal{T}$ = 2021; $\ell$ = municipio.
+\item $\tau$ = área, con conteos de defunciones y población.
+\item Si el diagnóstico encuentra dependencia ($\delta_{\text{dep}}=1$), $\phi$ lleva a un modelo BYM2; si no, a un Poisson-gamma.\index{bym2@BYM2}\index{poisson-gamma, modelo@Poisson-gamma, modelo}
+\end{itemize}
+Si la secretaría preguntara \emph{por qué} la mortalidad fue mayor, solo cambiaría $q$, y con ello toda la familia de métodos.
+\end{amano}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Elegir el método por costumbre y acomodar después la pregunta.
+\item Interpretar un valor $p$ de una regresión común sobre datos agrupados en el mapa.
+\item Tomar la dependencia como prueba de contagio: una causa común agrupada produce el mismo patrón.
+\item Atribuir a las personas lo que se observó en municipios (\emph{falacia ecológica}).\index{falacia ecologica@falacia ecológica}
+\item Llamar ``modelo espacial'' a un mapa de los resultados de un modelo que no lo es.
+\end{itemize}
+
+\section{Resumen}
+Los datos con ubicación presentan dependencia, heterogeneidad y efectos de escala. Ignorar la dependencia puede multiplicar los falsos hallazgos: en la simulación pasaron de cerca de 5\,\% a 67\,\%. El modelo metodológico organiza el trabajo en seis etapas y usa una regla explícita para elegir el método. Los capítulos siguientes recorren esas etapas con datos de México.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Identifique $q$ y $\tau$ en cada caso: (a) estimar la temperatura en una colonia sin estación; (b) saber si los socavones de una alcaldía están agrupados; (c) medir cuánto influye la cercanía al Metro en el precio de la vivienda.
+\item En la simulación, ¿cuántos falsos hallazgos se esperan en 1\,000 pruebas independientes al 5\,\%? ¿Cuántos hubo con alcance 6?
+\item Escriba la tupla $\mathcal{P}$ para un problema de su municipio o alcaldía.
+\item Dos municipios vecinos tienen incidencia alta. Dé tres explicaciones distintas del contagio entre ellos.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita la simulación con mapas de $10\times10$ y de $30\times30$ celdas con alcance 3. ¿Más datos resuelven el problema?
+\item Haga que solo uno de los dos mapas tenga dependencia. ¿Qué proporción de falsos hallazgos obtiene?
+\item Extienda \texttt{phi} para que reciba $\delta_{\text{esc}}$ y emita una advertencia cuando valga 1.
+\end{enumerate}
+\material{01\_que\_es\_un\_modelo\_de\_ciencia\_de\_datos\_espaciales.ipynb}

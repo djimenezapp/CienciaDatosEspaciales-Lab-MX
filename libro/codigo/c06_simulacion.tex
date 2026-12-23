@@ -1,0 +1,11 @@
+\begin{codigo}
+rng = np.random.default_rng(6); err = {k: [] for k in ["cruda", "eb", "nacional"]}
+for _ in range(200):
+    R = rng.gamma(a, 1 / b, len(E)); o = rng.poisson(R * E)
+    for k, est in [("cruda", o / E), ("eb", (o + a) / (E + b)), ("nacional", np.full(len(E), a / b))]:
+        err[k].append(np.sqrt(np.mean((est - R)**2)))
+print({k: round(float(np.mean(v)), 3) for k, v in err.items()})
+\end{codigo}
+\begin{salida}
+{'cruda': 0.238, 'eb': 0.172, 'nacional': 0.442}
+\end{salida}

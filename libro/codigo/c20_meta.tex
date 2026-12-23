@@ -1,0 +1,28 @@
+\begin{codigo}
+def simular(M, beta=0.25, s=1/5, g=1/10, mu=0.01, dias=400, origen="Valles Centrales", h=4):
+    e = np.zeros((5, K)); e[0] = N; o = list(reg.index).index(origen); e[2, o] = 10; e[0, o] -= 10; sal = []
+    Nd = M.T @ N                                                      # personas presentes en cada destino
+    for _ in range(dias * h):
+        S, E, I, R, D = e; lam = beta * (M @ ((M.T @ I) / Nd)); inf = lam * S
+        e = e + np.array([-inf, inf - s * E, s * E - g * I, (1 - mu) * g * I, mu * g * I]) / h; sal.append(e.copy())
+    return np.array(sal[h-1::h])
+for fuera in [0.001, 0.02, 0.2]:
+    z = simular(movilidad(fuera)); pico = z[:, 2].argmax(0) + 1; print(f"{fuera:6.1%} de los contactos fuera: día del pico por región entre {pico.min()} y {pico.max()}; infectados al final {1 - z[-1, 0].sum() / N.sum():.0%}")
+z = simular(movilidad(0.02)); llega = (z[:, 1] + z[:, 2] > 10).argmax(0) + 1; o = list(reg.index).index("Valles Centrales")
+print(pd.DataFrame({"km a Valles Centrales": dist[o].round(0), "día con 10 infectados": llega, "día del pico": z[:, 2].argmax(0) + 1}, index=reg.index).to_string())
+\end{codigo}
+\begin{salida}
+  0.1% de los contactos fuera: día del pico por región entre 152 y 213; infectados al final 89%
+  2.0% de los contactos fuera: día del pico por región entre 158 y 178; infectados al final 89%
+ 20.0% de los contactos fuera: día del pico por región entre 167 y 168; infectados al final 89%
+                  km a Valles Centrales  día con 10 infectados  día del pico
+region                                                                      
+Cañada                            118.0                     56           176
+Costa                             115.0                     43           175
+Istmo                             189.0                     45           178
+Mixteca                           123.0                     45           175
+Papaloapan                        125.0                     46           176
+Sierra Norte                       80.0                     51           171
+Sierra Sur                         65.0                     41           169
+Valles Centrales                    0.0                      1           158
+\end{salida}

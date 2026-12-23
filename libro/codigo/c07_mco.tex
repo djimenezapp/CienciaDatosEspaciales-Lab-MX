@@ -1,0 +1,22 @@
+\begin{codigo}
+from spreg import OLS
+def ajustar(vars_):
+    return OLS(mun[["y"]].values, mun[vars_].values, w=w, spat_diag=True, moran=True, name_y="y", name_x=vars_)
+A, B = ajustar(["marg", "dens", "rural"]), ajustar(["marg", "dens", "rural", "prueba"])
+for nombre, m in [("Modelo A", A), ("Modelo B", B)]:
+    print(f"{nombre}: R2 = {m.r2:.3f}, AIC = {m.aic:.0f}, I de los residuos = {m.moran_res[0]:.3f} (z = {m.moran_res[1]:.1f})")
+    for v, b, s in zip(["constante"] + m.name_x[1:], m.betas.ravel(), m.std_err): print(f"   {v:10s} {b:7.3f}  ({s:.3f})")
+\end{codigo}
+\begin{salida}
+Modelo A: R2 = 0.373, AIC = 5530, I de los residuos = 0.474 (z = 38.9)
+   constante    4.796  (0.015)
+   marg        -0.561  (0.019)
+   dens        -0.115  (0.017)
+   rural       -0.058  (0.021)
+Modelo B: R2 = 0.427, AIC = 5310, I de los residuos = 0.480 (z = 39.5)
+   constante    4.796  (0.014)
+   marg        -0.450  (0.019)
+   dens        -0.117  (0.017)
+   rural        0.004  (0.020)
+   prueba       0.269  (0.018)
+\end{salida}

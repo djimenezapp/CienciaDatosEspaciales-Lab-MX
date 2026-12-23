@@ -1,0 +1,49 @@
+\chapter{Preparar el entorno de trabajo}
+Todo el código del libro se ejecutó con Python y las versiones que fija el archivo \texttt{requirements.txt}. Con versiones distintas pueden cambiar los últimos decimales, sobre todo en los métodos que usan números aleatorios.
+
+\section{En una computadora propia}
+Conviene crear un entorno aislado, para no alterar otras instalaciones de Python:
+\def\captxt{Crear el entorno e instalar las bibliotecas.}
+\begin{codigo}
+python -m venv espacial
+source espacial/bin/activate          # en Windows: espacial\Scripts\activate
+pip install -r requirements.txt
+jupyter lab                           # si no lo tiene: pip install jupyterlab
+\end{codigo}
+Después se abre cualquier archivo de la carpeta \texttt{notebooks}. La primera celda busca la carpeta \texttt{datos} en el directorio actual y en los superiores, así que basta con conservar la estructura del proyecto.
+
+\section{En Google Colab}
+Suba la carpeta completa del proyecto a su Drive y agregue estas líneas al inicio del notebook, con la ruta que corresponda:
+\def\captxt{Primera celda en Colab.}
+\begin{codigo}
+from google.colab import drive
+drive.mount("/content/drive")
+%cd /content/drive/MyDrive/Modelos_Ciencia_Datos_Espaciales
+%pip install -q esda libpysal spreg mgwr geopandas
+\end{codigo}
+Los capítulos 10 y 11 requieren además \texttt{pymc}, \texttt{arviz} y \texttt{nutpie}; el 16, \texttt{lightgbm} y \texttt{shap}; el 18, \texttt{rasterio} y \texttt{torch}; y el 22, \texttt{topojson}.
+
+\section{Qué biblioteca se usa para qué}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y l@{}}\toprule
+\textbf{Biblioteca} & \textbf{Uso} & \textbf{Capítulos}\\\midrule
+\texttt{geopandas}, \texttt{shapely} & Tablas con geometría y operaciones entre formas & Todos\\
+\texttt{libpysal} & Matrices de pesos & 3 en adelante\\
+\texttt{esda} & Autocorrelación global y local & 4, 5\\
+\texttt{spreg} & Regresión espacial & 7, 8\\
+\texttt{mgwr} & Coeficientes que varían en el territorio & 9\\
+\texttt{pymc}, \texttt{nutpie} & Modelos bayesianos & 10, 11\\
+\texttt{networkx} & Redes & 14\\
+\texttt{scikit-learn}, \texttt{lightgbm}, \texttt{shap} & Aprendizaje automático y su interpretación & 15--17\\
+\texttt{rasterio}, \texttt{torch} & Imágenes y redes neuronales & 18\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Problemas comunes}
+\begin{description}
+\item[\texttt{StopIteration} en la primera celda.] No encontró la carpeta \texttt{datos}. Abra el notebook desde el proyecto o escriba la ruta en \texttt{DATOS}.
+\item[Un aviso de islas.] No es un error de instalación: hay unidades sin vecinos. Vea el capítulo 3.
+\item[Resultados diferentes en cada corrida.] Falta fijar la semilla de la parte aleatoria.
+\item[El capítulo 18 no encuentra los rásteres.] Falta descargarlos. El programa \texttt{descargar\_leon.py}, en la carpeta \texttt{datos}, los obtiene.
+\item[Un capítulo tarda demasiado.] Los capítulos 5, 9 y 18 toman de 5 a 10 minutos. Para explorar, reduzca el número de permutaciones o de simulaciones, y recupere el valor original antes de informar resultados.
+\end{description}

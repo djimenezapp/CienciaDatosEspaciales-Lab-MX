@@ -1,0 +1,10 @@
+\begin{codigo}
+A = criterios["6 más cercanos"].sparse
+print("KNN simétrica:", (A != A.T).nnz == 0, "| pares no correspondidos:", (A != A.T).nnz // 2)
+sim = criterios["6 más cercanos"].symmetrize()
+print(f"Después de simetrizar: media de vecinos {sim.mean_neighbors:.2f}, máximo {sim.max_neighbors}")
+\end{codigo}
+\begin{salida}
+KNN simétrica: False | pares no correspondidos: 3116
+Después de simetrizar: media de vecinos 7.27, máximo 13
+\end{salida}

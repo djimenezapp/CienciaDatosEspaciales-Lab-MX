@@ -1,0 +1,35 @@
+\begin{codigo}
+from scipy.spatial import cKDTree
+def kriging(P, V, U, f, p, m=24, excluir=None):
+    """Kriging ordinario con los m datos más cercanos. excluir[i]: índices que no puede usar el punto i."""
+    ds, ix = cKDTree(P).query(U, k=m + (0 if excluir is None else 400)); est, var = np.zeros(len(U)), np.zeros(len(U))
+    for i in range(len(U)):
+        v = ix[i] if excluir is None else ix[i][~excluir[i][ix[i]]][:m]
+        q = len(v); A = np.ones((q + 1, q + 1)); A[q, q] = 0
+        A[:q, :q] = f(np.linalg.norm(P[v][:, None] - P[v], axis=2), *p); np.fill_diagonal(A, 0)
+        b = np.append(f(np.linalg.norm(P[v] - U[i], axis=1), *p), 1); s = np.linalg.solve(A, b)
+        est[i], var[i] = s[:q] @ V[v], s @ b
+    return est, np.sqrt(np.maximum(var, 0))
+def idw(P, V, U, m=12, pot=2, excluir=None):
+    ds, ix = cKDTree(P).query(U, k=m + (0 if excluir is None else 400)); r = np.zeros(len(U))
+    for i in range(len(U)):
+        s = np.ones(len(ix[i]), bool) if excluir is None else ~excluir[i][ix[i]]
+        d, v = np.maximum(ds[i][s][:m], .01), ix[i][s][:m]; w = d**-pot; r[i] = w @ V[v] / w.sum()
+    return r
+yo = np.eye(n, dtype=bool); rmse = lambda e: np.sqrt(np.mean(e**2)); eam = lambda e: np.mean(np.abs(e))
+print("Validación dejando uno fuera      RECM   EAM   (m)")
+err = {"Media nacional": z - (z.sum() - z) / (n - 1), "Vecino más cercano": z - idw(xy, z, xy, m=1, excluir=yo), "IDW, potencia 2": z - idw(xy, z, xy, excluir=yo)}
+for nombre, f in modelos.items():
+    e, sd = kriging(xy, z, xy, f, aj[nombre], excluir=yo); err["Kriging " + nombre] = z - e
+    if nombre == "exponencial": est, des = e, sd
+for q, e in err.items(): print(f"   {q:28s} {rmse(e):6.0f} {eam(e):6.0f}")
+\end{codigo}
+\begin{salida}
+Validación dejando uno fuera      RECM   EAM   (m)
+   Media nacional                  725    624
+   Vecino más cercano              305    147
+   IDW, potencia 2                 255    135
+   Kriging esférico                245    127
+   Kriging exponencial             246    126
+   Kriging gaussiano               272    150
+\end{salida}

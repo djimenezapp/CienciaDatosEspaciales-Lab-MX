@@ -1,0 +1,107 @@
+\chapter{Agrupamiento de pacientes y de territorios}
+\begin{objetivos}
+\item Decidir si existen grupos y cuántos conviene usar.
+\item Comparar grupos nítidos, difusos y contiguos.
+\item Elegir una distancia para datos numéricos y categóricos.
+\item Medir lo que se pierde al exigir que las regiones sean continuas.
+\end{objetivos}
+Agrupar es buscar perfiles sin una respuesta conocida. Nadie dice cuál es el resultado correcto, y por eso hay que ser más exigente al validar.
+
+\section{Pacientes: variables mixtas}
+$K$-medias usa distancias euclidianas y promedios, que no tienen sentido para el sexo o la presencia de diabetes. \emph{K-prototipos}~\cite{huang} combina la distancia numérica con el número de categorías distintas:
+\[
+d(\vec x,\vec c)=\sum_{\text{num}}(x_j-c_j)^2+\gamma\sum_{\text{cat}}\mathbb 1[x_j\neq c_j].
+\]
+El centro usa la media en las numéricas y la moda en las categóricas. El peso $\gamma$ define cuánto vale una diferencia de categoría.
+
+\begin{amano}
+Un paciente tiene 62 años, es hombre, con diabetes e hipertensión. El prototipo tiene 47 años, es hombre, sin diabetes y con hipertensión. Con desviación estándar de 15 años y $\gamma=0.5$:
+\[
+d=\left(\frac{62-47}{15}\right)^2+0.5(1)=1+0.5=1.5 .
+\]
+Con $\gamma=3$, la diabetes pesaría tres veces más que los 15 años de diferencia. Esa decisión cambia los grupos y debe informarse.
+\end{amano}
+\cod{17_mano}{Pertenencia difusa y distancia mixta.}
+
+Un uso frecuente en epidemiología espacial tiene dos pasos: primero se agrupan los \emph{pacientes} por su perfil clínico y después se calcula, para cada municipio, la proporción de cada perfil. Esa proporción es un dato de área, y se analiza con lo visto en las Partes II y III. Si se incluye la defunción entre las variables para agrupar, después no puede presentarse la letalidad de cada grupo como hallazgo: el grupo se construyó con ella.
+
+\section{Territorios: ¿cuántos perfiles?}
+Agrupamos los 2\,456 municipios con cinco variables estandarizadas: marginación, densidad, población, pruebas y mortalidad.
+
+\cod{17_datos}{Variables para agrupar municipios.}
+\cod{17_kmedias}{Varianza explicada, silueta y estabilidad.}
+
+La varianza explicada siempre crece con $K$, así que no sirve sola. La \emph{silueta}~\cite{rousseeuw} compara la distancia al propio grupo con la del más cercano; va de $-1$ a 1. La \emph{estabilidad} repite el agrupamiento con muestras de los datos y mide la coincidencia con el índice de Rand ajustado (ARI), que vale 1 si es total y cerca de 0 si es azarosa.\index{silueta}
+
+La silueta prefiere $K=2$ y la estabilidad, $K=3$. Pero los valores de la silueta son bajos. ¿Qué daría una nube \emph{sin} grupos?
+
+\cod{17_nulo}{Silueta de datos simulados sin grupos.}
+
+\begin{interpretacion}Con una sola nube de puntos correlacionados se obtiene 0.262 para $K=2$ y 0.209 para $K=3$. Los datos reales dan 0.277 y 0.248. Los municipios no forman grupos separados, sino un continuo que va de lo urbano a lo rural marginado. $K$-medias corta ese continuo en tramos. Los tramos pueden ser útiles y estables sin ser ``tipos naturales'' de municipio.\end{interpretacion}
+
+\begin{ideaclave}Todo algoritmo de agrupamiento entrega grupos, aunque no existan. Compare siempre con datos simulados sin estructura.\end{ideaclave}
+
+\needspace{16\baselineskip}
+\section{Los tres perfiles}
+\cod{17_perfiles}{Descripción de los perfiles.}
+
+El grupo 1 reúne las ciudades: 720 municipios y 103 millones de habitantes. Los grupos 2 y 3 tienen tamaños parecidos y difieren en marginación y detección: el 3 registra la menor mortalidad (47 por 100 mil) y también las menores pruebas (885 negativas por 100 mil, contra 10\,292 en el grupo 1). Es la misma historia de los capítulos anteriores, ahora en forma de perfiles.
+
+\section{Grupos difusos}
+Si no hay fronteras claras, tiene sentido no imponerlas. \emph{C-medias difuso}~\cite{bezdek} asigna a cada municipio un grado de pertenencia a cada grupo:
+\[
+u_{ik}=\left[\sum_{l}\left(\frac{d_{ik}}{d_{il}}\right)^{2/(m-1)}\right]^{-1}.
+\]
+El exponente $m>1$ controla la difusión. Cerca de 1 reproduce a $k$-medias; si crece, todas las pertenencias se igualan. En el ejemplo a mano, un municipio a distancias 1 y 3 pertenece al primer grupo en 0.90 con $m=2$ y en 0.68 con $m=4$.
+
+\cod{17_difuso}{Efecto del exponente de difusión.}
+
+Con $m=2$, el valor más usado, 48\,\% de los municipios no llega a 0.6 en ningún grupo. Eso puede ser una propiedad de los datos o un efecto de $m$, que tiende a emparejar las pertenencias cuando hay varias dimensiones. Por eso se informa el valor y se muestra más de uno. Lo más útil del método es señalar los municipios de transición, donde una etiqueta única engaña.
+
+\section{Regiones contiguas}
+Los perfiles de $k$-medias forman 253 piezas en el mapa. Para planear servicios suele convenir lo contrario: regiones continuas y parecidas por dentro. La \emph{regionalización} agrega la restricción de contigüidad. Una forma sencilla parte de cada municipio por separado y une, en cada paso, a los dos grupos \emph{vecinos} cuya fusión menos aumenta la varianza (método de Ward con conectividad). Otros algoritmos son SKATER~\cite{skater}, que poda un árbol, y max-p, que exige un tamaño mínimo.\index{contiguidad@contigüidad}\index{regionalizacion@regionalización}
+
+\cod{17_regiones}{Precio de la contigüidad.}
+
+\figura[1]{f17_grupos}{Izquierda: tres perfiles de $k$-medias. Derecha: quince regiones contiguas.}
+
+La contigüidad cuesta: con 15 grupos, la varianza explicada baja de 0.75 a 0.51. A cambio hay 15 regiones y no 844 fragmentos. Algunas son muy pequeñas, de 6 municipios, un defecto conocido del método si no se fija un mínimo.
+
+La última comparación pone a prueba los límites políticos. Las 32 entidades explican 43\,\% de la variación, y 32 regiones trazadas con los datos, 61\,\%. Las entidades agrupan bastante bien, sin haber sido diseñadas para eso, pero hay diferencias internas que ocultan. Oaxaca y Chiapas, por ejemplo, quedan divididos en varias regiones.
+
+\section{Validar un agrupamiento}
+\begin{enumerate}
+\item Comparar con datos sin estructura.
+\item Medir la estabilidad con remuestreo.
+\item Probar otra escala, otras variables y otro algoritmo.
+\item Contrastar con una variable que \emph{no} se usó para agrupar.
+\item Preguntar a quien conoce el territorio si los perfiles tienen sentido.
+\end{enumerate}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item No estandarizar: la población, en millones, decidiría todo.
+\item Elegir $K$ con un solo índice y presentarlo como óptimo.
+\item Probar diferencias entre grupos con las mismas variables que los formaron.
+\item Poner nombres llamativos a los perfiles y olvidar que son tramos de un continuo.
+\item Agregar las coordenadas como variables para obtener regiones: ni garantiza contigüidad ni es claro cuánto pesan.
+\end{itemize}
+
+\section{Resumen}
+Los municipios de México forman un continuo más que grupos separados, y tres tramos lo describen de manera estable. Los grupos difusos muestran las transiciones, y la regionalización entrega territorios continuos a cambio de homogeneidad. El número de grupos, los pesos y el exponente son decisiones que deben justificarse e informarse.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Un municipio está a distancias 2 y 4 de dos centros. Calcule sus pertenencias con $m=2$ y con $m=3$.
+\item Para un punto, la distancia media a su grupo es 2 y al grupo más cercano, 5. Calcule su silueta, $s=(b-a)/\max(a,b)$.
+\item Dos pacientes difieren en 30 años y en dos categorías. Con desviación estándar de 15 y $\gamma=1$, calcule la distancia.
+\item Un artículo agrupa pacientes con la defunción incluida y concluye que ``el grupo 3 tiene una letalidad significativamente mayor''. ¿Cuál es el problema?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Quite la mortalidad y las pruebas de las variables. ¿Los grupos resultantes difieren en mortalidad?
+\item Agrupe con mezclas gaussianas y elija $K$ por BIC.
+\item Calcule la entropía de las pertenencias difusas y haga su mapa. ¿Dónde están las transiciones?
+\end{enumerate}
+\material{17\_agrupamiento\_de\_pacientes\_y\_de\_territorios.ipynb}

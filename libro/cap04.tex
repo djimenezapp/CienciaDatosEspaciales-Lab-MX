@@ -1,0 +1,159 @@
+\chapter{Autocorrelación global: el índice de Moran}
+\begin{objetivos}
+\item Calcular el índice de Moran a mano y relacionarlo con el diagrama de dispersión.\index{moran, indice de@Moran, índice de}
+\item Evaluar su significancia por permutación.\index{permutacion@permutación}
+\item Medir qué tanto depende de la matriz $W$ y de la distancia.\index{matriz de pesos}
+\item Analizar variables de presencia o ausencia con el conteo de uniones.\index{conteo de uniones}
+\item Decidir el valor de $\delta_{\text{dep}}$ con una regla explícita.
+\end{objetivos}
+Con los datos ($\mathcal{Z}$) y la vecindad ($W$) listos, el diagnóstico empieza por la pregunta más básica: ¿los municipios vecinos se parecen más de lo que se esperaría por azar?
+
+\section{El índice}
+Moran~\cite{moran} propuso comparar cada valor con los de sus vecinos:
+\[
+I=\frac{n}{S_0}\;\frac{\sum_i\sum_j w_{ij}\,z_i z_j}{\sum_i z_i^2},\qquad z_i=y_i-\bar y .
+\]
+El numerador suma productos de vecinos. Si dos vecinos están del mismo lado de la media, su producto es positivo; si están en lados opuestos, negativo. El denominador y el factor $n/S_0$ eliminan el efecto de la escala y del número de pares.
+
+Sin autocorrelación, el valor esperado es $-1/(n-1)$, cercano a cero cuando $n$ es grande. Valores positivos indican agrupamiento de valores parecidos; negativos, alternancia. A diferencia del coeficiente de correlación, sus límites exactos dependen de $W$ y no siempre son $-1$ y $1$; más adelante los calculamos.\index{autocorrelacion espacial@autocorrelación espacial}
+
+\begin{amano}
+En la malla de $3\times3$ con valores 8, 7, 3 / 6, 5, 2 / 4, 2, 1:
+\begin{itemize}
+\item $\bar y=38/9=4.222$ y $\sum z_i^2=47.556$.
+\item Desviaciones: $3.778,\ 2.778,\ -1.222$ / $1.778,\ 0.778,\ -2.222$ / $-0.222,\ -2.222,\ -3.222$.
+\item Los seis pares horizontales suman $14.41$ y los seis verticales, $16.63$. Como cada par cuenta dos veces, el numerador es $2(31.04)=62.07$.
+\item $I=\dfrac{9}{24}\cdot\dfrac{62.07}{47.556}=0.489$.
+\end{itemize}
+Los valores altos están arriba a la izquierda y los bajos abajo a la derecha: autocorrelación positiva.
+\end{amano}
+
+\cod{04_mano}{El ejemplo con pesos binarios y estandarizados por filas.}
+
+\subsection{¿Qué valores puede tomar?}
+Dada una matriz $W$, el menor y el mayor valor posibles se obtienen de los valores propios de la matriz centrada.
+\cod{04_limites}{Límites del índice según la malla y los pesos.}
+
+\begin{interpretacion}En la malla de $3\times3$ con pesos binarios, el máximo es 0.53. Nuestro 0.489 parecía moderado y en realidad está cerca del tope. Con criterio reina, el índice no puede bajar de $-0.54$. Un mismo valor de $I$ significa cosas distintas en mapas distintos.\end{interpretacion}
+
+Cliff y Ord dan además un tope para los datos en mano: $|I|\le\frac{n}{S_0}\sqrt{\operatorname{Var}(Wz)/\operatorname{Var}(z)}$. Dividir $I$ entre ese tope ayuda a juzgar su tamaño.
+
+\section{¿Podría ser casualidad?}
+La prueba de \emph{permutación} responde con una idea directa. Si el lugar no importara, los nueve valores podrían estar acomodados en cualquier orden. Se reparten de nuevo entre las celdas, se recalcula $I$ y se ve qué tan raro es el valor observado. Con 9 celdas se pueden revisar todos los órdenes posibles.
+
+\cod{04_exacta}{Prueba exacta con las $9!$ asignaciones.}
+
+Solo 224 de 362\,880 acomodos dan un índice igual o mayor: $p=0.0006$. Con más unidades es imposible enumerarlos todos, así que se toma una muestra de $R$ permutaciones y se calcula
+\[
+p=\frac{\#\{I_r\ge I_{\text{obs}}\}+1}{R+1}.
+\]
+El valor más pequeño posible es $1/(R+1)$. Por eso ``$p=0.001$'' con 999 permutaciones significa ``ningún acomodo al azar llegó al valor observado''; no mide qué tan fuerte es el patrón.
+
+\subsection{La versión de 1950}
+Moran pensaba en ensayos agrícolas: parcelas en una malla de $m\times n$ y la duda de si las contiguas se parecen. No había matriz $W$. Su índice sumaba los productos de los pares contiguos, una vez cada uno, y los dividía entre $\sum z_i^2$. Una malla tiene $2mn-m-n$ de esos pares, y con el factor $mn/(2mn-m-n)$ se llega a la fórmula actual. Cliff y Ord~\cite{clifford81} la generalizaron después a cualquier mapa y cualquier sistema de pesos.
+
+\cod{04_original}{El índice de 1950 y sus momentos en la malla de $3\times3$.}
+
+En la malla del ejemplo, $31.04/47.556=0.653$, y $0.653\times 9/12=0.489$: el mismo valor. El artículo también dedujo la media y la varianza para datos normales, con lo que la prueba podía hacerse con una tabla. Aquí esa aproximación da $p=0.004$, y el valor exacto es 0.0006. Con nueve celdas la normal es una mala guía.
+
+\section{Mortalidad registrada en México}
+La tasa municipal es muy asimétrica: la mayoría de los valores son bajos y unos cuantos, enormes. Como $I$ usa desviaciones de la media, unos pocos extremos pueden dominarlo. Por eso lo calculamos también con el logaritmo de la tasa, sumando 0.5 a las defunciones para poder incluir los ceros. Se agrega el índice $C$ de Geary~\cite{geary}, que compara vecinos por sus diferencias; vale 1 sin autocorrelación y se acerca a 0 cuando es positiva.\index{geary, indice de@Geary, índice de}
+
+\cod{04_mexico}{Moran y Geary de la mortalidad registrada.}
+
+\figura{f04_moran}{Izquierda: diagrama de dispersión de Moran; la pendiente de la recta es $I$. Derecha: índices de 9\,999 mapas barajados frente al observado.}
+
+\begin{interpretacion}La mortalidad registrada está muy agrupada. Con el logaritmo, $I=0.608$, a casi 50 desviaciones estándar de lo esperado por azar. Con la tasa sin transformar baja a 0.376, porque los municipios diminutos con tasas extremas meten ruido. Las dos versiones coinciden en que hay agrupamiento, aunque no en su magnitud.\end{interpretacion}
+
+\subsection{Tres maneras de obtener el error estándar}
+Cliff y Ord distinguen dos supuestos para evaluar el índice. Con \emph{normalidad}, los datos son extracciones independientes de una población normal. Con \emph{aleatorización}, se consideran solo los $n!$ acomodos de los valores observados. La permutación aproxima el segundo sin usar fórmulas.\index{aleatorizacion@aleatorización}
+\cod{04_momentos}{Normalidad, aleatorización y permutación.}
+Con 2\,456 municipios los tres coinciden. La elección importa con pocas unidades, con datos muy asimétricos o cuando unas cuantas unidades concentran las vecindades. En esos casos conviene la permutación. El tope para este mapa es 0.79, así que $I=0.608$ equivale a 77\,\% de lo máximo posible con estos valores suavizados.
+
+En el diagrama de dispersión, el eje horizontal es el valor de cada municipio y el vertical, el promedio de sus vecinos. Con pesos estandarizados por filas, la pendiente de la recta es exactamente $I$. Sus cuadrantes serán el punto de partida del capítulo 5.
+
+\section{Sensibilidad}
+Un solo número esconde decisiones. Conviene ver cuánto cambia con la vecindad, la distancia y la región.
+\needspace{16\baselineskip}
+\subsection{A la matriz de pesos}
+\cod{04_pesos}{El índice con distintas vecindades.}
+El valor cambia de 0.64 a 0.50 conforme se amplía el vecindario, porque se incluyen municipios más lejanos y menos parecidos. La conclusión se mantiene. Dos índices calculados con matrices diferentes no deben compararse como si midieran lo mismo.
+
+\subsection{A la distancia}
+El \emph{correlograma} calcula $I$ por intervalos de distancia y muestra hasta dónde llega el parecido.\index{correlograma}
+\cod{04_correlograma}{Índice de Moran por intervalo de distancia.}
+\figura[0.75]{f04_correlograma}{Correlograma de la mortalidad registrada (logaritmo).}
+La dependencia es fuerte hasta unos 100\,km y casi desaparece después de 200. Este alcance será útil en el capítulo 15 para decidir el tamaño de los bloques de validación.
+
+\subsection{Al territorio}
+¿Es igual en todas partes? Repetimos el cálculo en cada entidad con al menos 30 municipios.
+\cod{04_estados}{El índice dentro de cada entidad.}
+En Chiapas o Hidalgo el patrón es claro; en Tamaulipas o Coahuila no se distingue del azar. Parte de la diferencia se debe a que con 40 municipios la prueba tiene poca potencia. Otra parte es sustantiva: un promedio nacional puede ocultar regiones con comportamientos distintos, lo que apunta a la heterogeneidad.\index{heterogeneidad espacial}
+
+\section{Variables de sí o no: conteo de uniones}
+Cuando la variable solo indica presencia o ausencia, hay una herramienta más directa y anterior al propio índice. Se llama \emph{unión} a cada par de vecinos. Si las unidades con el atributo son B y las demás W, hay uniones BB, WW y BW. Muchas BB indican agrupamiento; muchas BW, alternancia, como en un tablero de ajedrez.
+
+Con $A$ uniones, $n_B$ unidades con el atributo y $n_W$ sin él, si el lugar no importara se esperarían
+\[
+E(BB)=A\,\frac{n_B(n_B-1)}{n(n-1)},\qquad E(BW)=A\,\frac{2\,n_B n_W}{n(n-1)} .
+\]
+
+\begin{amano}
+En la malla de $3\times3$, sean B las celdas mayores que la media: 1, 2, 4 y 5. Hay 12 uniones.
+\begin{itemize}
+\item BB: 1--2, 1--4, 2--5 y 4--5, es decir, 4. Se esperaban $12\cdot\frac{4\cdot3}{72}=2$.
+\item BW: 2--3, 5--6, 4--7 y 5--8, es decir, 4. Se esperaban $12\cdot\frac{2\cdot4\cdot5}{72}=6.67$.
+\end{itemize}
+Hay más uniones iguales y menos mixtas de lo esperado: agrupamiento.
+\end{amano}
+
+\cod{04_uniones_mano}{Conteo de uniones en la malla.}
+
+Lo aplicamos a los municipios que tienen al menos un hospital en el catálogo del capítulo 14.
+\cod{04_uniones}{Municipios con hospital y sin hospital.}
+
+\begin{interpretacion}Hay 939 pares de municipios vecinos en los que ambos tienen hospital, 66\,\% más que los 567 esperados. Los hospitales se concentran en grupos de municipios y dejan zonas contiguas sin ninguno. No es necesariamente una mala planeación: también la población está agrupada. Si la distribución corresponde a la necesidad se examina en el capítulo 14.\end{interpretacion}
+
+El conteo de uniones conviene cuando el dato es binario por naturaleza. Convertir una tasa en ``alta'' y ``baja'' para poder usarlo desperdicia información; para eso está el índice de Moran.
+
+\section{La regla de decisión}
+Con esto se fija el primer componente del diagnóstico. En este libro usaremos
+\[
+\delta_{\text{dep}}=1\ \text{ si } p<0.05\ \text{ con la matriz principal y también con la alternativa.}
+\]
+Para la mortalidad registrada, $\delta_{\text{dep}}=1$. Un matiz importante: que la \emph{variable} esté autocorrelacionada no obliga a usar una regresión espacial. Para eso se examinan los \emph{residuos}, tema del capítulo 7, porque las variables explicativas pueden dar cuenta del patrón por sí solas.
+
+\begin{enmexico}
+El índice de Moran detecta agrupamiento de la mortalidad \emph{registrada}. Si la capacidad de hacer pruebas también está agrupada, una parte del índice refleja el sistema de vigilancia y no la enfermedad.
+\end{enmexico}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Leer $p$ como medida de la intensidad del agrupamiento.
+\item Interpretar $I\approx0$ como ausencia de todo patrón: puede haber focos locales que se cancelen.
+\item Concluir que hay contagio o difusión solo porque $I>0$.
+\item Juzgar el tamaño de $I$ como si siempre pudiera llegar a 1.
+\item Aplicarlo a conteos: se obtiene la autocorrelación de la población.
+\item Usar tasas de poblaciones muy distintas sin ajuste (capítulo 6).
+\end{itemize}
+
+\section{Resumen}
+El índice de Moran resume en un número si los vecinos se parecen, y la permutación indica si ese parecido podría ser casual. Su valor depende de $W$, de la transformación y de la escala. La mortalidad registrada por COVID-19 en México está fuertemente agrupada, con un alcance de 100 a 200\,km. El índice global dice \emph{que} hay agrupamiento; el siguiente capítulo busca \emph{dónde}.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule $I$ con el criterio torre para una malla de $2\times2$ con valores 10, 8 / 4, 2. Interprete.
+\item Haga lo mismo con 1, 0 / 0, 1 (un tablero de ajedrez).
+\item Calcule el índice de Geary, $C=\dfrac{(n-1)\sum_{ij}w_{ij}(y_i-y_j)^2}{2S_0\sum_i z_i^2}$, para la malla de $3\times3$ del capítulo.
+\item ¿Cuál es el menor valor $p$ posible con 99 permutaciones? ¿Y con 9\,999?
+\item Cuente las uniones BB, WW y BW en un tablero de $2\times2$ con 1, 0 / 0, 1 y compárelas con las esperadas.
+\item ¿Cuántos pares contiguos tiene una malla de $4\times5$ según la fórmula de Moran? ¿Por qué factor se multiplica su índice de 1950 para obtener el actual?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Calcule $I$ para la marginación, la edad media de los casos y la proporción con diabetes. ¿Cuál está más agrupada?
+\item Reordene al azar la tabla \emph{después} de construir $W$. ¿Qué valor obtiene y por qué?
+\item Dibuje el correlograma de su entidad y compárelo con el nacional.
+\end{enumerate}
+\material{04\_autocorrelacion\_global\_el\_indice\_de\_moran.ipynb}

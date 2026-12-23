@@ -1,0 +1,23 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from scipy import stats, optimize
+
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+O = mun.defunciones.values.astype(float)
+E = mun.poblacion.values * O.sum() / mun.poblacion.sum()     # esperadas con la tasa nacional
+mun["rm"] = O / E
+grupo = pd.cut(mun.poblacion, [0, 2000, 10000, 50000, 200000, 3e6], labels=["< 2 mil", "2-10 mil", "10-50 mil", "50-200 mil", "> 200 mil"])
+t = mun.groupby(grupo, observed=True).rm.agg(["size", "min", "median", "max", "std"])
+t["sin_defunciones"] = pd.Series(O == 0).groupby(grupo, observed=True).sum(); print(t.round(2).to_string())
+\end{codigo}
+\begin{salida}
+            size   min  median   max   std  sin_defunciones
+poblacion                                                  
+< 2 mil      309  0.00    0.26  9.35  0.75              136
+2-10 mil     726  0.00    0.42  2.22  0.38               60
+10-50 mil    976  0.00    0.52  9.57  0.46               19
+50-200 mil   323  0.00    0.73  1.98  0.39                1
+> 200 mil    122  0.05    1.13  2.61  0.46                0
+\end{salida}

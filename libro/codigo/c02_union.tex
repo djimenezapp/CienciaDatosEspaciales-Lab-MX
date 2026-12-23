@@ -1,0 +1,14 @@
+\begin{codigo}
+ciudades = pd.DataFrame({"lugar": ["ESCOM-IPN", "Cinvestav Zacatenco", "Zócalo de Oaxaca", "Macroplaza"],
+                         "lat": [19.5046, 19.5101, 17.0608, 25.6692], "lon": [-99.1467, -99.1297, -96.7253, -100.3099]})
+pts = gpd.GeoDataFrame(ciudades, geometry=gpd.points_from_xy(ciudades.lon, ciudades.lat), crs=4326).to_crs(mun.crs)
+print(gpd.sjoin(pts, mun[["cvegeo", "municipio", "entidad", "geometry"]], predicate="within")
+      [["lugar", "cvegeo", "municipio", "entidad"]].to_string(index=False))
+\end{codigo}
+\begin{salida}
+              lugar cvegeo         municipio          entidad
+          ESCOM-IPN  09005 Gustavo A. Madero Ciudad de México
+Cinvestav Zacatenco  09005 Gustavo A. Madero Ciudad de México
+   Zócalo de Oaxaca  20067  Oaxaca de Juárez           Oaxaca
+         Macroplaza  19039         Monterrey       Nuevo León
+\end{salida}

@@ -1,0 +1,16 @@
+\begin{codigo}
+import numpy as np
+from itertools import permutations
+from libpysal.weights import lat2W
+
+y = np.array([8, 7, 3, 6, 5, 2, 4, 2, 1], float)
+W = lat2W(3, 3, rook=True).full()[0]
+def moran(y, W):
+    z = y - y.mean()
+    return len(y) / W.sum() * (z @ W @ z) / (z @ z)
+Wf = W / W.sum(1, keepdims=True)
+print(f"I (W binaria) = {moran(y, W):.4f}   I (por filas) = {moran(y, Wf):.4f}   E[I] = {-1/8:.3f}")
+\end{codigo}
+\begin{salida}
+I (W binaria) = 0.4895   I (por filas) = 0.5434   E[I] = -0.125
+\end{salida}

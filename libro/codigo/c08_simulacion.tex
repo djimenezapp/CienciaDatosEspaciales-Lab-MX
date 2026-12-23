@@ -1,0 +1,18 @@
+\begin{codigo}
+from scipy.sparse import identity
+from scipy.sparse.linalg import splu
+I = identity(n, format="csc"); F = splu((I - 0.6 * w.sparse).tocsc()); x = mun.marg.values; res = []
+for _ in range(100):
+    e = rng.standard_normal(n)
+    for tipo, yy in [("SAR", F.solve(0.5 * x + e)), ("SEM", 0.5 * x + F.solve(e))]:
+        o = OLS(yy[:, None], x[:, None]).betas[1, 0]; res.append((tipo, o))
+r = pd.DataFrame(res, columns=["datos", "beta_mco"]).groupby("datos").beta_mco.agg(["mean", "std"]).round(3)
+print("Coeficiente verdadero 0.5, dependencia 0.6"); print(r.to_string())
+\end{codigo}
+\begin{salida}
+Coeficiente verdadero 0.5, dependencia 0.6
+        mean    std
+datos              
+SAR    0.961  0.042
+SEM    0.508  0.042
+\end{salida}

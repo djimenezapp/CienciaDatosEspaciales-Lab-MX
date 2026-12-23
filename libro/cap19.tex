@@ -1,0 +1,101 @@
+\chapter{Modelos espacio-temporales}
+\begin{objetivos}
+\item Separar la variación en una parte espacial, una temporal y su interacción.
+\item Seguir la autocorrelación y los focos a lo largo del tiempo.\index{focos}
+\item Pronosticar con información de los vecinos sin usar el futuro.
+\item Comparar pronósticos tomando el periodo como unidad independiente.\index{pronostico@pronóstico}
+\end{objetivos}
+Hasta ahora sumamos tres años en una sola cifra por municipio. Esa suma oculta que la epidemia llegó antes a unos lugares, que las olas fueron distintas y que un foco de 2020 pudo desaparecer en 2022.
+
+\section{Un cubo de datos}
+Los datos espacio-temporales forman una tabla de lugares por periodos. Aquí, 2\,456 municipios por 33 meses, de abril de 2020 a diciembre de 2022. Trabajaremos con el logaritmo de la incidencia mensual.
+
+\cod{19_datos}{El cubo municipio por mes.}
+
+Una primera pregunta es dónde está la variación. Cada valor se descompone en una media general, un efecto del municipio, un efecto del mes y un residuo:
+\[
+y_{it}=\mu+a_i+b_t+\delta_{it}.
+\]
+
+\begin{amano}
+Dos municipios y dos meses: $A=(2,4)$ y $B=(4,10)$. La media general es 5. Los municipios promedian 3 y 7, así que $a=(-2,2)$; los meses, 3 y 7, así que $b=(-2,2)$. Para $A$ en el primer mes se espera $5-2-2=1$ y se observa 2: $\delta=1$. En el segundo, $5-2+2=5$ contra 4: $\delta=-1$. $B$ creció más que $A$, y eso es la interacción.
+\end{amano}
+
+\cod{19_varianza}{Reparto de la variación.}
+
+\begin{interpretacion}La interacción pesa 36\,\%, tanto como las diferencias entre municipios. No basta decir ``este municipio tiene más casos'' y ``enero de 2022 fue el pico'': más de un tercio de la variación consiste en que cada lugar siguió su propio calendario.\end{interpretacion}
+
+La interacción tampoco es ruido. Sus valores se parecen a los de los municipios vecinos ($I=0.37$) y a los del mes anterior (correlación de 0.39), como muestra la siguiente salida.
+
+\section{La autocorrelación cambia}
+El índice de Moran se puede calcular en cada mes por separado, con la misma matriz $W$.\index{moran, indice de@Moran, índice de}
+\cod{19_moran}{Índice de Moran por mes.}
+\figura[1]{f19_tiempo}{Izquierda: casos mensuales e índice de Moran. Derecha: clasificación de los focos según su historia.}
+En los 33 meses el índice va de 0.38 a 0.61 (la salida muestra una selección). Aun en meses con pocos casos, la incidencia registrada está agrupada. Una parte permanente de ese patrón corresponde a la capacidad de detección, que cambia poco de un mes a otro.
+
+¿Se mueve el índice con la epidemia? Cliff y Ord~\cite{clifford81} hicieron este cálculo con el cólera en Londres, en 1849: el índice semanal subió y bajó junto con las defunciones. En México el índice se adelanta. Su correlación con los casos del mismo mes es 0.32, y con los del mes siguiente, 0.67. Los dos valores más altos, noviembre de 2020 y diciembre de 2021, preceden a las olas de enero. Una lectura posible es que una ola empieza concentrada en ciertas regiones y, cuando llega a todas, el contraste entre vecindarios disminuye. Son 33 meses y unas cuantas olas, así que es una hipótesis para examinar y no una alerta temprana.
+
+\section{Focos con historia}
+Un mapa de focos de tres años no distingue entre un problema constante y uno que ya terminó. El análisis de \emph{focos emergentes} calcula $G_i^*$ en cada periodo y clasifica a cada lugar por su secuencia:\index{getis-ord, estadistica de@Getis-Ord, estadística de}
+\begin{description}
+\item[Constante.] Foco en todos los periodos.
+\item[Persistente.] En al menos 80\,\% de ellos.
+\item[Intermitente.] Lo es ahora y lo fue algunas veces.
+\item[Nuevo.] Lo es por primera vez en el último periodo.
+\item[Apagado.] Lo fue en al menos la mitad y ya no lo es.
+\end{description}
+Las definiciones son convencionales y los umbrales deben informarse. Además se aplica la prueba de tendencia de Mann-Kendall~\cite{mann,kendall} a la serie de $G_i^*$ de cada municipio.
+
+\cod{19_emergentes}{Clasificación de los focos por trimestre.}
+
+Solo 24 municipios fueron foco en los once trimestres. Para la acción, la diferencia es enorme: un foco constante apunta a causas estructurales; uno nuevo pide investigar qué cambió; uno apagado puede no necesitar intervención. Sobre las tendencias hay que ser prudentes. Con una prueba por municipio y $p<0.01$ se esperan unas 12 falsas en cada dirección, y más si los trimestres consecutivos se parecen, como aquí. Las 29 al alza son una evidencia débil; las 84 a la baja exceden con más claridad lo esperado.
+
+\section{Pronosticar con los vecinos}
+Si la epidemia se mueve entre lugares, lo que ocurre hoy al lado debería anunciar lo que pasará aquí. Comparamos modelos con y sin rezagos de los vecinos:\index{rezago espacial}
+\[
+\hat y_{i,t}=\alpha+\phi_1y_{i,t-1}+\phi_2y_{i,t-2}+\psi_1(Wy)_{i,t-1}+\psi_2(Wy)_{i,t-2}+\cdots
+\]
+La validación usa \emph{origen móvil}: para cada mes de prueba se entrena solo con los meses anteriores. Es la partición temporal del capítulo 15.
+
+\cod{19_pronostico}{Pronóstico a un mes con y sin vecinos.}
+\cod{19_comparar}{Ganancia por mes e intervalo por bloques de meses.}
+
+\begin{interpretacion}Los vecinos ayudan, pero poco: el error baja de 1.183 a 1.166 en el modelo lineal. La mejora es consistente, en 17 de 21 meses, y su intervalo excluye el cero. En LightGBM la ganancia es parecida, pero el intervalo incluye el cero. La mayor parte del error viene de las olas nacionales, que ningún rezago anticipa.\end{interpretacion}
+
+Hay 51 mil pronósticos individuales, pero solo 21 meses. En un mismo mes todos los municipios comparten la ola, de modo que sus errores se mueven juntos. La comparación honesta usa los meses como unidad y respeta su orden con bloques.
+
+\section{Otros caminos}
+\begin{description}
+\item[Modelos bayesianos.] Extienden el BYM2 con un efecto temporal y uno de interacción~\cite{knorr}. Cuando los datos son escasos, comparten información entre vecinos y entre periodos.\index{bym2@BYM2}
+\item[Barrido espacio-temporal.] Cambia el círculo del capítulo 13 por un cilindro cuya altura es el tiempo. Se usa en vigilancia.
+\item[Kriging espacio-temporal.] Para sensores que miden de forma continua.\index{kriging}
+\item[Modelos mecanicistas.] Describen cómo se propaga el proceso. Son el tema del siguiente capítulo.
+\end{description}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Partir al azar un panel: el modelo ve el futuro del mismo municipio.
+\item Calcular el rezago de los vecinos con el mes que se quiere pronosticar.
+\item Contar cada celda como una observación independiente.
+\item No comparar con ``repetir el último valor''.
+\item Llamar foco nuevo a una fluctuación de un solo periodo.
+\end{itemize}
+
+\section{Resumen}
+La variación se reparte entre lugar, tiempo e interacción, y en estos datos la interacción es tan grande como la espacial. Los focos se interpretan mejor con su historia. Los vecinos mejoran el pronóstico de forma pequeña y consistente, y la comparación debe hacerse por periodos.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con $A=(1,3)$ y $B=(5,7)$, calcule los efectos y la interacción.
+\item Un municipio fue foco en los trimestres 1 a 7 de 11 y no después. ¿Cómo se clasifica? ¿Y si solo lo fue en el 11?
+\item Se hacen 2\,456 pruebas de tendencia con $p<0.01$. ¿Cuántos falsos positivos se esperan en total y en cada dirección?
+\item ¿Por qué no se puede usar $(Wy)_{i,t}$ para pronosticar $y_{i,t}$?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Pronostique a tres meses. ¿Crece o disminuye la ventaja de los vecinos?
+\item Sustituya $W$ por una matriz que dé más peso a los vecinos más poblados.
+\item Repita la clasificación de focos con las defunciones.
+\end{enumerate}
+\material{19\_modelos\_espacio\_temporales.ipynb}

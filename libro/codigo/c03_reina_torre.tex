@@ -1,0 +1,11 @@
+\begin{codigo}
+q, t = criterios["Reina"], criterios["Torre"]
+extra = sum(q.cardinalities[i] - t.cardinalities[i] for i in range(len(mun))) // 2
+print(f"Pares de vecinos: reina {int(q.s0) // 2}, torre {int(t.s0) // 2}; solo por un vértice: {extra}")
+i = mun.index[mun.cvegeo == "20067"][0]
+print("Vecinos de", mun.municipio[i] + ":", ", ".join(mun.municipio[j] for j in q.neighbors[i]))
+\end{codigo}
+\begin{salida}
+Pares de vecinos: reina 7187, torre 7040; solo por un vértice: 147
+Vecinos de Oaxaca de Juárez: San Agustín Yatareni, Santa María Atzompa, San Andrés Huayápam, San Jacinto Amilpas, Santa Cruz Xoxocotlán, San Pablo Etla, San Antonio de la Cal, Santa Lucía del Camino
+\end{salida}

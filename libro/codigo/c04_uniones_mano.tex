@@ -1,0 +1,11 @@
+\begin{codigo}
+B = (y > y.mean()).astype(int); nb, nw = B.sum(), (1 - B).sum(); A = W.sum() / 2
+BB, WW = B @ W @ B / 2, (1 - B) @ W @ (1 - B) / 2; BW = A - BB - WW
+par = A / (9 * 8)
+print(f"Observadas: BB = {BB:.0f}, WW = {WW:.0f}, BW = {BW:.0f}")
+print(f"Esperadas:  BB = {par * nb * (nb - 1):.2f}, WW = {par * nw * (nw - 1):.2f}, BW = {par * 2 * nb * nw:.2f}")
+\end{codigo}
+\begin{salida}
+Observadas: BB = 4, WW = 4, BW = 4
+Esperadas:  BB = 2.00, WW = 3.33, BW = 6.67
+\end{salida}

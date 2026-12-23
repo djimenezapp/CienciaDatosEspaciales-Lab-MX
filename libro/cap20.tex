@@ -1,0 +1,117 @@
+\chapter{Modelos SEIRD con territorio y movilidad}
+\begin{objetivos}
+\item Formular un modelo SEIRD y calcular un paso a mano.\index{seird, modelo@SEIRD, modelo}
+\item Conectar regiones con una matriz de movilidad.\index{movilidad}
+\item Ajustar el modelo a defunciones y reconocer lo que los datos no pueden decir.
+\item Comparar su pronóstico con alternativas sencillas.\index{pronostico@pronóstico}
+\end{objetivos}
+Los modelos anteriores describen patrones. Un modelo mecanicista propone \emph{cómo} se producen. A cambio, exige supuestos fuertes, y este capítulo dedica tanto espacio a ellos como a las ecuaciones.
+
+\section{Cinco compartimentos}
+Cada persona está en uno de cinco estados: susceptible ($S$), expuesta ($E$), infecciosa ($I$), recuperada ($R$) o fallecida ($D$):
+\begin{align*}
+\dot S&=-\beta\frac{SI}{N}, & \dot E&=\beta\frac{SI}{N}-\sigma E, & \dot I&=\sigma E-\gamma I,\\
+\dot R&=(1-\mu)\gamma I, & \dot D&=\mu\gamma I .
+\end{align*}
+Aquí $\beta$ es la tasa de contagio; $1/\sigma$, la duración de la incubación; $1/\gamma$, la del periodo infeccioso, y $\mu$, la letalidad por infección. El número básico de reproducción es $R_0=\beta/\gamma$: los contagios que produce una persona en una población toda susceptible.
+
+\begin{amano}
+Con $N=1\,000$, $I=10$, $\beta=0.4$, $\sigma=0.2$, $\gamma=0.1$ y $\mu=0.01$, el primer día:
+\begin{itemize}
+\item Contagios nuevos: $0.4\times990\times10/1\,000=3.96$.
+\item $S=986.04$ y $E=3.96$.
+\item Dejan de ser infecciosas $0.1\times10=1$: $I=9$, $R=0.99$ y $D=0.01$.
+\end{itemize}
+Aunque $R_0=4$, los infecciosos bajan al principio: los nuevos contagios todavía están incubando.
+\end{amano}
+\cod{20_mano}{Dos días del modelo.}
+
+\section{Regiones conectadas}
+El modelo supone que cualquiera puede encontrarse con cualquiera. En un estado con sierra y costa no es así. Un modelo \emph{metapoblacional} asigna un SEIRD a cada región y las une con una matriz $M$, donde $m_{ij}$ es la proporción de contactos que los habitantes de $i$ tienen en $j$. La fuerza de infección en $i$ es
+\[
+\lambda_i=\beta\sum_j m_{ij}\,\frac{\sum_k m_{kj}I_k}{\sum_k m_{kj}N_k}.
+\]
+La gente se contagia donde está, con quienes están ahí.
+
+Sin datos de movilidad se recurre a un modelo de \emph{gravedad}: el flujo crece con la población del destino y disminuye con el cuadrado de la distancia. Lo aplicamos a las ocho regiones de Oaxaca.
+
+\cod{20_regiones}{Población, centros y matriz de gravedad.}
+\cod{20_meta}{La misma epidemia con distinta conexión.}
+
+\begin{interpretacion}La movilidad casi no cambia cuántas personas se infectan al final (89\,\% en los tres casos), pero sí \emph{cuándo}. Con 0.1\,\% de contactos fuera, los picos regionales se separan 61 días; con 20\,\%, un solo día. Reducir viajes, en este modelo, compra tiempo y no evita la epidemia.\end{interpretacion}
+
+El orden de llegada depende de la distancia y también del tamaño. La Sierra Norte está más cerca de Valles Centrales que la Costa y recibe la epidemia después, porque atrae menos viajes. Son resultados de un escenario, no de una reconstrucción de lo ocurrido.
+
+\figura[1]{f20_seird}{Izquierda: infecciosos por región en la simulación. Derecha: defunciones semanales en Oaxaca y cuatro ajustes con letalidades distintas.}
+
+\section{Ajustar a los datos}
+La transmisión cambió con las medidas, el comportamiento y las variantes, por lo que $\beta$ no puede ser constante. Dejamos que varíe por tramos y la estimamos con las defunciones semanales de Oaxaca, que se registran de manera más estable que los casos. Usamos las primeras 66 semanas, antes de que la vacunación y la reinfección alteren los supuestos.
+
+El ajuste requiere fijar la letalidad por infección. ¿Cuánto importa? Probamos cuatro valores.
+
+\cod{20_ajuste}{Cuatro letalidades y un mismo ajuste.}
+
+\begin{ideaclave}Las cuatro versiones reproducen las defunciones igual de bien (correlación de 0.96). Sin embargo, una dice que ya se infectó la mitad del estado y otra, 6\,\%. Los datos no permiten elegir. Un buen ajuste no demuestra que los parámetros sean correctos.\end{ideaclave}
+
+Es un problema de \emph{identificabilidad}. Con defunciones solo se observa el producto de infecciones por letalidad: muchas infecciones poco letales o pocas muy letales dejan la misma huella. Para separarlas hacen falta datos de otro tipo, como encuestas de anticuerpos. Lo que sí queda determinado es el ritmo: el número de reproducción efectivo al final del periodo es 0.71 en los cuatro casos.\index{identificabilidad}
+
+En trabajos previos se presentó un SEIRD para el estado de Oaxaca~\cite{jimenezseird}. La lección de esta sección se aplica también a esos modelos y a la mayoría de los publicados: conviene informar qué parámetros se fijaron, de dónde salieron y cómo cambian las conclusiones al moverlos.
+
+\needspace{16\baselineskip}
+\section{¿Pronostica?}
+\cod{20_pronostico}{Pronóstico a cuatro semanas con origen móvil.}
+
+El SEIRD ajustado con la mejor correlación tiene, al pronosticar, un error mayor que el de repetir la última semana: 27.6 contra 16.4 defunciones. El ajuste explica el pasado porque $\beta$ se acomoda a él. Hacia adelante hay que suponer que $\beta$ se mantiene, y justo eso es lo que cambia en cada ola.
+
+Entonces, ¿para qué sirve?
+\begin{itemize}
+\item \textbf{Escenarios}: ¿qué pasaría si los contactos bajaran 20\,\%?
+\item \textbf{Comprensión}: por qué la epidemia baja aunque queden susceptibles.
+\item \textbf{Estimación del ritmo} de contagio en el tiempo.
+\item \textbf{Componente} de modelos híbridos, donde un método de aprendizaje estima la parte que cambia.
+\end{itemize}
+Para el pronóstico a corto plazo, los modelos estadísticos sencillos son una referencia difícil de superar.
+
+\section{¿El mapa simulado se parece al observado?}
+Un modelo con territorio no solo debe acertar cuántos casos hay, sino dónde. Lo natural es restar el mapa esperado al observado y calcular el índice de Moran de las diferencias, como se hace con los residuos de una regresión: si están agrupadas, el modelo falló.
+
+En procesos de difusión ese razonamiento engaña. Un brote que por azar arrancó hacia el norte seguirá creciendo hacia el norte. El promedio de muchas simulaciones es simétrico y cada brote particular no lo es, así que las diferencias salen agrupadas \emph{aunque el modelo sea correcto}. Cliff y Ord~\cite{clifford81} proponen comparar mapas completos:
+\begin{enumerate}
+\item Simular $m$ mapas con el modelo y promediarlos junto con el observado.
+\item Medir la distancia de cada mapa, incluido el observado, a ese promedio.
+\item Rechazar el modelo solo si la distancia del observado está entre las mayores (el 5\,\% más alto).
+\end{enumerate}
+Lo probamos con un contagio al azar en una malla de $15\times15$. En el primer caso, el ``observado'' proviene del mismo modelo; en el segundo, de uno con mayor contagio.
+\cod{20_mapas}{Dos pruebas de ajuste para un mapa de difusión.}
+
+\begin{interpretacion}El índice de Moran de las diferencias rechazó el modelo correcto en las 300 repeticiones. La prueba por simulación lo rechazó 6\,\% de las veces, cerca del 5\,\% prometido, y detectó el modelo equivocado en 82\,\% de los casos.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Presentar un $R^2$ alto del ajuste como capacidad de pronóstico.
+\item Fijar parámetros de la literatura sin analizar la sensibilidad.
+\item Usar casos confirmados como si fueran infecciones.
+\item Rechazar un modelo de difusión porque sus diferencias con el mapa real están agrupadas.
+\item Interpretar $R_0$ y el número efectivo como si fueran lo mismo.
+\item Aplicar el modelo a municipios con unas cuantas defunciones, donde domina el azar.
+\item Suponer población cerrada e inmunidad permanente durante varios años.
+\end{itemize}
+
+\section{Resumen}
+El SEIRD traduce supuestos sobre el contagio en curvas. Al conectar regiones, la movilidad determina el calendario de la epidemia más que su tamaño. Las defunciones no permiten separar infecciones y letalidad, aunque el ajuste sea excelente. Su fuerza está en explicar y plantear escenarios, no en pronosticar.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule el segundo día del ejemplo para $S$ y $E$.
+\item Con $R_0=2.5$, ¿qué fracción debe ser inmune para que cada infectado contagie a menos de una persona? Use $1-1/R_0$.
+\item Se registran 400 defunciones. ¿Cuántas infecciones implican letalidades de 0.2\,\% y de 1.6\,\%?
+\item Dos regiones tienen 100 mil y 400 mil habitantes, a 50 y 100\,km de una tercera. ¿Cuál atrae más viajes en el modelo de gravedad?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Inicie la epidemia en el Istmo. ¿Cómo cambia el orden de llegada?
+\item Agregue pérdida de inmunidad y simule tres años.
+\item Haga que $\beta$ baje 30\,\% durante 60 días en una sola región. ¿Qué pasa en las demás?
+\end{enumerate}
+\material{20\_modelos\_seird\_con\_territorio\_y\_movilidad.ipynb}

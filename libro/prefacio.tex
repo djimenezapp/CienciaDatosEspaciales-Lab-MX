@@ -1,0 +1,26 @@
+\chapter*{Prefacio}
+\markboth{Prefacio}{}
+Un mapa convence con facilidad. Unas cuantas zonas oscuras juntas bastan para que alguien hable de un foco, de una región olvidada o de una política que falló. A veces tiene razón y a veces está viendo el azar, el tamaño de los municipios o la manera en que se registraron los casos. Este libro trata de cómo distinguir una cosa de la otra.
+
+Su tema son los \emph{modelos}: representaciones formales que incorporan la ubicación, la distancia y la vecindad en el análisis, y no solo en la ilustración final. Reúne una línea de trabajo en sistemas de información geográfica, epidemiología espacial y aprendizaje automático, desarrollada en el doctorado del autor en el Departamento de Computación del Cinvestav y en sus cursos en el IPN.
+
+\subsection*{El hilo conductor}
+El libro sigue un modelo metodológico de seis etapas: pregunta, datos, diagnóstico, modelado, validación y comunicación. Cada capítulo indica en qué etapa trabaja. Hay además una misma base de datos que reaparece de principio a fin: los municipios de México con su población, su marginación y los casos y defunciones confirmados por COVID-19 de 2020 a 2022. Usar siempre los mismos datos permite ver cómo cambia la conclusión cuando cambia el método.
+
+\subsection*{A quién se dirige}
+A estudiantes de los últimos semestres de licenciatura y de posgrado en computación, ciencia de datos, geografía y salud pública, y a quienes analizan datos territoriales en el gobierno. Se suponen conocimientos de Python, probabilidad, regresión lineal y álgebra de matrices. No se necesita experiencia con SIG.
+
+\subsection*{Cómo utilizar el libro}
+Cada capítulo combina explicación, un \emph{ejemplo a mano} con pocos números, código ejecutado, interpretación, errores frecuentes y ejercicios. Las respuestas de los ejercicios a mano están en el apéndice A; las instrucciones de instalación, en el B; y un glosario, en el C. Los recuadros \emph{Salida} se obtuvieron al ejecutar el código impreso, y cada capítulo tiene su notebook en la carpeta \texttt{notebooks}. En los notebooks, la variable \texttt{DATOS} guarda la ruta de la carpeta de datos.
+
+\subsection*{Relación con otros libros de la colección}
+\emph{Ciencia de Datos con Python}~\cite{jimenezcd} dedica un capítulo a los datos espaciales; este libro lo desarrolla. Los algoritmos de aprendizaje automático se estudian en \emph{Machine Learning con Python}~\cite{jimenezml} y los modelos temporales, en \emph{Series de Tiempo con Python}~\cite{jimenezst}.
+
+\subsection*{Sobre los datos}
+Los casos y las defunciones provienen de los datos abiertos de la Dirección General de Epidemiología; la población, del Censo 2020 del INEGI; los contornos, del Marco Geoestadístico 2020 en versión simplificada; y el índice de marginación 2020, del CONAPO. La Parte IV agrega altitudes de aeródromos, un catálogo de sismos, los hospitales públicos del catálogo CLUES (corte de 2018) y la red del Metro; la VI, series mensuales por municipio y la afluencia del Metro. El capítulo 18 usa imágenes de León, Guanajuato, que se descargan de su repositorio original. Los casos de COVID-19 son \emph{confirmados y registrados}: dependen de quién pudo hacerse una prueba. El libro vuelve sobre esa limitación varias veces, porque cambia lo que un mapa permite afirmar.
+
+\subsection*{Agradecimientos}
+El capítulo 21 reúne cinco Trabajos Terminales de la ESCOM-IPN. Se agradece a los estudiantes que los realizaron y a sus codirectores: Elías Jesús Ventura Molina, Roberto Eswart Zagal Flores, Lizbeth Berenice Herrera Delgado y Enrique Escalante Notario.
+
+\subsection*{Estado de esta edición}
+Versión 1.3: 22 capítulos en seis partes, con la bibliografía cotejada con fuentes en línea. Queda pendiente una revisión externa.

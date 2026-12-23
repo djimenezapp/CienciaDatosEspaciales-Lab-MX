@@ -1,0 +1,17 @@
+\begin{codigo}
+import geopandas as gpd
+import pandas as pd
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+h = pd.read_csv(DATOS / "hospitales.csv", dtype={"cvegeo": str})
+print("Longitud más repetida:", h.lon.value_counts().head(1).to_dict())
+g = gpd.GeoDataFrame(h, geometry=gpd.points_from_xy(h.lon, h.lat), crs=4326).to_crs(6372)
+pol = gpd.read_file(DATOS / "municipios_mx.gpkg").set_index("cvegeo").geometry
+decl = gpd.GeoSeries([pol.get(c) for c in g.cvegeo], index=g.index, crs=6372)
+mal = ~(g.geometry.distance(decl) <= 10_000)                 # a más de 10 km del municipio declarado, o sin dato
+g.loc[mal, "geometry"] = decl[mal].representative_point(); g = g[g.geometry.notna() & ~g.geometry.is_empty]
+print(f"{len(g)} hospitales públicos con {g.camas.sum():,} camas; {mal.sum()} con coordenadas corregidas")
+\end{codigo}
+\begin{salida}
+Longitud más repetida: {-107.4632169: 5}
+1382 hospitales públicos con 90,212 camas; 25 con coordenadas corregidas
+\end{salida}

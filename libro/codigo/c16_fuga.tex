@@ -1,0 +1,15 @@
+\begin{codigo}
+A = (W > 0).astype(float); base = mun[propias].values
+def con_rezago(pliegues, honesto):
+    e = np.zeros(len(y))
+    for tr, te in pliegues:
+        s = np.ones(len(y)) if not honesto else np.isin(np.arange(len(y)), tr).astype(float)
+        n = A @ s; L = np.where(n > 0, (A @ (s * y)) / np.maximum(n, 1), y[tr].mean())       # vecinos con respuesta conocida
+        X = np.column_stack([base, L]); e[te] = h().fit(X[tr], y[tr]).predict(X[te])
+    return r2(e)
+for n, pl in [("al azar", AZAR), ("por bloques", BLOQ)]: print(f"Rezago de la respuesta, {n:12s}: con todos los datos {con_rezago(pl, False):.3f}; solo con los de entrenamiento {con_rezago(pl, True):.3f}")
+\end{codigo}
+\begin{salida}
+Rezago de la respuesta, al azar     : con todos los datos 0.667; solo con los de entrenamiento 0.661
+Rezago de la respuesta, por bloques : con todos los datos 0.551; solo con los de entrenamiento 0.332
+\end{salida}

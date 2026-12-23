@@ -1,0 +1,21 @@
+\begin{codigo}
+import geopandas as gpd
+import pandas as pd
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg"); h = pd.read_csv(DATOS / "hospitales.csv", dtype={"cvegeo": str}); d = pd.read_csv(DATOS / "casos_mes.csv.gz", dtype={"cvegeo": str})
+reglas = {"clave de 5 dígitos y única": mun.cvegeo.str.fullmatch(r"\d{5}").all() and mun.cvegeo.is_unique,
+          "sistema de referencia EPSG:6372": mun.crs.to_epsg() == 6372, "geometrías válidas": mun.is_valid.all(),
+          "defunciones <= casos": (mun.defunciones <= mun.casos).all(), "población completa": mun.poblacion.notna().all(),
+          "claves de los casos en el mapa": d.cvegeo.isin(mun.cvegeo).all(), "coordenadas de hospitales en México": h.lon.between(-118.5, -86.5).all() and h.lat.between(14.5, 32.8).all()}
+for r, ok in reglas.items(): print(f"{'cumple ' if ok else 'REVISAR'}  {r}")
+print("Claves sin mapa:", sorted(set(d.cvegeo) - set(mun.cvegeo))[:6], f"({d[~d.cvegeo.isin(mun.cvegeo)].confirmados.sum()} casos)")
+\end{codigo}
+\begin{salida}
+cumple   clave de 5 dígitos y única
+cumple   sistema de referencia EPSG:6372
+cumple   geometrías válidas
+cumple   defunciones <= casos
+REVISAR  población completa
+REVISAR  claves de los casos en el mapa
+REVISAR  coordenadas de hospitales en México
+Claves sin mapa: ['08113', '09001', '09106', '17056', '17063', '19066'] (6 casos)
+\end{salida}

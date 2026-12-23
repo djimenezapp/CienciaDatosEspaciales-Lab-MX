@@ -1,0 +1,12 @@
+\begin{codigo}
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg"); pais = mun.union_all().simplify(2000)
+x0, y0, x1, y1 = np.array(pais.bounds) / 1000; X, Y = np.meshgrid(np.arange(x0, x1, 15), np.arange(y0, y1, 15))
+malla = gpd.GeoSeries(gpd.points_from_xy(X.ravel() * 1000, Y.ravel() * 1000), crs=6372); dentro = malla.within(pais).values
+U = np.column_stack([X.ravel(), Y.ravel()])[dentro]; e, s = kriging(xy, z, U, modelos["exponencial"], aj["exponencial"])
+print(f"{len(U)} celdas de 15 km; altitud media estimada {e.mean():.0f} m; desviación estándar de kriging entre {s.min():.0f} y {s.max():.0f} m")
+print(f"Media simple de los aeródromos: {z.mean():.0f} m")
+\end{codigo}
+\begin{salida}
+8699 celdas de 15 km; altitud media estimada 890 m; desviación estándar de kriging entre 55 y 806 m
+Media simple de los aeródromos: 677 m
+\end{salida}

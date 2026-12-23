@@ -1,0 +1,19 @@
+\begin{codigo}
+def menos_logver(par):
+    a, b = np.exp(par)                       # O_i ~ binomial negativa al integrar el riesgo
+    return -stats.nbinom.logpmf(O, a, b / (b + E)).sum()
+sol = optimize.minimize(menos_logver, [0, 0], method="Nelder-Mead"); a, b = np.exp(sol.x)
+print(f"alfa = {a:.3f}, beta = {b:.3f}; riesgo medio {a / b:.3f}, desviación estándar {np.sqrt(a) / b:.3f}")
+mun["eb"] = (O + a) / (E + b); mun["peso"] = E / (E + b)
+ej = mun[mun.cvegeo.isin(["09007", "20067", "15012", "14039"]) | mun.municipio.isin(["Santa Magdalena Jicotlán"])]
+print(ej.assign(E=E[ej.index])[["municipio", "poblacion", "defunciones", "E", "rm", "peso", "eb"]].round(2).to_string(index=False))
+\end{codigo}
+\begin{salida}
+alfa = 1.869, beta = 3.100; riesgo medio 0.603, desviación estándar 0.441
+               municipio  poblacion  defunciones       E   rm  peso   eb
+              Iztapalapa  1835486.0         8608 4846.53 1.78  1.00 1.78
+             Guadalajara  1385629.0         6778 3658.70 1.85  1.00 1.85
+                Atizapán    12984.0          328   34.28 9.57  0.92 8.82
+Santa Magdalena Jicotlán       81.0            2    0.21 9.35  0.06 1.17
+        Oaxaca de Juárez   270955.0         1080  715.45 1.51  1.00 1.51
+\end{salida}

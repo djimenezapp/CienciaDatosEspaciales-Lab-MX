@@ -1,0 +1,10 @@
+\begin{codigo}
+def area_total(crs): return mun.to_crs(crs).area.sum() / 1e6
+for nombre, crs in [("EPSG:6372", 6372), ("Cilíndrica equivalente (6933)", 6933), ("Web Mercator (3857)", 3857)]:
+    print(f"{nombre:30s} {area_total(crs):12,.0f} km²")
+\end{codigo}
+\begin{salida}
+EPSG:6372                         1,956,185 km²
+Cilíndrica equivalente (6933)     1,965,187 km²
+Web Mercator (3857)               2,381,159 km²
+\end{salida}

@@ -1,0 +1,18 @@
+\begin{codigo}
+def cmedias(X, K, m, it=300):
+    U = np.random.default_rng(0).dirichlet(np.ones(K), len(X))
+    for _ in range(it):
+        c = (U**m).T @ X / (U**m).sum(0)[:, None]; D = np.maximum(np.linalg.norm(X[:, None] - c, axis=2), 1e-9)
+        V = D**(-2 / (m - 1)); V /= V.sum(1, keepdims=True)
+        if np.abs(V - U).max() < 1e-6: break
+        U = V
+    return V, c
+for m in [1.5, 2.0, 2.5]:
+    U, _ = cmedias(X, 3, m); print(f"m = {m}: coeficiente de partición {np.mean((U**2).sum(1)):.2f} (mínimo 0.33); con pertenencia máxima < 0.6: {(U.max(1) < .6).mean():.0%}; ARI con k-medias {adjusted_rand_score(g, U.argmax(1)):.2f}")
+U, _ = cmedias(X, 3, 1.5); mun["pertenencia"] = U.max(1)
+\end{codigo}
+\begin{salida}
+m = 1.5: coeficiente de partición 0.71 (mínimo 0.33); con pertenencia máxima < 0.6: 14%; ARI con k-medias 0.96
+m = 2.0: coeficiente de partición 0.49 (mínimo 0.33); con pertenencia máxima < 0.6: 48%; ARI con k-medias 0.89
+m = 2.5: coeficiente de partición 0.40 (mínimo 0.33); con pertenencia máxima < 0.6: 85%; ARI con k-medias 0.77
+\end{salida}

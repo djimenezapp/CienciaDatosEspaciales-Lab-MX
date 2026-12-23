@@ -1,0 +1,29 @@
+\begin{codigo}
+from libpysal.weights import lat2W
+L = 15; V = lat2W(L, L).sparse; rng = np.random.default_rng(20)
+def brote(p, pasos=12):
+    """Contagio al azar entre celdas vecinas, desde el centro de la malla."""
+    x = np.zeros(L * L); x[L * L // 2] = 1
+    for _ in range(pasos): x = np.maximum(x, rng.random(L * L) < 1 - (1 - p)**(V @ x))
+    return x
+def z_moran(e):                                                   # prueba habitual sobre las diferencias
+    e = e - e.mean(); n = len(e); S0 = V.sum(); I = n / S0 * (e @ (V @ e)) / (e @ e)
+    S1, S2 = 2 * S0, 4 * (np.asarray(V.sum(1)).ravel()**2).sum()
+    return (I + 1 / (n - 1)) / np.sqrt((n * n * S1 - n * S2 + 3 * S0**2) / (S0**2 * (n * n - 1)) - 1 / (n - 1)**2)
+def comparar(p_real, p_modelo, veces=300, m=199):
+    a = b = 0
+    for _ in range(veces):
+        obs = brote(p_real); sims = np.array([brote(p_modelo) for _ in range(m)])
+        todos = np.vstack([obs, sims]); esperado = todos.mean(0)
+        dist = ((todos - esperado)**2).sum(1)                     # cada mapa contra el promedio
+        a += z_moran(obs - esperado) > 1.645; b += (dist >= dist[0]).mean() <= 0.05
+    return a / veces, b / veces
+print("                                Moran de las diferencias   Monte Carlo")
+for et, pr in [("Modelo correcto", 0.15), ("Contagio real mayor", 0.25)]:
+    r = comparar(pr, 0.15); print(f"{et:30s} rechaza {r[0]:14.0%}   {r[1]:18.0%}")
+\end{codigo}
+\begin{salida}
+                                Moran de las diferencias   Monte Carlo
+Modelo correcto                rechaza           100%                   6%
+Contagio real mayor            rechaza           100%                  82%
+\end{salida}

@@ -1,0 +1,43 @@
+\begin{codigo}
+torch.manual_seed(18); torch.set_num_threads(2)
+class Red(nn.Module):                                      # codificador-decodificador pequeño, tipo U-Net
+    def __init__(s, c=16):
+        super().__init__(); cv = lambda a, b: nn.Sequential(nn.Conv2d(a, b, 3, padding=1), nn.BatchNorm2d(b), nn.ReLU())
+        s.e1, s.e2, s.e3, s.e4 = cv(2, c), cv(c, 2 * c), cv(2 * c, 4 * c), cv(4 * c, 4 * c); s.d3, s.d2, s.d1 = cv(8 * c, 2 * c), cv(4 * c, c), cv(2 * c, c); s.sal = nn.Conv2d(c, 1, 1)
+        s.b, s.u = nn.MaxPool2d(2), nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
+    def forward(s, x):
+        a = s.e1(x); b = s.e2(s.b(a)); c = s.e3(s.b(b)); z = s.e4(s.b(c))
+        z = s.d3(torch.cat([s.u(z), c], 1)); z = s.d2(torch.cat([s.u(z), b], 1)); return s.sal(s.d1(torch.cat([s.u(z), a], 1)))
+mu, de = T[entrena].mean(), T[entrena].std(); vm, vd = V[entrena].mean(), V[entrena].std()
+ent = torch.tensor(np.stack([np.where(val, (V - vm) / vd, 0), peso])); obj = torch.tensor(np.where(val, (T - mu) / de, 0)); mt = torch.tensor(entrena)
+H, G = (T.shape[0] // 8) * 8, (T.shape[1] // 8) * 8
+def predecir(red):
+    red.eval(); o = np.full(T.shape, np.nan, "float32")
+    with torch.no_grad(): o[:H, :G] = red(ent[None, :, :H, :G])[0, 0].numpy() * de + mu
+    return o
+def fijar(red, pasos=1200, lote=8, t=128):
+    op = torch.optim.AdamW(red.parameters(), 3e-3, weight_decay=1e-3); sc = torch.optim.lr_scheduler.OneCycleLR(op, 3e-3, total_steps=pasos); mejor, copia = 9e9, None
+    centros = np.argwhere(entrena); r = np.random.default_rng(18)
+    for p in range(1, pasos + 1):
+        red.train(); c = np.clip(centros[r.integers(0, len(centros), lote)] - t // 2, 0, [H - t, G - t])
+        x, y, m = (torch.stack([a[..., i:i+t, j:j+t] for i, j in c]) for a in (ent, obj, mt))
+        if r.random() < .5: x, y, m = x.flip(-1), y.flip(-1), m.flip(-1)
+        l = (((red(x)[:, 0] - y)**2) * m).sum() / m.sum(); op.zero_grad(); l.backward(); op.step(); sc.step()
+        if p % 200 == 0:
+            e = recm(predecir(red), valida & (fil < H) & (col < G))
+            if e < mejor: mejor, copia = e, {k: v.clone() for k, v in red.state_dict().items()}
+    red.load_state_dict(copia); return red
+red = fijar(Red()); R["Red convolucional"] = predecir(red); print(f"Parámetros: {sum(p.numel() for p in red.parameters()):,}")
+pr = prueba & (fil < H) & (col < G); sd = float(T[pr].std())
+print("Error en bloques de prueba (RECM, °C)          R2")
+for n in ["Media de entrenamiento", "Lineal, un píxel", "LightGBM, un píxel", "LightGBM, píxel y promedios", "Red convolucional"]: print(f"   {n:30s} {recm(R[n], pr):6.2f} {1 - (recm(R[n], pr) / sd)**2:10.2f}")
+\end{codigo}
+\begin{salida}
+Parámetros: 111,617
+Error en bloques de prueba (RECM, °C)          R2
+   Media de entrenamiento           4.22      -0.00
+   Lineal, un píxel                 4.23      -0.01
+   LightGBM, un píxel               4.23      -0.01
+   LightGBM, píxel y promedios      3.58       0.28
+   Red convolucional                2.65       0.60
+\end{salida}

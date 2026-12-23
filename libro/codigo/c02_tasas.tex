@@ -1,0 +1,20 @@
+\begin{codigo}
+mun = mun.dropna(subset=["poblacion"]).copy()
+mun["mortalidad"] = 1e5 * mun.defunciones / mun.poblacion
+top_n = mun.nlargest(3, "defunciones"); top_t = mun.nlargest(3, "mortalidad")
+cols = ["municipio", "entidad", "poblacion", "defunciones", "mortalidad"]
+print("Por conteo\n", top_n[cols].round(1).to_string(index=False, header=False))
+print("Por tasa\n", top_t[cols].round(1).to_string(index=False, header=False))
+print(f"Nacional: {1e5 * mun.defunciones.sum() / mun.poblacion.sum():.1f} por cada 100 mil")
+\end{codigo}
+\begin{salida}
+Por conteo
+          Iztapalapa Ciudad de México 1835486.0 8608 469.0
+             Puebla           Puebla 1692181.0 8441 498.8
+Ecatepec de Morelos           México 1645352.0 6966 423.4
+Por tasa
+                 Atizapán México 12984.0 328 2526.2
+Santa Magdalena Jicotlán Oaxaca    81.0   2 2469.1
+Santo Domingo Tlatayápam Oaxaca   113.0   1  885.0
+Nacional: 264.0 por cada 100 mil
+\end{salida}

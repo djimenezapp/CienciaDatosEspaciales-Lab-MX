@@ -1,0 +1,20 @@
+\begin{codigo}
+from sklearn.model_selection import GroupKFold, KFold, cross_val_predict
+from scipy.spatial import cKDTree
+def bloques(C, lado, semilla=0):                 # cuadrados de 'lado' km con origen al azar
+    o = np.random.default_rng(semilla).uniform(0, lado, 2); k = np.floor((C - o) / lado).astype(int); return k[:, 0] * 1000 + k[:, 1]
+esquemas = {"Al azar": (KFold(10, shuffle=True, random_state=0), None), "Bloques de 100 km": (GroupKFold(10), bloques(C, 100)),
+            "Bloques de 300 km": (GroupKFold(10), bloques(C, 300)), "Entidades completas": (GroupKFold(10), mun.entidad.values)}
+print("Esquema                 RECM     R2    distancia mediana al dato de entrenamiento más cercano (km)")
+for nombre, (cv, g) in esquemas.items():
+    e = cross_val_predict(bosque(), X, y, cv=cv, groups=g)
+    d = np.concatenate([cKDTree(C[tr]).query(C[te])[0] for tr, te in cv.split(X, y, g)])
+    print(f"{nombre:22s} {recm(y, e):.3f}  {1 - recm(y, e)**2 / y.var():.3f} {np.median(d):8.0f}")
+\end{codigo}
+\begin{salida}
+Esquema                 RECM     R2    distancia mediana al dato de entrenamiento más cercano (km)
+Al azar                0.552  0.656       12
+Bloques de 100 km      0.595  0.599       27
+Bloques de 300 km      0.627  0.556       64
+Entidades completas    0.777  0.317       47
+\end{salida}

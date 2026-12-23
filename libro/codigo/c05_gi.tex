@@ -1,0 +1,18 @@
+\begin{codigo}
+wb = Queen.from_dataframe(mun, use_index=False, silence_warnings=True)     # pesos binarios
+gi = G_Local(mun.lmort, wb, transform="B", star=True, permutations=9999, seed=5, n_jobs=1)
+pg = np.minimum(2 * gi.p_sim, 1)
+cal = (pg <= fdr(pg)) & (gi.Zs > 0); fri = (pg <= fdr(pg)) & (gi.Zs < 0)
+print(f"Gi*: {cal.sum()} puntos calientes y {fri.sum()} fríos")
+print(pd.crosstab(mun.lisa, np.select([cal, fri], ["Caliente", "Frío"], "Ninguno")).to_string())
+\end{codigo}
+\begin{salida}
+Gi*: 76 puntos calientes y 96 fríos
+col_0             Caliente  Frío  Ninguno
+lisa                                     
+Alto-Alto               75     0        0
+Alto-Bajo                0     4        0
+Bajo-Alto                1     0        0
+Bajo-Bajo                0    92        0
+No significativo         0     0     2284
+\end{salida}

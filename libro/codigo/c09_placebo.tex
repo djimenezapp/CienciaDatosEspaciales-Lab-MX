@@ -1,0 +1,17 @@
+\begin{codigo}
+from scipy.sparse import identity
+from scipy.sparse.linalg import splu
+rng = np.random.default_rng(9); n = len(mun); F = splu((identity(n, format="csc") - 0.7 * w.sparse).tocsc()); iqr = []
+e0 = (identity(n) - 0.7 * w.sparse) @ r; s = e0.std()
+for _ in range(20):                                       # coeficientes constantes y errores con dependencia
+    ys = b[0] + X @ b[1:] + F.solve(s * rng.standard_normal(n))
+    q = np.percentile(GWR(coords, ys[:, None], X, bw).fit().params, [25, 75], axis=0); iqr.append(q[1] - q[0])
+obs = np.subtract(*np.percentile(gwr.params, [75, 25], axis=0)); iqr = np.array(iqr)
+for j, v in enumerate(["constante", "marg", "prueba"]):
+    print(f"{v:9s} rango intercuartílico observado {obs[j]:.3f} | con coeficientes constantes: media {iqr[:, j].mean():.3f}, máximo {iqr[:, j].max():.3f}")
+\end{codigo}
+\begin{salida}
+constante rango intercuartílico observado 0.485 | con coeficientes constantes: media 0.503, máximo 0.623
+marg      rango intercuartílico observado 0.419 | con coeficientes constantes: media 0.376, máximo 0.454
+prueba    rango intercuartílico observado 0.290 | con coeficientes constantes: media 0.330, máximo 0.387
+\end{salida}

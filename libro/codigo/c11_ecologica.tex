@@ -1,0 +1,10 @@
+\begin{codigo}
+mun_ed = d.assign(e=(d.grupo_edad + 5 * (d.grupo_edad > 0) + 10 * (d.grupo_edad == 0)) * d.confirmados).groupby("cvegeo").e.sum() / m.confirmados     # edad media con puntos medios
+x = np.column_stack([np.ones(len(m)), mun_ed]); k = m.confirmados >= 30
+b_ag = np.linalg.lstsq(x[k], np.log((m.defunciones[k] + .5) / (m.confirmados[k] - m.defunciones[k] + .5)), rcond=None)[0][1]
+b_in = np.diff(np.concatenate([vec(completo, "edad")[:, :4], np.zeros((4000, 1)), vec(completo, "edad")[:, 4:]], 1).mean(0)[2:]).mean() / 10
+print(f"Aumento de los momios por año de edad: entre personas {np.exp(b_in) - 1:.1%}; entre municipios {np.exp(b_ag) - 1:.1%}")
+\end{codigo}
+\begin{salida}
+Aumento de los momios por año de edad: entre personas 8.7%; entre municipios 15.1%
+\end{salida}

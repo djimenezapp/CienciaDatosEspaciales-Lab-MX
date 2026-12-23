@@ -1,0 +1,9 @@
+\begin{codigo}
+def etapa(nombre, entradas, cache={}):                                # solo recalcula si cambió algún insumo
+    k = tuple(huella(DATOS / f) for f in entradas); est = "reutiliza" if cache.get(nombre) == k else "calcula"; cache[nombre] = k; return est
+for corrida in (1, 2): print(f"Corrida {corrida}:", {n: etapa(n, f) for n, f in [("tasas", ["municipios_mx.gpkg"]), ("curvas", ["casos_mes.csv.gz"])]})
+\end{codigo}
+\begin{salida}
+Corrida 1: {'tasas': 'calcula', 'curvas': 'calcula'}
+Corrida 2: {'tasas': 'reutiliza', 'curvas': 'reutiliza'}
+\end{salida}

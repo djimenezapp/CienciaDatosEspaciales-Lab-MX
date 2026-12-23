@@ -1,0 +1,16 @@
+\begin{codigo}
+import rasterio
+import torch
+from torch import nn
+lee = lambda f: rasterio.open(DATOS / "leon" / f).read(1).astype("float32")
+T, V = lee("LST_Promedio_24_26.tif"), lee("NDMI_Promedio_24_26.tif"); val = np.isfinite(T) & np.isfinite(V); fil, col = np.indices(T.shape)
+print(f"{T.shape[0]} x {T.shape[1]} píxeles de 30 m; válidos {val.sum():,}; temperatura media {T[val].mean():.1f} °C, desviación estándar {T[val].std():.2f}; correlación con NDMI {np.corrcoef(T[val], V[val])[0, 1]:.2f}")
+rng = np.random.default_rng(18); L = 150; b = (fil // L) * 100 + col // L                      # bloques de 4.5 km
+u = np.array([k for k in np.unique(b) if val[b == k].sum() > 2000]); rng.shuffle(u); q = len(u) // 5
+prueba, valida = np.isin(b, u[:q]) & val, np.isin(b, u[q:2 * q]) & val; entrena = np.isin(b, u[2 * q:]) & val
+print(f"{len(u)} bloques: {len(u) - 2 * q} de entrenamiento, {q} de validación y {q} de prueba")
+\end{codigo}
+\begin{salida}
+1728 x 1713 píxeles de 30 m; válidos 1,467,186; temperatura media 43.6 °C, desviación estándar 4.49; correlación con NDMI -0.29
+82 bloques: 50 de entrenamiento, 16 de validación y 16 de prueba
+\end{salida}

@@ -1,0 +1,123 @@
+\chapter{Semivariograma y kriging}
+\begin{objetivos}
+\item Distinguir una variable continua en el territorio de un dato por área.
+\item Calcular e interpretar un semivariograma.\index{semivariograma}
+\item Estimar valores donde no se midió y acompañarlos de su incertidumbre.
+\item Validar la interpolación y reconocer cuándo promete de más.\index{interpolacion@interpolación}
+\end{objetivos}
+Hasta aquí cada municipio tenía un valor. La temperatura, la lluvia o la contaminación son distintas: existen en todas partes y se miden en unos cuantos puntos. La pregunta es qué valor tendrían donde no hay estación.
+
+\section{Los datos}
+Usaremos la altitud de 1\,461 aeródromos y pistas de México, del catálogo público OurAirports~\cite{ourairports}. La altitud tiene dos ventajas para aprender: es continua y se puede verificar en cualquier mapa. Los mismos pasos sirven para temperatura o calidad del aire.
+
+\cod{12_datos}{Altitud de los aeródromos.}
+
+\section{Ponderar por distancia}
+La idea más simple es promediar los datos cercanos, con más peso para los próximos. En la \emph{distancia inversa} (IDW) el peso es proporcional a $1/d^2$. Funciona razonablemente, pero tiene dos limitaciones: la potencia se elige sin mirar los datos y el resultado no incluye una medida de error. El \emph{kriging} resuelve ambas, porque aprende de los datos cómo se pierde el parecido con la distancia.\index{kriging}
+
+\begin{amano}
+Tres pistas están en los kilómetros 0, 10 y 30 de una carretera, a 100, 140 y 200\,m de altitud. ¿Cuál es la altitud en el kilómetro 15?
+
+\textbf{IDW.} Las distancias son 15, 5 y 15. Los pesos $1/225$, $1/25$ y $1/225$ dan, al normalizar, $0.091$, $0.818$ y $0.091$. La estimación es $141.8$\,m.
+
+\textbf{Kriging} con semivariograma lineal. Los pesos son $0$, $0.75$ y $0.25$, y la estimación, $155$\,m. El punto del kilómetro 0 no cuenta: queda \emph{detrás} del punto del kilómetro 10 y no agrega información. IDW no puede notarlo, porque solo mira distancias al punto buscado y no entre los datos.
+\end{amano}
+
+\cod{12_mano}{El ejemplo de la carretera.}
+
+\section{El semivariograma}
+Mide la diferencia típica entre dos lugares separados una distancia $h$:
+\[
+\gamma(h)=\frac{1}{2N(h)}\sum_{d_{ij}\approx h}(z_i-z_j)^2 .
+\]
+Si lo cercano se parece, $\gamma$ empieza bajo y crece. Tres rasgos lo describen:
+\begin{description}
+\item[Pepita.] El valor al que tiende cuando $h$ se acerca a cero. Reúne el error de medición y lo que cambia a distancias menores que las observadas.
+\item[Meseta.] El nivel donde deja de crecer.
+\item[Alcance.] La distancia a la que se llega a la meseta. Más allá, conocer un punto no ayuda a predecir otro.
+\end{description}
+Es el espejo del correlograma del capítulo 4: donde uno baja, el otro sube.\index{correlograma}
+
+\cod{12_variograma}{Semivariograma empírico y tres modelos ajustados.}
+
+\figura[1]{f12_variograma}{Datos y semivariograma. Los puntos son los valores empíricos por intervalo de distancia.}
+
+\begin{interpretacion}El modelo exponencial tiene el menor error de ajuste, seguido de cerca por el esférico. El gaussiano, que supone un fenómeno muy suave, falla en las distancias cortas: el relieve cambia con brusquedad. La curva todavía crece a 275\,km porque la altitud tiene una tendencia nacional, de las costas al Altiplano. Los alcances de los tres modelos no son comparables entre sí, ya que cada fórmula lo define a su manera.\end{interpretacion}
+
+\section{Kriging ordinario}
+La estimación es un promedio ponderado, $\hat z(u)=\sum_i\lambda_iz_i$, con $\sum_i\lambda_i=1$. Los pesos minimizan la varianza del error y se obtienen de un sistema lineal~\cite{cressie}:
+\[
+\begin{pmatrix}\Gamma&\mathbf 1\\ \mathbf 1^\top&0\end{pmatrix}
+\begin{pmatrix}\bm\lambda\\ \mu\end{pmatrix}=
+\begin{pmatrix}\bm\gamma_u\\ 1\end{pmatrix},\qquad
+\sigma^2(u)=\bm\lambda^\top\bm\gamma_u+\mu .
+\]
+La matriz $\Gamma$ contiene las semivarianzas entre los datos, y $\bm\gamma_u$, las de cada dato con el punto buscado. La varianza $\sigma^2(u)$ sale del mismo cálculo.
+
+\cod{12_kriging}{Kriging con los 24 vecinos más cercanos y comparación dejando uno fuera.}
+
+El kriging exponencial o el esférico reducen el error a la tercera parte del que da la media nacional. La ventaja sobre IDW es modesta: 246 contra 255\,m. Con muchos datos, casi cualquier método que use a los vecinos funciona bien. Lo que el kriging agrega es la incertidumbre.
+
+\section{¿Es confiable la incertidumbre?}
+Si lo es, un intervalo del 95\,\% debe contener el valor real cerca de 95 de cada 100 veces.
+
+\cod{12_incertidumbre}{Cobertura de los intervalos y peores errores.}
+
+El intervalo de 95\,\% cubre 94\,\%. Parece perfecto, pero el de 50\,\% cubre 79\,\%. En la mayor parte del país el modelo es demasiado cauteloso, y en unos pocos lugares se equivoca mucho más de lo que cree. Los peores casos están en zonas donde una pista a 450\,m y otra a 1\,800\,m quedan muy cerca, como ocurre en las barrancas. Un solo semivariograma para todo el país promedia la llanura costera con la sierra. Es heterogeneidad, ahora en la \emph{variación}.\index{heterogeneidad espacial}
+
+Los errores más grandes también sirven para revisar los datos. Cada uno puede ser un relieve extremo o una altitud mal capturada, y conviene verificarlos uno por uno.
+
+\section{Interpolar y extrapolar}
+Al dejar un solo punto fuera quedan otros muy cerca. ¿Qué pasa si no los hay? Repetimos la validación quitando todos los datos a menos de cierta distancia.
+
+\cod{12_distancia}{Error según la distancia al dato más cercano disponible.}
+
+El error sube de 246 a 442\,m cuando no hay datos a menos de 100\,km. La desviación estándar que informa el kriging también sube, así que \emph{avisa}. Esta es una virtud poco común en los modelos de aprendizaje automático, y el capítulo 15 vuelve sobre ella.
+
+\needspace{16\baselineskip}
+\section{La superficie}
+\cod{12_superficie}{Estimación en celdas de 15\,km.}
+
+\figura[1]{f12_superficie}{Altitud estimada y su desviación estándar. Los puntos son los datos.}
+
+La media de la superficie es 890\,m y la de los aeródromos, 677\,m. Los puntos no son una muestra al azar del territorio: abundan en costas y valles, donde se puede construir una pista. Ese \emph{muestreo preferencial} es común en la práctica. Las estaciones de monitoreo se ponen donde hay gente, y los sensores ciudadanos, donde vive quien puede comprarlos.
+
+\begin{enmexico}
+En el Trabajo Terminal 2026-A119 de la ESCOM se interpoló la temperatura aparente de la Ciudad de México con 26 estaciones. El modelo gaussiano tuvo el menor error dejando uno fuera, 1.3\,°C, frente a 1.4 del esférico y 1.6 del exponencial. Es el resultado opuesto al de este capítulo y tiene sentido: la temperatura media varía con suavidad y el relieve no. Con 26 puntos, además, el semivariograma se apoya en pocos pares a corta distancia, de modo que la elección del modelo es menos segura.
+\end{enmexico}
+
+\section{Cuándo no usarlo}
+\begin{itemize}
+\item Con \textbf{datos por área}. La mortalidad de un municipio no es una medición en un punto. Para eso está el BYM2.\index{bym2@BYM2}
+\item Con \textbf{muy pocos puntos}. Se suelen recomendar al menos 50 para estimar el semivariograma.
+\item Cuando hay \textbf{barreras}: una cordillera, un muro o el mar separan lugares cercanos.
+\item Cuando existe una \textbf{covariable en todo el territorio}. Un modelo de elevación permite estimar mejor la temperatura si se combina una regresión con el kriging de sus residuos.
+\end{itemize}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Calcular distancias en grados.
+\item Aceptar el semivariograma automático sin graficarlo.
+\item Mostrar la superficie sin el mapa de desviación estándar.
+\item Interpretar la suavidad del mapa como suavidad del fenómeno.
+\item Leer valores fuera de la zona con datos.
+\end{itemize}
+
+\section{Resumen}
+El semivariograma describe cómo crece la diferencia con la distancia. El kriging lo usa para obtener pesos óptimos y una medida de error. Con la altitud de México supera por poco a la distancia inversa, y su intervalo del 95\,\% cubre lo prometido, aunque de manera desigual. Interpolar cerca de los datos es mucho más seguro que hacerlo lejos.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Cuatro puntos en una recta, separados 1\,km, valen 2, 4, 3 y 7. Calcule $\gamma(1)$ y $\gamma(2)$.
+\item Estime por IDW con potencia 2 el valor a la mitad entre el segundo y el tercero, con los cuatro datos.
+\item Un semivariograma es plano desde la distancia más corta. ¿Qué indica? ¿Qué estimaría el kriging?
+\item ¿Por qué el kriging devuelve exactamente el dato cuando se le pide un punto ya medido y la pepita es cero?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Ajuste un semivariograma solo para la península de Yucatán y otro para Durango. Compare las mesetas.
+\item Agregue la longitud y la latitud como regresión previa y haga kriging de los residuos. ¿Mejora?
+\item Repita el análisis con 50 aeródromos elegidos al azar. ¿Cuánto cambian el semivariograma y el error?
+\end{enumerate}
+\material{12\_semivariograma\_y\_kriging.ipynb}

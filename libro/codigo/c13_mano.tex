@@ -1,0 +1,10 @@
+\begin{codigo}
+import numpy as np
+from scipy.stats import chi2
+for nombre, c in [("Agrupado", [9, 1, 0, 2]), ("Regular", [3, 3, 3, 3])]:
+    c = np.array(c); q = ((c - c.mean())**2 / c.mean()).sum(); print(f"{nombre}: varianza/media = {c.var(ddof=1) / c.mean():.2f}, ji cuadrada = {q:.2f}, p = {chi2.sf(q, len(c) - 1):.4f}")
+\end{codigo}
+\begin{salida}
+Agrupado: varianza/media = 5.56, ji cuadrada = 16.67, p = 0.0008
+Regular: varianza/media = 0.00, ji cuadrada = 0.00, p = 1.0000
+\end{salida}

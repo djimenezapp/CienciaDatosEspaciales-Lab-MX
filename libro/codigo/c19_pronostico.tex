@@ -1,0 +1,29 @@
+\begin{codigo}
+from sklearn.linear_model import Ridge
+from lightgbm import LGBMRegressor
+def tabla(ts, usa):
+    X, y = [], []
+    for t in ts:
+        c = [Y[:, t-1], Y[:, t-2]]
+        if usa: c += [W @ Y[:, t-1], W @ Y[:, t-2]]
+        c += [np.full(len(Y), Y[:, t-1].mean()), np.full(len(Y), Y[:, t-1].mean() - Y[:, t-2].mean())]
+        X.append(np.column_stack(c)); y.append(Y[:, t])
+    return np.vstack(X), np.concatenate(y)
+prueba = range(12, len(meses)); err = {k: [] for k in ["Repetir el mes anterior", "Lineal, solo lo propio", "Lineal, con vecinos", "LightGBM, solo lo propio", "LightGBM, con vecinos"]}
+for t in prueba:                                                      # origen móvil: solo se usa el pasado
+    err["Repetir el mes anterior"].append(Y[:, t] - Y[:, t-1])
+    for u, s in [(False, "solo lo propio"), (True, "con vecinos")]:
+        X, y = tabla(range(2, t), u); Xn, yn = tabla([t], u)
+        err["Lineal, " + s].append(yn - Ridge(1.0).fit(X, y).predict(Xn))
+        err["LightGBM, " + s].append(yn - LGBMRegressor(n_estimators=200, learning_rate=.05, num_leaves=15, min_child_samples=100, n_jobs=2, verbose=-1, random_state=0).fit(X, y).predict(Xn))
+print(f"Pronóstico a un mes, {len(prueba)} meses de prueba          RECM"); E_ = {k: np.array(v) for k, v in err.items()}
+for k, v in E_.items(): print(f"   {k:28s} {np.sqrt((v**2).mean()):.3f}")
+\end{codigo}
+\begin{salida}
+Pronóstico a un mes, 21 meses de prueba          RECM
+   Repetir el mes anterior      1.349
+   Lineal, solo lo propio       1.183
+   Lineal, con vecinos          1.166
+   LightGBM, solo lo propio     1.124
+   LightGBM, con vecinos        1.109
+\end{salida}

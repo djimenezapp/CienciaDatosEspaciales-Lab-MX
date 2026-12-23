@@ -1,0 +1,18 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+mun["y"] = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion); p = mun.representative_point()
+mun["x_km"], mun["y_km"] = p.x / 1000, p.y / 1000
+mun["marg"] = -mun.im_2020; mun["ldens"] = np.log(mun.poblacion / (mun.area / 1e6)); mun["lpob"] = np.log(mun.poblacion)
+mun["prueba"] = np.log(1e5 * (mun.negativos + 1) / mun.poblacion)
+propias = ["marg", "ldens", "lpob", "rural", "prueba", "analfabetismo", "sin_basica", "ingreso_bajo"]
+from sklearn.ensemble import RandomForestRegressor
+xs = propias + ["x_km", "y_km"]; X, y, C = mun[xs].values, mun.y.values, mun[["x_km", "y_km"]].values
+bosque = lambda s=0: RandomForestRegressor(200, min_samples_leaf=3, max_features=0.5, n_jobs=2, random_state=s)
+recm = lambda a, b: np.sqrt(np.mean((a - b)**2)); print(f"{len(mun)} municipios, {len(xs)} variables; desviación estándar de y: {y.std():.3f}")
+\end{codigo}
+\begin{salida}
+2456 municipios, 10 variables; desviación estándar de y: 0.940
+\end{salida}

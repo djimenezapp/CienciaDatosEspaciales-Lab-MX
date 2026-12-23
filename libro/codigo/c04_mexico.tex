@@ -1,0 +1,19 @@
+\begin{codigo}
+import geopandas as gpd
+from libpysal.weights import Queen, KNN
+from esda.moran import Moran
+from esda.geary import Geary
+
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+mun["mortalidad"] = 1e5 * mun.defunciones / mun.poblacion
+mun["lmort"] = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion)
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); w.transform = "r"
+for v in ["mortalidad", "lmort"]:
+    np.random.seed(4); m = Moran(mun[v], w, permutations=9999)
+    np.random.seed(4); g = Geary(mun[v], w, permutations=999)
+    print(f"{v:11s} I = {m.I:.3f}  E[I] = {m.EI:.4f}  z = {m.z_sim:.1f}  p = {m.p_sim:.4f}   C de Geary = {g.C:.3f}")
+\end{codigo}
+\begin{salida}
+mortalidad  I = 0.376  E[I] = -0.0004  z = 31.2  p = 0.0001   C de Geary = 0.578
+lmort       I = 0.608  E[I] = -0.0004  z = 49.7  p = 0.0001   C de Geary = 0.379
+\end{salida}

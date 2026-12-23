@@ -1,0 +1,22 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+mun["y"] = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion); p = mun.representative_point()
+mun["x_km"], mun["y_km"] = p.x / 1000, p.y / 1000
+mun["marg"] = -mun.im_2020; mun["ldens"] = np.log(mun.poblacion / (mun.area / 1e6)); mun["lpob"] = np.log(mun.poblacion)
+mun["prueba"] = np.log(1e5 * (mun.negativos + 1) / mun.poblacion)
+propias = ["marg", "ldens", "lpob", "rural", "prueba", "analfabetismo", "sin_basica", "ingreso_bajo"]
+from libpysal.weights import Queen
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); w.transform = "r"; W = w.sparse
+vec = ["v_" + v for v in propias]; mun[vec] = W @ mun[propias].values          # promedio de los vecinos
+C, y = mun[["x_km", "y_km"]].values, mun.y.values
+k = np.floor((C - 37) / 300).astype(int); bloque = k[:, 0] * 1000 + k[:, 1]
+from sklearn.model_selection import GroupKFold, KFold
+AZAR, BLOQ = list(KFold(10, shuffle=True, random_state=0).split(C)), list(GroupKFold(10).split(C, groups=bloque))
+print(f"{len(np.unique(bloque))} bloques de 300 km")
+\end{codigo}
+\begin{salida}
+40 bloques de 300 km
+\end{salida}

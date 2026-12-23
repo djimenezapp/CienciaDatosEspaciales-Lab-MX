@@ -1,0 +1,12 @@
+\begin{codigo}
+import time
+from shapely import STRtree
+g = gpd.GeoDataFrame(h, geometry=gpd.points_from_xy(h.lon, h.lat), crs=4326).to_crs(6372); g = g[~g.geometry.is_empty & g.lon.notna()]; geo, pts = mun.geometry.values, g.geometry.values[:200]
+t = time.perf_counter(); a = [int(m.contains(p)) for p in pts for m in geo]; t1 = time.perf_counter() - t
+t = time.perf_counter(); arbol = STRtree(geo); b = arbol.query(pts, predicate="within"); t2 = time.perf_counter() - t
+print(f"200 hospitales contra {len(geo)} municipios: {sum(a)} y {b.shape[1]} coincidencias"); print(f"Sin índice {len(a):,} comparaciones; el índice es {'más de 100' if t1 / t2 > 100 else round(t1 / t2)} veces más rápido")
+\end{codigo}
+\begin{salida}
+200 hospitales contra 2469 municipios: 199 y 199 coincidencias
+Sin índice 493,800 comparaciones; el índice es más de 100 veces más rápido
+\end{salida}

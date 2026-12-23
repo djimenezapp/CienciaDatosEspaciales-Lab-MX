@@ -1,0 +1,12 @@
+\begin{codigo}
+import numpy as np
+pos = np.array([0, 10, 30.]); alt = np.array([100, 140, 200.]); u = 15.0        # tres puntos sobre una línea
+d = np.abs(pos - u); w = d**-2.0; print("IDW: pesos", (w / w.sum()).round(3), " estimación", round(w @ alt / w.sum(), 1))
+gamma = lambda h: 50.0 * h                                                      # semivariograma lineal
+G = np.ones((4, 4)); G[3, 3] = 0; G[:3, :3] = gamma(np.abs(pos[:, None] - pos)); g = np.append(gamma(d), 1)
+s = np.linalg.solve(G, g); print("Kriging: pesos", s[:3].round(3) + 0.0, " estimación", round(s[:3] @ alt, 1), " desviación estándar", round(np.sqrt(s @ g), 1))
+\end{codigo}
+\begin{salida}
+IDW: pesos [0.091 0.818 0.091]  estimación 141.8
+Kriging: pesos [0.   0.75 0.25]  estimación 155.0  desviación estándar 19.4
+\end{salida}

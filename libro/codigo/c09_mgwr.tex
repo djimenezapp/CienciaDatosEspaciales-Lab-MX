@@ -1,0 +1,17 @@
+\begin{codigo}
+sel = Sel_BW(coords, Y, X, multi=True); bws = sel.search()
+mg = MGWR(coords, Y, X, sel).fit()
+print("Anchos de banda (vecinos):", dict(zip(["constante", "marg", "prueba"], bws.astype(int).tolist())))
+print(f"R2 = {mg.R2:.3f}, AICc = {mg.aicc:.0f}, parámetros efectivos = {mg.tr_S:.0f}")
+print(pd.DataFrame(mg.params, columns=["constante", "marg", "prueba"]).describe().loc[["min", "25%", "50%", "75%", "max"]].round(2).to_string())
+\end{codigo}
+\begin{salida}
+Anchos de banda (vecinos): {'constante': 43, 'marg': 267, 'prueba': 98}
+R2 = 0.734, AICc = 4224, parámetros efectivos = 229
+     constante  marg  prueba
+min      -2.31 -0.64    0.00
+25%      -0.07 -0.45    0.23
+50%       0.13 -0.36    0.31
+75%       0.33 -0.20    0.39
+max       0.98 -0.06    0.82
+\end{salida}

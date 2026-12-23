@@ -1,0 +1,27 @@
+\begin{codigo}
+def ajustar(X, malla, seed=10, S=200):
+    f = np.log((O + 0.5) / E); lp, piezas = [], []
+    for s, ph in malla:
+        l, f, a, K, mu = laplace(X, s, ph, f); lp.append(l + previa(s, ph)); piezas.append((f, a, mu))
+    lp = np.array(lp); peso = np.exp(lp - logsumexp(lp)); rng = np.random.default_rng(seed); Vx = V[:X.shape[1], :X.shape[1]]
+    B, FF = [], []
+    for k in np.flatnonzero(peso > 0.01):     # muestras de la posterior en los puntos con peso
+        s, ph = malla[k]; f, a, mu = piezas[k]; m = int(np.ceil(4000 * peso[k]))
+        K = s**2 * ((1 - ph) * np.eye(n) + ph * R) + X @ Vx @ X.T
+        r = np.sqrt(mu); L = cholesky(np.eye(n) + r[:, None] * K * r, lower=True)
+        T = np.linalg.solve(L, r[:, None] * K); CF = K - T.T @ T; VX = Vx @ X.T; H = np.linalg.solve(L, r[:, None] * VX.T)
+        B.append(rng.multivariate_normal(VX @ a, Vx - H.T @ H, m)); FF.append(f + rng.standard_normal((m, n)) @ np.linalg.cholesky(CF + 1e-9 * np.eye(n)).T)
+    return lp, peso, np.vstack(B), np.vstack(FF)
+logit = lambda p: np.log(p / (1 - p)); inv = lambda t: 1 / (1 + np.exp(-t))
+malla = [(s, inv(t)) for s in np.exp(np.linspace(np.log(.46), np.log(.64), 7)) for t in np.linspace(1.2, 6, 9)]
+lp, peso, B, F = ajustar(X, malla)
+S, P = np.array(malla).T
+def ic(v, q=(.5, .025, .975)): return "{:.3f} [{:.3f}, {:.3f}]".format(*np.quantile(v, q))
+print("Razón de tasas, marginación (1 DE):", ic(np.exp(B[:, 1]))); print("Razón de tasas, pruebas (1 DE):    ", ic(np.exp(B[:, 2])))
+print(f"sigma = {peso @ S:.3f} (DE {np.sqrt(peso @ (S - peso @ S)**2):.3f}); phi = {peso @ P:.3f} (DE {np.sqrt(peso @ (P - peso @ P)**2):.3f})")
+\end{codigo}
+\begin{salida}
+Razón de tasas, marginación (1 DE): 0.750 [0.727, 0.773]
+Razón de tasas, pruebas (1 DE):     1.402 [1.359, 1.446]
+sigma = 0.544 (DE 0.017); phi = 0.957 (DE 0.022)
+\end{salida}

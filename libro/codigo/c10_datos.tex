@@ -1,0 +1,24 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from libpysal.weights import Queen
+
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+mun["y"] = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion)
+def z(v): return (v - v.mean()) / v.std()
+mun["marg"] = z(-mun.im_2020)                                          # mayor = más marginado
+mun["prueba"] = z(np.log(1e5 * (mun.negativos + 1) / mun.poblacion))   # pruebas negativas por 100 mil
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); w.transform = "r"
+O = mun.defunciones.values.astype(float); E = mun.poblacion.values * O.sum() / mun.poblacion.sum(); n = len(mun)
+A = (w.sparse > 0).astype(float).toarray()
+i, j = (mun.index[mun.cvegeo == c][0] for c in ("02001", "03002"))      # Ensenada y Mulegé: se repone
+A[i, j] = A[j, i] = 1                                                   # la conexión por San Quintín
+Q = np.diag(A.sum(1)) - A                                               # precisión del efecto espacial (ICAR)
+G = np.linalg.inv(Q + 1 / n) - 1 / n                                    # inversa con suma cero
+escala = np.exp(np.log(np.diag(G)).mean()); R = G / escala
+print(f"Rango de Q: {n - 1} de {n}; factor de escala = {escala:.3f}")
+\end{codigo}
+\begin{salida}
+Rango de Q: 2455 de 2456; factor de escala = 0.627
+\end{salida}

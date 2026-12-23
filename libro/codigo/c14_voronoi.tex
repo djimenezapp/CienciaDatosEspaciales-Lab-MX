@@ -1,0 +1,12 @@
+\begin{codigo}
+from shapely import voronoi_polygons, MultiPoint
+from shapely.geometry import Point
+cd = mun[mun.entidad == "Ciudad de México"]; borde = cd.union_all()
+V = gpd.GeoDataFrame(geometry=list(voronoi_polygons(MultiPoint(list(s)), extend_to=borde).geoms), crs=6372).clip(borde)
+V["km2"] = V.area / 1e6; print(f"Áreas de influencia dentro de la CDMX: mediana {V.km2.median():.1f} km², máxima {V.km2.max():.0f} km²")
+cob = s.buffer(1000).union_all().intersection(borde).area / borde.area; print(f"Territorio de la CDMX a menos de 1 km de una estación: {cob:.0%}")
+\end{codigo}
+\begin{salida}
+Áreas de influencia dentro de la CDMX: mediana 2.1 km², máxima 411 km²
+Territorio de la CDMX a menos de 1 km de una estación: 16%
+\end{salida}

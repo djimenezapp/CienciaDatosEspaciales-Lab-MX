@@ -1,0 +1,24 @@
+\begin{codigo}
+from libpysal.weights import Queen
+from esda.moran import Moran, Moran_Rate
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True)
+A = w.sparse + np.eye(len(mun)); A = np.asarray(A)                 # cada municipio y sus vecinos
+Ov, Ev = A @ O, A @ E; m = Ov / Ev                                 # riesgo medio local
+s2 = (A @ (E * (O / E)**2)) / Ev - m**2                            # varianza ponderada local
+v = np.maximum(s2 - m / (Ev / A.sum(1)), 0)                        # sin la parte de Poisson
+peso = np.divide(v, v + m / E, out=np.zeros_like(v), where=(v + m / E) > 0)
+mun["eb_local"] = m + peso * (O / E - m)
+w.transform = "r"
+print("Dispersión (d. e.):", mun[["rm", "eb", "eb_local"]].std().round(3).to_dict())
+for v in ["rm", "eb", "eb_local"]:
+    np.random.seed(6); print(f"I de Moran de {v:9s}: {Moran(mun[v], w, permutations=999).I:.3f}")
+np.random.seed(6); mr = Moran_Rate(O, mun.poblacion.values, w, permutations=9999)
+print(f"I de Moran para tasas (Assunção y Reis): {mr.I:.3f}, p = {mr.p_sim:.4f}")
+\end{codigo}
+\begin{salida}
+Dispersión (d. e.): {'rm': 0.506, 'eb': 0.402, 'eb_local': 0.425}
+I de Moran de rm       : 0.376
+I de Moran de eb       : 0.460
+I de Moran de eb_local : 0.573
+I de Moran para tasas (Assunção y Reis): 0.441, p = 0.0001
+\end{salida}

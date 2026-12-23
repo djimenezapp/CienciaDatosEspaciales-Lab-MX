@@ -1,0 +1,24 @@
+\begin{codigo}
+from scipy.optimize import minimize
+o_ = pd.read_csv(DATOS / "oaxaca_semanal.csv", parse_dates=["semana"]); est = o_[(o_.serie == "Estado") & (o_.semana <= "2021-05-30")].reset_index(drop=True)
+obs, NT = est.defunciones.values.astype(float), N.sum(); nud = np.linspace(0, len(obs) - 1, 8)
+def modelo(par, mu, semanas=len(obs), s=1/5, g=1/10):                 # beta(t) por tramos en 8 nudos
+    b = np.exp(np.interp(np.arange(semanas * 7) / 7, nud, par[:8])); e = np.array([NT - np.exp(par[8]), 0, np.exp(par[8]), 0, 0]); sal = [0.0]
+    for t in range(semanas * 7): e = paso(e, NT, b[t], s, g, mu); sal.append(e[4])
+    return np.maximum(np.diff(np.array(sal)[::7]), 1e-6), e
+def perdida(par, mu, k): m, _ = modelo(par, mu, k); return (m - obs[:k] * np.log(m)).sum() / 10 + 2 * (np.diff(par[:8])**2).sum()
+def ajustar(mu, k=len(obs)):
+    x = np.r_[np.full(8, np.log(.12)), np.log(200)]; return minimize(perdida, x, args=(mu, k), method="L-BFGS-B", bounds=[(-5, 0)] * 8 + [(0, 12)], options=dict(maxiter=500, maxfun=20000)).x
+print(f"{len(obs)} semanas, {obs.sum():.0f} defunciones"); print(" letalidad   correlación   defunciones   R efectivo al final   ya infectados")
+fits = {}
+for mu in [0.002, 0.004, 0.008, 0.016]:
+    p = ajustar(mu); m, e = modelo(p, mu); fits[mu] = m; print(f"{mu:9.1%} {np.corrcoef(m, obs)[0, 1]:12.3f} {m.sum():13.0f} {np.exp(p[7]) * 10 * e[0] / NT:18.2f} {1 - e[0] / NT:18.0%}")
+\end{codigo}
+\begin{salida}
+66 semanas, 4094 defunciones
+ letalidad   correlación   defunciones   R efectivo al final   ya infectados
+     0.2%        0.965          4104               0.71                50%
+     0.4%        0.964          4099               0.71                25%
+     0.8%        0.964          4096               0.71                13%
+     1.6%        0.964          4095               0.71                 6%
+\end{salida}

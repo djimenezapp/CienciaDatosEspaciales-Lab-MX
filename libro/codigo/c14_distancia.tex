@@ -1,0 +1,17 @@
+\begin{codigo}
+from scipy.spatial import cKDTree
+H = np.column_stack([g.geometry.x, g.geometry.y]) / 1000; P = mun.poblacion.values
+p = mun.representative_point(); M0 = np.column_stack([p.x, p.y]) / 1000; d0 = cKDTree(H).query(M0)[0]   # punto interior
+lejos = mun.assign(d=d0).query("d > 30").nlargest(4, "poblacion"); print("Más de 30 km según el punto interior:", ", ".join(f"{a} ({b:.0f} km)" for a, b in zip(lejos.municipio, lejos.d)))
+mayor = g.assign(x=H[:, 0], y=H[:, 1]).sort_values("camas").drop_duplicates("cvegeo", keep="last").set_index("cvegeo")
+M = np.where(mun.cvegeo.isin(mayor.index).values[:, None], mun[["cvegeo"]].join(mayor[["x", "y"]], on="cvegeo")[["x", "y"]].values, M0)   # su hospital mayor
+mun["dist"] = cKDTree(H).query(M)[0]
+for nombre, dd in [("Punto interior", d0), ("Hospital mayor", mun.dist.values)]:
+    print(f"{nombre}: media ponderada {np.average(dd, weights=P):.1f} km; a más de 10, 30 y 60 km:", ", ".join(f"{P[dd > r].sum() / 1e6:.2f}" for r in (10, 30, 60)), "millones")
+q = pd.qcut(-mun.im_2020, 5, labels=["1 (menor)", "2", "3", "4", "5 (mayor)"])
+\end{codigo}
+\begin{salida}
+Más de 30 km según el punto interior: Chihuahua (41 km), Saltillo (40 km), Torreón (40 km), Matamoros (37 km)
+Punto interior: media ponderada 11.2 km; a más de 10, 30 y 60 km: 50.80, 10.07, 0.82 millones
+Hospital mayor: media ponderada 3.9 km; a más de 10, 30 y 60 km: 19.66, 3.09, 0.41 millones
+\end{salida}

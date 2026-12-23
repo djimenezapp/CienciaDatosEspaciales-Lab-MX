@@ -1,0 +1,25 @@
+\begin{codigo}
+import geopandas as gpd
+import pandas as pd
+from libpysal.weights import Queen, Rook, KNN, DistanceBand
+
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+puntos = mun.set_geometry(mun.representative_point())
+criterios = {"Reina": Queen.from_dataframe(mun, use_index=False, silence_warnings=True),
+             "Torre": Rook.from_dataframe(mun, use_index=False, silence_warnings=True),
+             "6 más cercanos": KNN.from_dataframe(puntos, k=6, silence_warnings=True),
+             "Distancia 30 km": DistanceBand.from_dataframe(puntos, 30_000, silence_warnings=True),
+             "Distancia 100 km": DistanceBand.from_dataframe(puntos, 100_000, silence_warnings=True)}
+tabla = pd.DataFrame({k: dict(media=w.mean_neighbors, mínimo=w.min_neighbors, máximo=w.max_neighbors,
+                              islas=len(w.islands), componentes=w.n_components, densidad_pct=w.pct_nonzero)
+                      for k, w in criterios.items()}).T
+print(tabla.round(2).to_string())
+\end{codigo}
+\begin{salida}
+                   media  mínimo  máximo  islas  componentes  densidad_pct
+Reina               5.85     1.0    22.0    0.0          2.0          0.24
+Torre               5.73     1.0    22.0    0.0          2.0          0.23
+6 más cercanos      6.00     6.0     6.0    0.0          1.0          0.24
+Distancia 30 km    14.92     0.0    76.0  282.0        348.0          0.61
+Distancia 100 km  126.55     0.0   343.0    5.0         10.0          5.15
+\end{salida}

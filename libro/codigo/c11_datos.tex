@@ -1,0 +1,31 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from libpysal.weights import Queen
+
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+mun["y"] = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion)
+def z(v): return (v - v.mean()) / v.std()
+mun["marg"] = z(-mun.im_2020)                                          # mayor = más marginado
+mun["prueba"] = z(np.log(1e5 * (mun.negativos + 1) / mun.poblacion))   # pruebas negativas por 100 mil
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); w.transform = "r"
+d = pd.read_csv(DATOS / "casos_edad.csv.gz", dtype={"cvegeo": str})
+d = d[(d.confirmados > 0) & d.cvegeo.isin(mun.cvegeo)].reset_index(drop=True)
+print(f"{d.confirmados.sum():,} pacientes confirmados y {d.defunciones.sum():,} defunciones en {d.cvegeo.nunique():,} municipios ({len(d):,} celdas)")
+t = d.groupby("grupo_edad")[["confirmados", "defunciones"]].sum(); t["letalidad_pct"] = (100 * t.defunciones / t.confirmados).round(2)
+print(t.to_string())
+\end{codigo}
+\begin{salida}
+7,265,954 pacientes confirmados y 331,881 defunciones en 2,437 municipios (46,003 celdas)
+            confirmados  defunciones  letalidad_pct
+grupo_edad                                         
+0                615980         1697           0.28
+20              1567710         4923           0.31
+30              1665587        15320           0.92
+40              1418621        36122           2.55
+50              1040159        65420           6.29
+60               556870        87704          15.75
+70               272748        74152          27.19
+80               128279        46543          36.28
+\end{salida}

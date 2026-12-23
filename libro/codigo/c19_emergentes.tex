@@ -1,0 +1,22 @@
+\begin{codigo}
+from esda.getisord import G_Local
+from scipy.stats import kendalltau
+wb = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); trim = np.arange(len(meses)) // 3; Z = []
+for q in range(trim.max() + 1):
+    v = np.log(1e5 * (C[:, trim == q].sum(1) + .5) / P[:, 0]); Z.append(G_Local(v, wb, transform="B", star=True, permutations=0).Zs)
+Z = np.array(Z).T; cal = Z > 2.58; T = Z.shape[1]
+tau = np.array([kendalltau(np.arange(T), z) for z in Z]); sube, baja = (tau[:, 1] < .01) & (tau[:, 0] > 0), (tau[:, 1] < .01) & (tau[:, 0] < 0)
+cl = np.select([cal.all(1), (cal.sum(1) >= .8 * T), cal[:, -1] & ~cal[:, :-1].any(1), cal[:, -1] & (cal.sum(1) < .8 * T), ~cal[:, -1] & (cal.sum(1) >= .5 * T)],
+               ["constante", "persistente", "nuevo", "intermitente", "apagado"], "sin foco definido")
+mun["foco_t"] = cl; print(f"{T} trimestres"); print(pd.Series(cl).value_counts().to_string()); print(f"Con tendencia al alza {sube.sum()}, a la baja {baja.sum()}")
+\end{codigo}
+\begin{salida}
+11 trimestres
+sin foco definido    2220
+intermitente          111
+apagado                46
+nuevo                  30
+persistente            25
+constante              24
+Con tendencia al alza 29, a la baja 84
+\end{salida}

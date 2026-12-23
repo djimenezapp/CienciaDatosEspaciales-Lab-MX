@@ -1,0 +1,17 @@
+\begin{codigo}
+from scipy import stats
+mun["bym2"], mun["p_bym2"] = np.exp(F).mean(0), (F > 0).mean(0)
+a, b = 1.869, 3.100; mun["eb"] = (O + a) / (E + b); mun["p_eb"] = stats.gamma(O + a, scale=1 / (E + b)).sf(1)
+clase = lambda p: np.select([p > .95, p < .05], ["alto", "bajo"], "no concluyente")
+print(pd.crosstab(clase(mun.p_eb), clase(mun.p_bym2), rownames=["Poisson-gamma"], colnames=["BYM2"]).to_string())
+v = mun[mun.municipio == "Santa Magdalena Jicotlán"].index[0]; nb = np.flatnonzero(A[v])
+print(f"Jicotlán: O/E = {O[v] / E[v]:.2f}, Poisson-gamma {mun.eb[v]:.2f}, BYM2 {mun.bym2[v]:.2f}; O/E conjunta de sus {len(nb)} vecinos {O[nb].sum() / E[nb].sum():.2f}")
+\end{codigo}
+\begin{salida}
+BYM2            alto  bajo  no concluyente
+Poisson-gamma                             
+alto             189     0               2
+bajo               0  1639              31
+no concluyente     7   164             424
+Jicotlán: O/E = 9.35, Poisson-gamma 1.17, BYM2 1.82; O/E conjunta de sus 6 vecinos 0.65
+\end{salida}

@@ -1,0 +1,21 @@
+\begin{codigo}
+merida = mun[mun.cvegeo == "31050"]; tijuana = mun[mun.cvegeo == "02004"]
+def km(crs):
+    a, b = merida.to_crs(crs).centroid.iloc[0], tijuana.to_crs(crs).centroid.iloc[0]
+    return a.distance(b) / 1000
+def haversine(lat1, lon1, lat2, lon2, R=6371.0):
+    p1, p2 = np.radians([lat1, lat2]); dl = np.radians(lon2 - lon1)
+    h = np.sin((p2 - p1) / 2)**2 + np.cos(p1) * np.cos(p2) * np.sin(dl / 2)**2
+    return 2 * R * np.arcsin(np.sqrt(h))
+a, b = (gpd.GeoSeries(m.centroid, crs=mun.crs).to_crs(4326).iloc[0] for m in (merida, tijuana))
+print(f"Haversine                     {haversine(a.y, a.x, b.y, b.x):7.0f} km")
+print(f"EPSG:6372 (cónica de Lambert) {km(6372):7.0f} km")
+print(f"EPSG:32614 (UTM zona 14)      {km(32614):7.0f} km")
+print(f"EPSG:3857 (Web Mercator)      {km(3857):7.0f} km")
+\end{codigo}
+\begin{salida}
+Haversine                        2975 km
+EPSG:6372 (cónica de Lambert)    2972 km
+EPSG:32614 (UTM zona 14)         3002 km
+EPSG:3857 (Web Mercator)         3348 km
+\end{salida}

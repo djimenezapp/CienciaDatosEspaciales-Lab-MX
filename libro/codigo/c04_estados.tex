@@ -1,0 +1,21 @@
+\begin{codigo}
+filas = []
+for e, s in mun.groupby("entidad"):
+    if len(s) < 30: continue
+    s = s.reset_index(drop=True); ws = Queen.from_dataframe(s, use_index=False, silence_warnings=True); ws.transform = "r"
+    np.random.seed(4); m = Moran(s.lmort, ws, permutations=999); filas.append((m.I, m.p_sim, e, len(s)))
+filas.sort(reverse=True)
+for I, p, e, n in filas[:4] + filas[-4:]: print(f"{e:34s} n = {n:3d}   I = {I:6.3f}   p = {p:.3f}")
+print("Entidades analizadas:", len(filas), "| con p < 0.05:", sum(f[1] < 0.05 for f in filas))
+\end{codigo}
+\begin{salida}
+Chiapas                            n = 118   I =  0.601   p = 0.001
+Hidalgo                            n =  84   I =  0.579   p = 0.001
+Veracruz de Ignacio de la Llave    n = 212   I =  0.524   p = 0.001
+México                             n = 125   I =  0.517   p = 0.001
+Morelos                            n =  33   I =  0.104   p = 0.129
+Nuevo León                         n =  51   I =  0.080   p = 0.139
+Coahuila de Zaragoza               n =  38   I =  0.065   p = 0.184
+Tamaulipas                         n =  43   I =  0.009   p = 0.358
+Entidades analizadas: 21 | con p < 0.05: 16
+\end{salida}

@@ -1,0 +1,15 @@
+\begin{codigo}
+import numpy as np
+d = np.array([1.0, 3.0])                                     # distancias de un municipio a dos centros
+for m in [1.2, 2.0, 4.0]:
+    u = 1 / ((d[:, None] / d[None])**(2 / (m - 1))).sum(1); print(f"m = {m}: pertenencias {u.round(3)}")
+a, b = dict(edad=(62 - 45) / 15, sexo="M", diabetes=1, hipertension=1), dict(edad=(47 - 45) / 15, sexo="M", diabetes=0, hipertension=1)
+num = (a["edad"] - b["edad"])**2; cat = sum(a[k] != b[k] for k in ["sexo", "diabetes", "hipertension"])
+print(f"k-prototipos: parte numérica {num:.2f} + 0.5 x {cat} diferencias = {num + 0.5 * cat:.2f}")
+\end{codigo}
+\begin{salida}
+m = 1.2: pertenencias [1. 0.]
+m = 2.0: pertenencias [0.9 0.1]
+m = 4.0: pertenencias [0.675 0.325]
+k-prototipos: parte numérica 1.00 + 0.5 x 1 diferencias = 1.50
+\end{salida}

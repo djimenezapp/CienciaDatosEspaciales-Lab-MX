@@ -1,0 +1,18 @@
+\begin{codigo}
+import pandas as pd
+hosp = pd.read_csv(DATOS / "hospitales.csv", dtype={"cvegeo": str})
+b = mun.cvegeo.isin(hosp.cvegeo).astype(int).values
+wb = Queen.from_dataframe(mun, use_index=False, silence_warnings=True).sparse     # pesos binarios
+def uniones(b): c = 1 - b; return np.array([b @ (wb @ b), c @ (wb @ c), 2 * (b @ (wb @ c))]) / 2
+obs_u = uniones(b); rng = np.random.default_rng(4)
+sim = np.array([uniones(rng.permutation(b)) for _ in range(9999)])
+print(f"{b.sum()} municipios con hospital y {len(b) - b.sum()} sin hospital; {obs_u.sum():.0f} pares de vecinos")
+for k, et in enumerate(["con - con", "sin - sin", "con - sin"]):
+    print(f"  {et}: {obs_u[k]:5.0f} observados, {sim[:, k].mean():7.1f} esperados, z = {(obs_u[k] - sim[:, k].mean()) / sim[:, k].std():5.1f}")
+\end{codigo}
+\begin{salida}
+690 municipios con hospital y 1766 sin hospital; 7187 pares de vecinos
+  con - con:   939 observados,   566.8 esperados, z =  17.0
+  sin - sin:  3524 observados,  3716.0 esperados, z =  -4.8
+  con - sin:  2724 observados,  2904.2 esperados, z =  -4.5
+\end{salida}

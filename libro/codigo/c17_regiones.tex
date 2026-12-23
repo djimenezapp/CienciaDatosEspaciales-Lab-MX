@@ -1,0 +1,19 @@
+\begin{codigo}
+from sklearn.cluster import AgglomerativeClustering
+ve = lambda l: 1 - sum(((X[l == k] - X[l == k].mean(0))**2).sum() for k in np.unique(l)) / (X**2).sum()
+print(" K   k-medias: varianza (piezas)    Ward contiguo: varianza (piezas)   región menor")
+for K in [3, 8, 15, 30]:
+    a = KMeans(K, n_init=10, random_state=0).fit_predict(X); r = AgglomerativeClustering(K, connectivity=A, linkage="ward").fit_predict(X)
+    print(f"{K:2d} {ve(a):16.3f} ({partes(a)}) {ve(r):22.3f} ({partes(r)}) {np.bincount(r).min():20d}")
+ent = pd.factorize(mun.entidad)[0]; r32 = AgglomerativeClustering(32, connectivity=A, linkage="ward").fit_predict(X)
+print(f"Con 32 grupos: entidades {ve(ent):.3f}; regiones contiguas {ve(r32):.3f}; ARI entre ambas {adjusted_rand_score(ent, r32):.2f}")
+mun["region"] = AgglomerativeClustering(15, connectivity=A, linkage="ward").fit_predict(X)
+\end{codigo}
+\begin{salida}
+ K   k-medias: varianza (piezas)    Ward contiguo: varianza (piezas)   región menor
+ 3            0.474 (253)                  0.221 (3)                  219
+ 8            0.666 (571)                  0.395 (8)                   96
+15            0.751 (844)                  0.505 (15)                    6
+30            0.818 (1234)                  0.598 (30)                    6
+Con 32 grupos: entidades 0.428; regiones contiguas 0.606; ARI entre ambas 0.37
+\end{salida}

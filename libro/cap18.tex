@@ -1,0 +1,119 @@
+\chapter{GeoAI: imágenes de satélite y redes de grafos}
+\begin{objetivos}
+\item Entender qué calcula una capa convolucional y una de paso de mensajes.\index{convolucion@convolución}
+\item Entrenar una red que estime la temperatura superficial a partir de una imagen.
+\item Comparar una red profunda con alternativas sencillas y bloques espaciales.
+\item Usar el grafo de vecindad dentro de una red neuronal.\index{grafos, redes de}\index{red neuronal}
+\end{objetivos}
+Se llama GeoAI al uso de inteligencia artificial, sobre todo de aprendizaje profundo, con datos geográficos. Las dos arquitecturas de este capítulo comparten una idea que ya conocemos: aprovechar a los vecinos. La diferencia es que ahora el modelo \emph{aprende} cómo combinarlos.
+
+\section{Dos formas de mirar a los vecinos}
+\begin{description}
+\item[Convolución.] En una imagen, cada píxel tiene ocho vecinos ordenados. Una ventana de $3\times3$ pesos recorre la imagen y calcula sumas ponderadas. Los pesos se aprenden, y son los mismos en toda la imagen.
+\item[Paso de mensajes.] En un grafo, cada nodo puede tener cualquier número de vecinos y sin orden. Cada nodo promedia lo que envían los suyos y lo combina con lo propio. Es el rezago espacial $WX$ del capítulo 3, con pesos aprendidos.
+\end{description}
+
+\begin{amano}
+\textbf{Convolución.} El filtro con columnas $-1$, 0 y 1 se aplica a una ventana cuyas columnas valen 1, 1 y 9: $3(-1)+3(0)+3(9)=24$. En una zona uniforme da 0. Este filtro detecta bordes verticales.
+
+\textbf{Mensajes.} Tres municipios en fila valen 3, 0 y 6. Cada uno promedia con sus vecinos: $(3+0)/2=1.5$, $(3+0+6)/3=3$ y $(0+6)/2=3$. Después de cinco rondas valen 2.52, 2.57 y 2.62.
+\end{amano}
+\cod{18_mano}{Los dos cálculos.}
+El ejemplo del grafo muestra un límite: con muchas capas todos los nodos se vuelven iguales. Ese \emph{exceso de suavizado} explica que las redes de grafos suelan tener dos o tres capas.
+
+\section{La temperatura de León}
+Usaremos imágenes de Landsat 8 de la zona de León, Guanajuato, publicadas por Singularity Research Collective~\cite{leon}. Son promedios de marzo a mayo de 2024 a 2026, con dos capas: la temperatura de la superficie y el índice de humedad NDMI. La tarea consiste en estimar la primera a partir del segundo.
+
+La temperatura \emph{de la superficie} es la del suelo, los techos o las copas de los árboles vistos desde el satélite. No es la temperatura del aire que registra una estación.
+
+\cod{18_datos}{Lectura de la imagen y partición en bloques de 4.5\,km.}
+
+La correlación entre píxeles es débil, $-0.29$. Los bloques se reparten en entrenamiento, validación (para decidir cuándo detenerse) y prueba. Con píxeles al azar, cada uno de prueba tendría al lado uno de entrenamiento casi idéntico, y el error sería un espejismo.
+
+\needspace{16\baselineskip}
+\section{Primero, lo sencillo}
+\cod{18_referencias}{Modelos de referencia con y sin contexto.}
+La función de referencia más completa recibe el píxel y tres promedios de su entorno, de 150\,m a 1.35\,km. Es una forma manual de dar contexto.
+
+\section{Una red convolucional}
+La red es una versión pequeña de U-Net~\cite{unet}. Una primera mitad reduce la imagen paso a paso y resume zonas cada vez mayores; la segunda recupera la resolución. Los atajos entre ambas conservan el detalle fino. La pérdida solo cuenta los píxeles de los bloques de entrenamiento.
+
+\cod{18_cnn}{Red convolucional y comparación en bloques de prueba.}
+
+\figura[1]{f18_leon}{Temperatura superficial observada, estimación de la red y reparto de los bloques.}
+
+\begin{interpretacion}Con un solo píxel, la humedad no predice nada en bloques nuevos: el $R^2$ es $-0.01$, igual que usar la media. Con promedios del entorno sube a 0.28, y con la red, a 0.60. El error baja de 4.2 a 2.65\,°C. La información no estaba en el píxel, sino en el \emph{patrón}: la textura de una zona urbana, de una parcela o de una ladera.\end{interpretacion}
+
+¿Podría ser suerte de los bloques? Comparamos el error bloque por bloque, porque la unidad independiente es el bloque y no el píxel.
+
+\cod{18_bloques}{Ventaja de la red por bloque.}
+
+La red gana en 14 de 16 bloques, con una ventaja media de 0.90\,°C y un intervalo que no incluye el cero. Una prueba con cientos de miles de píxeles habría dado un valor $p$ ridículamente pequeño y sin sentido.
+
+\cod{18_oeste}{Una prueba más dura.}
+
+El modelo de árboles entrenado en el oeste tiene en el este un error de 4.56\,°C, peor que en los bloques intercalados. Estos resultados valen para esta escena, esta estación del año y este sensor. Nada garantiza que la red funcione en Mérida o en agosto. Para afirmarlo habría que probarla ahí.
+
+\section{Una red de grafos para los municipios}
+Los municipios no forman una cuadrícula, pero sí un grafo. GraphSAGE~\cite{sage} une en cada capa lo propio con el promedio de los vecinos:
+\[
+\vec h_i'=\operatorname{ReLU}\bigl(\Theta\,[\,\vec h_i\ \|\ \textstyle\sum_jw_{ij}\vec h_j\,]\bigr).
+\]
+Volvemos a predecir la mortalidad registrada con las ocho variables del capítulo 16 y los mismos bloques. Como control entrenamos la misma red con los mensajes apagados.
+
+\cod{18_grafo}{Red con y sin grafo.}
+
+\begin{table}[htbp]\centering\small
+\caption{$R^2$ por bloques de 300\,km con las mismas ocho variables.}
+\begin{tabular}{@{}l c c@{}}\toprule
+\textbf{Modelo} & \textbf{Sin vecinos} & \textbf{Con vecinos}\\\midrule
+Regresión lineal & 0.39 & ---\\
+LightGBM & 0.36 & 0.40\\
+Red neuronal & 0.37 & 0.44\\\bottomrule
+\end{tabular}
+\end{table}
+
+El grafo mejora el resultado por bloques de 0.37 a 0.44. Es la mejor cifra de la tabla, por poco, pero no la mejor del libro: LightGBM con coordenadas llegó a 0.45 en el capítulo 16. Con 2\,456 nodos y ocho variables, la ventaja sobre alternativas más simples es modesta, y sería razonable quedarse con ellas.\index{lightgbm@LightGBM}\index{validacion espacial@validación espacial}
+
+\section{Cuándo vale la pena}
+\begin{itemize}
+\item \textbf{Sí}, con imágenes: el contexto espacial es rico y difícil de resumir a mano. En León la red redujo el error una cuarta parte frente a la mejor alternativa.
+\item \textbf{Quizá}, con grafos grandes: redes viales, transporte o millones de nodos.
+\item \textbf{Rara vez}, con tablas de unos miles de renglones.
+\end{itemize}
+Los \emph{modelos fundacionales} geoespaciales se entrenan con enormes archivos de imágenes sin etiquetas y luego se adaptan a una tarea con pocos ejemplos. Reducen la necesidad de datos propios. No reducen la de validar con bloques en el territorio de interés.
+
+\section{Costo y responsabilidad}
+La red de este capítulo tiene 112 mil parámetros y se entrena en unos minutos sin tarjeta gráfica. Los modelos grandes requieren mucho más cómputo y energía, que deben justificarse. Las imágenes de alta resolución plantean además dudas de privacidad: que algo sea visible desde el espacio no significa que deba clasificarse, sobre todo si las consecuencias recaen en personas identificables, como en los asentamientos irregulares.\index{privacidad}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Repartir píxeles o recortes traslapados al azar entre entrenamiento y prueba.
+\item Contar píxeles como observaciones independientes en una prueba estadística.
+\item Comparar una red ajustada con cuidado contra una referencia descuidada.
+\item Confundir la temperatura de la superficie con la del aire.
+\item Usar el bloque de prueba para decidir cuándo detener el entrenamiento.
+\end{itemize}
+
+\section{Cierre de la Parte V}
+Los cuatro capítulos dejan el mismo consejo. La partición decide qué significa el error; una referencia sencilla decide si el modelo complejo valió la pena, y los grupos o patrones deben compararse con lo que produce el azar. Con tablas municipales, los modelos simples resistieron bien. Con imágenes, la red profunda ganó con claridad.
+
+\section{Resumen}
+Las redes convolucionales y las de grafos aprenden a combinar vecinos. En la escena de León, el contexto llevó el $R^2$ de cero a 0.60 en bloques no vistos. En los municipios, el grafo dio una mejora pequeña. El aprendizaje profundo no exime de validar en el espacio: lo hace más necesario, porque memoriza mejor.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Aplique el filtro de bordes verticales a una ventana con columnas 9, 5 y 1. ¿Qué indica el signo?
+\item Tres capas convolucionales de $3\times3$ seguidas, ¿cuántos píxeles de ancho ``ven''? ¿Cuántos metros son en Landsat?
+\item Cuatro municipios en ciclo valen 4, 0, 4 y 0. Calcule una ronda de mensajes incluyendo el valor propio.
+\item Un artículo informa 99\,\% de exactitud con un millón de píxeles repartidos al azar de una sola imagen. ¿Qué preguntaría?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Reparta los píxeles al azar y evalúe LightGBM con promedios. ¿Cuánto mejora de manera aparente?
+\item Entrene la red con la mitad oeste y pruébela en la este.
+\item Agregue una tercera capa a la red de grafos. ¿Mejora o se suaviza de más?
+\end{enumerate}
+\material{18\_geoai\_imagenes\_de\_satelite\_y\_redes\_de\_grafos.ipynb}
+\noindent Antes de ejecutarla, corra \texttt{datos/descargar\_leon.py}, que obtiene las imágenes de su repositorio original.

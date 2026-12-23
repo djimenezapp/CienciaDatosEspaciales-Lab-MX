@@ -1,0 +1,10 @@
+\begin{codigo}
+from esda.moran import Moran
+for n, e in [("Regresión lineal", vc(LinearRegression, base, BLOQ)), ("LightGBM", res["Propias"]), ("LightGBM con vecinos", res["+ promedio de vecinos"])]:
+    np.random.seed(16); print(f"I de los residuos por bloques, {n:21s}: {Moran(y - e, w, permutations=999).I:.3f}")
+\end{codigo}
+\begin{salida}
+I de los residuos por bloques, Regresión lineal     : 0.496
+I de los residuos por bloques, LightGBM             : 0.462
+I de los residuos por bloques, LightGBM con vecinos : 0.469
+\end{salida}

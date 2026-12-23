@@ -1,0 +1,27 @@
+\begin{codigo}
+D = np.linalg.norm(M[:, None] - H[None], axis=2)
+def e2sfca(D, camas, P, r0=60):
+    W = np.where(D <= r0, (np.exp(-0.5 * (D / r0)**2) - np.exp(-0.5)) / (1 - np.exp(-0.5)), 0)   # gaussiana: 1 en 0, 0 en r0
+    dem = W.T @ P; R = np.divide(camas, dem, out=np.zeros(len(dem)), where=dem > 0); return W @ R * 1e5
+mun["acc"] = e2sfca(D, g.camas.values, P); mun["dens_c"] = 1e5 * mun.cvegeo.map(g.groupby("cvegeo").camas.sum()).fillna(0) / P
+print(f"Camas públicas por 100 mil en el país: {1e5 * g.camas.sum() / P.sum():.1f}; media ponderada de la accesibilidad: {np.average(mun.acc, weights=P):.1f}")
+print(f"Municipios sin camas propias: {(mun.dens_c == 0).mean():.0%}; con accesibilidad cero: {(mun.acc == 0).mean():.0%}")
+t = mun.groupby(q, observed=True).apply(lambda s: pd.Series({"sin_camas_pct": 100 * (s.dens_c == 0).mean(), "dist_km": np.average(s.dist, weights=s.poblacion), "acces": np.average(s.acc, weights=s.poblacion)}), include_groups=False)
+print("Por quintil de marginación\n" + t.round(1).to_string())
+for r0 in [30, 60, 100]: print(f"radio {r0:3d} km: correlación de rangos con la de 60 km {pd.Series(e2sfca(D, g.camas.values, P, r0)).corr(mun.acc, method='spearman'):.2f}; población con acceso cero {P[e2sfca(D, g.camas.values, P, r0) == 0].sum() / 1e6:.2f} millones")
+\end{codigo}
+\begin{salida}
+Camas públicas por 100 mil en el país: 71.8; media ponderada de la accesibilidad: 71.7
+Municipios sin camas propias: 72%; con accesibilidad cero: 2%
+Por quintil de marginación
+           sin_camas_pct  dist_km  acces
+im_2020                                 
+1 (menor)           45.9      1.7   84.5
+2                   70.1      5.8   55.3
+3                   75.2      8.5   42.3
+4                   82.1     10.1   42.4
+5 (mayor)           86.4     12.8   34.0
+radio  30 km: correlación de rangos con la de 60 km 0.57; población con acceso cero 3.09 millones
+radio  60 km: correlación de rangos con la de 60 km 1.00; población con acceso cero 0.41 millones
+radio 100 km: correlación de rangos con la de 60 km 0.62; población con acceso cero 0.08 millones
+\end{salida}

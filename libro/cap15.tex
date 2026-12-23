@@ -1,0 +1,102 @@
+\chapter{Validación espacial}
+\begin{objetivos}
+\item Explicar por qué la validación cruzada al azar puede exagerar el desempeño.
+\item Elegir la partición según el uso que tendrá el modelo.
+\item Reconocer variables que parecen útiles solo porque identifican el lugar.
+\item Delimitar dónde es razonable aplicar un modelo.
+\end{objetivos}
+La Parte V trata de predecir. Los algoritmos son los mismos que en cualquier curso de aprendizaje automático; lo que cambia es cómo se evalúan. Por eso empezamos por la etapa 5 y no por los modelos.
+
+\section{El vecino que sopla la respuesta}
+La validación cruzada aparta una parte de los datos, entrena con el resto y mide el error en la parte apartada. Supone que lo apartado es ajeno a lo demás. Con datos espaciales no lo es: casi cualquier municipio de prueba tiene vecinos, muy parecidos, en el entrenamiento.
+
+\begin{amano}
+Seis puntos sobre una línea, en las posiciones 1, 2, 3, 8, 9 y 10, valen 10, 11, 12, 20, 21 y 22. El modelo copia el valor del punto más cercano.
+\begin{itemize}
+\item \textbf{Dejando uno fuera:} siempre hay un vecino a distancia 1. El error es 1 en todos los casos.
+\item \textbf{Dejando fuera un grupo completo:} los puntos 1, 2 y 3 reciben el valor 20, con errores de 10, 9 y 8. En el otro grupo ocurre lo mismo. El error medio es 9.
+\end{itemize}
+Las dos cifras son correctas. La primera responde ``¿qué tan bien relleno huecos?'', y la segunda, ``¿qué tan bien predigo en un lugar nuevo?''.
+\end{amano}
+
+\section{Cuatro particiones}
+Usaremos un bosque aleatorio que predice el logaritmo de la mortalidad registrada a partir de ocho características municipales y las coordenadas. El siguiente capítulo explica el algoritmo; aquí es solo una caja que predice.\index{bosque aleatorio}
+
+\cod{15_datos}{Preparación de los datos.}
+\cod{15_esquemas}{El mismo modelo evaluado de cuatro maneras.}
+
+\figura[1]{f15_validacion}{Izquierda: bloques de 300\,km. Derecha: error estimado por dos validaciones y error real en dos usos distintos.}
+
+El $R^2$ va de 0.66 a 0.32 sin que cambien ni los datos ni el algoritmo. Conforme los municipios de prueba quedan más lejos de los de entrenamiento, el error crece.
+
+Hay una excepción instructiva. Con entidades completas la distancia mediana es menor que con bloques de 300\,km y, aun así, el error es mayor. Los municipios de una entidad comparten más que cercanía: el mismo sistema estatal de salud, los mismos criterios para hacer pruebas y registrar. Al apartar la entidad se pierde esa información.
+
+\section{¿Cuál tiene razón?}
+Podemos comprobarlo. Reservamos municipios, estimamos el error solo con los demás y después medimos el error verdadero en los reservados. Lo hacemos para dos usos: predecir en una \emph{región nueva} completa y predecir en municipios \emph{intercalados} entre otros conocidos.
+
+\cod{15_prueba}{Error prometido y error real según el uso.}
+
+\begin{interpretacion}Para municipios intercalados, la validación al azar acierta (0.559 contra 0.564) y la de bloques es pesimista. Para una región nueva ocurre lo contrario: al azar se promete 0.555 y se obtiene 0.780, un error 40\,\% mayor. Los bloques se acercan más, con 0.694, aunque también se quedan cortos, porque una región completa es más distinta que un bloque de 300\,km.\end{interpretacion}
+
+\begin{ideaclave}No existe una validación correcta en abstracto. La partición debe imitar la distancia, en el espacio y en condiciones, entre los datos que se tienen y los lugares donde se usará el modelo.\end{ideaclave}
+
+En la literatura hay argumentos de ambos lados. Se ha mostrado que ignorar la dependencia lleva a mapas con una precisión ilusoria~\cite{roberts,ploton}, y también que los bloques pueden ser demasiado pesimistas cuando el fin es completar un mapa con una muestra bien repartida~\cite{wadoux}. El experimento anterior muestra que las dos críticas son compatibles.
+
+\subsection{Tamaño de los bloques}
+Si el uso es extrapolar, el bloque debe ser al menos tan grande como el alcance de la dependencia. El correlograma del capítulo 4 daba entre 100 y 200\,km. Conviene repetir la validación con otro origen de la cuadrícula, porque el resultado depende de por dónde pasan los cortes.\index{correlograma}
+
+\section{Variables que memorizan}
+La partición también cambia qué variables parecen útiles. Comparamos tres conjuntos con el mismo bosque.
+\cod{15_variables}{Valor aparente y real de las variables.}
+
+Al azar, las coordenadas \emph{solas} explican más que las ocho características municipales (0.546 contra 0.533). Con bloques la relación se invierte: 0.238 contra 0.426. La latitud y la longitud no son inútiles, ya que agregan información sobre regiones grandes, pero la mayor parte de su mérito aparente es reconocer al vecino.
+
+Lo mismo pasa con cualquier variable que identifique el lugar: el código postal, la clave de la entidad o la distancia a un punto fijo. Si se eligen variables con validación al azar, ganan las que memorizan.
+
+\section{Área de aplicabilidad}
+La distancia geográfica no es la única que importa. Un municipio puede estar lejos y ser muy parecido a los conocidos, o estar al lado y ser único. El \emph{índice de disimilitud}~\cite{meyer} mide la distancia al dato de entrenamiento más cercano en el espacio de las \emph{variables}, ponderadas por su importancia. Lo que rebasa un umbral queda fuera del \emph{área de aplicabilidad}: ahí el modelo no tiene en qué apoyarse.\index{area de aplicabilidad@área de aplicabilidad}
+
+\cod{15_aplicabilidad}{Disimilitud y error por entidades completas.}
+
+El error aumenta de 0.62 en los municipios más parecidos a 0.92 en los más raros. En los 100 que quedan fuera del área llega a 1.09. La lista de los más disímiles la forman municipios pequeños o muy marginados, justo donde suele interesar más la predicción. Conviene mostrarlo en el mapa en lugar de pintar una estimación con la misma seguridad que en el resto.
+
+\section{Cómo elegir}
+\begin{table}[htbp]\centering\small
+\caption{Partición según el uso.}
+\begin{tabularx}{\linewidth}{@{}Y Y@{}}\toprule
+\textbf{Uso previsto} & \textbf{Partición}\\\midrule
+Completar municipios faltantes entre otros conocidos & Al azar\\
+Aplicar el modelo en otra región & Bloques grandes o regiones completas\\
+Aplicarlo en otra entidad o institución & Dejar una entidad fuera\\
+Predecir el año siguiente & Corte en el tiempo\\
+Otra región en otro año & Corte en el espacio y en el tiempo\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Informar solo el $R^2$ al azar de un modelo que se usará en otra región.
+\item Ajustar hiperparámetros con validación al azar y evaluar con bloques.
+\item Estandarizar, seleccionar variables o calcular vecinos con todos los datos antes de partir.
+\item Creer que un algoritmo flexible hace innecesario pensar en el espacio.
+\item Mapear predicciones fuera del área de aplicabilidad sin advertirlo.
+\end{itemize}
+
+\section{Resumen}
+El error de un modelo espacial depende de la distancia entre lo que conoce y lo que predice. La validación al azar sirve para rellenar huecos y engaña al extrapolar; los bloques hacen lo contrario. El uso decide. El área de aplicabilidad señala, además, los lugares donde no debería usarse.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item En el ejemplo de la línea, calcule el error si se deja fuera el punto 3 y también el 2, y se predice solo el 3.
+\item Indique la partición adecuada: (a) estimar la temperatura en colonias sin estación, con 26 estaciones en toda la ciudad; (b) usar en Puebla un modelo de precios entrenado en la Ciudad de México; (c) anticipar la afluencia del Metro del mes siguiente.
+\item Un modelo de presencia de socavones usa la clave de AGEB como variable y tiene un AUC de 0.99 al azar. ¿Qué sospecha?
+\item ¿Por qué un punto puede estar dentro del área de aplicabilidad y a 500\,km del dato más cercano?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Grafique el error contra el lado del bloque, de 25 a 500\,km. ¿Se estabiliza?
+\item Repita la validación por bloques con diez orígenes distintos y calcule la variación del $R^2$.
+\item Calcule el área de aplicabilidad de un modelo entrenado solo con municipios del norte.
+\end{enumerate}
+\material{15\_validacion\_espacial.ipynb}

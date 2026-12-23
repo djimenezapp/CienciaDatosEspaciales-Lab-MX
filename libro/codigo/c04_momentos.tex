@@ -1,0 +1,15 @@
+\begin{codigo}
+m = Moran(mun.lmort, w, permutations=0)
+np.random.seed(4); mp = Moran(mun.lmort, w, permutations=9999)
+for et, v in [("Normalidad", m.seI_norm), ("Aleatorización", m.seI_rand), ("9 999 permutaciones", mp.seI_sim)]:
+    print(f"{et:20s} error estándar = {v:.5f}   z = {(m.I - m.EI) / v:.1f}")
+rez = w.sparse @ (mun.lmort - mun.lmort.mean()).values
+tope = rez.std() / mun.lmort.std(ddof=0)
+print(f"Tope de Cliff y Ord para este mapa: {tope:.3f}   I / tope = {m.I / tope:.2f}")
+\end{codigo}
+\begin{salida}
+Normalidad           error estándar = 0.01221   z = 49.8
+Aleatorización       error estándar = 0.01220   z = 49.8
+9 999 permutaciones  error estándar = 0.01223   z = 49.7
+Tope de Cliff y Ord para este mapa: 0.793   I / tope = 0.77
+\end{salida}

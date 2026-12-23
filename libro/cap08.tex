@@ -1,0 +1,122 @@
+\chapter{Modelos SAR, SEM y Durbin}
+\begin{objetivos}
+\item Interpretar el multiplicador espacial $(I-\rho W)^{-1}$.
+\item Ajustar y comparar los modelos SAR, SEM y Durbin.\index{sar, modelo@SAR, modelo}\index{sdm, modelo@SDM, modelo}\index{sem, modelo@SEM, modelo}
+\item Calcular efectos directos, indirectos y totales con su incertidumbre.\index{derrame}
+\item Reconocer qué afirma cada modelo sobre la realidad.
+\end{objetivos}
+
+\section{Tres ecuaciones}
+\begin{align*}
+\text{SAR:}\quad & \vec y=\rho W\vec y+X\bm\beta+\bm\varepsilon\\
+\text{SEM:}\quad & \vec y=X\bm\beta+\vec u,\qquad \vec u=\lambda W\vec u+\bm\varepsilon\\
+\text{Durbin (SDM):}\quad & \vec y=\rho W\vec y+X\bm\beta+WX\bm\theta+\bm\varepsilon
+\end{align*}
+El de Durbin incluye las explicativas de los vecinos y contiene a los otros dos: es un SAR si $\bm\theta=0$ y un SEM si $\bm\theta=-\rho\bm\beta$. Por eso sirve como punto de partida para compararlos~\cite{lesage}.
+
+El rezago $W\vec y$ depende de $\bm\varepsilon$, así que incluirlo en una regresión por mínimos cuadrados da estimaciones sesgadas. Se usa máxima verosimilitud, que requiere calcular $\log|I-\rho W|$. Con matrices dispersas eso toma segundos para todo el país.
+
+\section{El multiplicador espacial}
+Al despejar $\vec y$ del modelo SAR se obtiene
+\[
+\vec y=(I-\rho W)^{-1}(X\bm\beta+\bm\varepsilon),\qquad (I-\rho W)^{-1}=I+\rho W+\rho^2W^2+\cdots
+\]
+El primer término es el efecto propio; el segundo, el de los vecinos; el tercero, el de los vecinos de los vecinos, que incluye al municipio de origen. Un cambio en un lugar llega a todos, cada vez más débil.
+
+\begin{amano}
+Con dos municipios vecinos y $\rho=0.5$,
+\[
+(I-\rho W)^{-1}=\begin{pmatrix}1&-0.5\\-0.5&1\end{pmatrix}^{-1}=\frac{1}{0.75}\begin{pmatrix}1&0.5\\0.5&1\end{pmatrix}=\begin{pmatrix}1.33&0.67\\0.67&1.33\end{pmatrix}.
+\]
+Si $\beta=1$ y $x$ aumenta una unidad en el primero, su $y$ sube 1.33, no 1: el efecto va al vecino y parte regresa. El vecino sube 0.67.
+\end{amano}
+
+\cod{08_mano}{El multiplicador con cuatro municipios en fila.}
+
+De aquí sale la regla más importante del capítulo: \emph{en un modelo con $\rho Wy$, el coeficiente $\beta$ no es el efecto de $x$}. Se distinguen tres cantidades:
+\begin{description}
+\item[Efecto directo.] Promedio de la diagonal: cuánto cambia un municipio cuando cambia su propia $x$, incluido lo que regresa.
+\item[Efecto indirecto o derrame.] Promedio de lo que cambian los demás.
+\item[Efecto total.] La suma; en el SAR vale $\beta/(1-\rho)$ si $W$ está estandarizada por filas.\index{matriz de pesos}
+\end{description}
+
+\figura[0.72]{f08_derrame}{Alcance del multiplicador del modelo SAR ($\rho=0.603$) para un cambio en la ciudad de Puebla.}
+
+\section{Los municipios de México}
+Ajustamos los tres modelos y la regresión común con las cuatro variables del capítulo 7 y la matriz reina estandarizada por filas.
+\cod{08_ajuste}{Cuatro modelos con las mismas variables.}
+
+Los modelos espaciales mejoran la verosimilitud en más de 450 puntos. Como el SAR y el SEM son casos particulares del SDM, se comparan con una razón de verosimilitudes:
+
+\cod{08_razon}{¿Se puede simplificar el modelo de Durbin?}
+
+\begin{interpretacion}Reducir el SDM a un SAR empeora mucho el ajuste. Reducirlo a un SEM lo empeora poco: la prueba lo rechaza ($p=0.0007$) y el AIC prefiere el SDM, mientras que el BIC, que castiga más los parámetros, prefiere el SEM. Es el mismo mensaje de los multiplicadores de Lagrange: domina una dependencia en lo no medido. Que dos criterios discrepen no es un defecto del análisis, y debe informarse.\end{interpretacion}
+
+\cod{08_residuos}{Autocorrelación que queda en cada modelo.}
+
+El índice pasa de 0.48 a valores entre $-0.06$ y $0.02$. En el SEM y el SDM queda una autocorrelación negativa pequeña pero significativa, señal de que una sola dependencia para todo el país corrige de más en algunas zonas. En la práctica es una fracción mínima de la original.\index{dependencia espacial}
+
+\section{Efectos directos e indirectos}
+Las trazas que se necesitan se obtienen de los valores propios de $W$, sin invertir la matriz. La incertidumbre se calcula sorteando parámetros de su distribución estimada.
+
+\cod{08_impactos}{Efectos del modelo de Durbin, con intervalos del 95\,\%.}
+
+\begin{table}[htbp]\centering\small
+\caption{Cómo leer los efectos de las dos variables principales.}
+\begin{tabularx}{\linewidth}{@{}l c c Y@{}}\toprule
+\textbf{Variable} & \textbf{Directo} & \textbf{Indirecto} & \textbf{Lectura}\\\midrule
+Marginación & $-0.331$ & $-0.230$ & También se asocia con menor mortalidad registrada en los vecinos\\
+Pruebas & $0.283$ & $-0.074$ & Asociación local; el derrame incluye el cero\\\bottomrule
+\end{tabularx}
+\end{table}
+
+La marginación de los vecinos importa más allá de la propia. Una lectura posible es que las regiones marginadas comparten la falta de hospitales y laboratorios, de modo que la detección es un asunto regional. Es una hipótesis, no un resultado del modelo. La palabra ``efecto'' es el nombre técnico de estas cantidades y no implica causalidad.
+
+\section{Equivocarse de modelo}
+¿Qué pasa si se ignora la dependencia? Depende de cuál sea. Simulamos datos con un coeficiente de 0.5 y dependencia de 0.6 en las dos formas, y ajustamos una regresión común.
+
+\cod{08_simulacion}{Mínimos cuadrados con datos SAR y con datos SEM.}
+
+Con datos SEM, el coeficiente medio es correcto. Con datos SAR sale casi del doble, 0.96, porque absorbe parte del derrame. No coincide con $\beta=0.5$ ni con el efecto total, que es $0.5/0.4=1.25$. Por eso importa distinguirlos.
+
+\section{Qué afirma cada modelo}
+\begin{table}[htbp]\centering\small
+\caption{La afirmación detrás de la ecuación.}
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}\toprule
+\textbf{Modelo} & \textbf{Afirma que\ldots} & \textbf{Ejemplo razonable}\\\midrule
+SAR & el resultado de un lugar influye en el del vecino & Precio de la vivienda, tomado de ventas cercanas\\
+SEM & hay factores agrupados que no se midieron & Mortalidad sin datos de edad ni de clima\\
+SDM & importan además las características de los vecinos & Casos según los hospitales de la región\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Los datos de corte transversal rara vez permiten separar estas historias solo con el ajuste. La correlación entre vecinos es la misma huella para un contagio y para una causa común.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Leer $\beta$ de un SAR o un SDM como el efecto de la variable.
+\item Comparar los coeficientes de un SAR con los de una regresión común.
+\item Hablar de derrames en un SEM: no los tiene, porque el efecto de $x$ se queda en su municipio.
+\item Estimar un SAR con mínimos cuadrados agregando $Wy$ como columna.
+\item Interpretar $\rho$ como tasa de contagio.
+\item Omitir la matriz $W$ empleada, de la que dependen $\rho$ y los derrames.
+\end{itemize}
+
+\section{Resumen}
+El SAR propaga los cambios por medio del multiplicador, el SEM recoge factores omitidos y el SDM contiene a ambos. En modelos con rezago se informan efectos directos, indirectos y totales. Para la mortalidad registrada, los modelos espaciales eliminan casi toda la autocorrelación, y la evidencia favorece a los que ponen la dependencia en lo no observado.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item En un SAR con $\beta=0.3$ y $\rho=0.6$, ¿cuál es el efecto total? ¿Y si $\rho=0.8$?
+\item Con dos municipios vecinos, $\rho=0.2$ y $\beta=1$, calcule los efectos directo e indirecto.
+\item Un SDM tiene log verosimilitud de $-100$ y un SEM, de $-103.5$, con 2 grados de libertad de diferencia. ¿Se rechaza el SEM al 5\,\%? (Valor crítico: 5.99.)
+\item Demuestre que el SEM es un SDM con $\bm\theta=-\rho\bm\beta$. Sugerencia: multiplique por $(I-\lambda W)$.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita la comparación con 6 vecinos más cercanos. ¿Cambian $\rho$, $\lambda$ o la conclusión?
+\item Calcule los efectos del SAR y compárelos con los del SDM. ¿Qué proporción entre directo e indirecto impone el SAR a todas las variables?
+\item Ajuste los modelos solo con los municipios de Oaxaca.
+\end{enumerate}
+\material{08\_modelos\_sar\_sem\_y\_durbin.ipynb}

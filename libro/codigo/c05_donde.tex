@@ -1,0 +1,18 @@
+\begin{codigo}
+mun["lisa"] = np.where(p <= fdr(p), nombres[lisa.q], "No significativo")
+for t in ["Alto-Alto", "Bajo-Bajo"]:
+    s = mun[mun.lisa == t]
+    print(f"{t}: {len(s)} municipios, {s.poblacion.sum() / 1e6:.1f} millones de habitantes")
+    print(f"   Personas evaluadas por 100 mil (mediana): {s.evaluadas_100k.median():,.0f}")
+    print("  ", ", ".join(f"{e} ({n})" for e, n in s.entidad.value_counts().head(5).items()))
+print(f"País, evaluadas por 100 mil (mediana): {mun.evaluadas_100k.median():,.0f}")
+\end{codigo}
+\begin{salida}
+Alto-Alto: 75 municipios, 16.3 millones de habitantes
+   Personas evaluadas por 100 mil (mediana): 8,743
+   Ciudad de México (12), México (12), Hidalgo (11), Sonora (11), Yucatán (10)
+Bajo-Bajo: 92 municipios, 3.3 millones de habitantes
+   Personas evaluadas por 100 mil (mediana): 2,309
+   Chiapas (70), Oaxaca (15), Guerrero (3), Puebla (2), Veracruz de Ignacio de la Llave (2)
+País, evaluadas por 100 mil (mediana): 4,570
+\end{salida}

@@ -1,0 +1,18 @@
+\begin{codigo}
+for nombre, m in [("A", A), ("B", B)]:
+    print("Modelo", nombre)
+    for et, val in [("ML rezago", m.lm_lag), ("ML error", m.lm_error), ("ML rezago robusto", m.rlm_lag), ("ML error robusto", m.rlm_error)]:
+        print(f"   {et:18s} {val[0]:8.1f}   p = {val[1]:.2g}")
+\end{codigo}
+\begin{salida}
+Modelo A
+   ML rezago            1355.8   p = 8.5e-297
+   ML error             1501.1   p = 0
+   ML rezago robusto      48.6   p = 3.2e-12
+   ML error robusto      193.8   p = 4.6e-44
+Modelo B
+   ML rezago            1231.1   p = 1.1e-269
+   ML error             1544.4   p = 0
+   ML rezago robusto      16.3   p = 5.3e-05
+   ML error robusto      329.6   p = 1.2e-73
+\end{salida}

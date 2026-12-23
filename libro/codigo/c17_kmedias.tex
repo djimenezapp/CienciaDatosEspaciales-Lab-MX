@@ -1,0 +1,21 @@
+\begin{codigo}
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score, adjusted_rand_score
+rng = np.random.default_rng(17)
+print(" K   varianza explicada   silueta   estabilidad (ARI)")
+for K in range(2, 9):
+    km = KMeans(K, n_init=10, random_state=0).fit(X); est = []
+    for _ in range(30):                                      # remuestreo: ¿se repiten los grupos?
+        q = rng.integers(0, n, n); est.append(adjusted_rand_score(km.labels_, KMeans(K, n_init=5, random_state=1).fit(X[q]).predict(X)))
+    print(f"{K:2d} {1 - km.inertia_ / (n * X.shape[1]):18.3f} {silhouette_score(X, km.labels_):10.3f} {np.mean(est):12.2f}")
+\end{codigo}
+\begin{salida}
+ K   varianza explicada   silueta   estabilidad (ARI)
+ 2              0.324      0.277         0.87
+ 3              0.474      0.248         0.92
+ 4              0.541      0.216         0.84
+ 5              0.590      0.211         0.87
+ 6              0.622      0.195         0.79
+ 7              0.645      0.185         0.68
+ 8              0.666      0.192         0.66
+\end{salida}

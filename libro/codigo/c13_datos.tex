@@ -1,0 +1,12 @@
+\begin{codigo}
+import geopandas as gpd
+import pandas as pd
+s = pd.read_csv(DATOS / "sismos.csv", parse_dates=["fecha"])
+g = gpd.GeoDataFrame(s, geometry=gpd.points_from_xy(s.lon, s.lat), crs=4326).to_crs(6372)
+P = np.column_stack([g.geometry.x, g.geometry.y]) / 1000; t = (s.fecha - s.fecha.min()).dt.days.values; n = len(P)
+lo, hi = P.min(0), P.max(0); area = np.prod(hi - lo)
+print(f"{n} sismos de magnitud 5.5 o mayor, {s.fecha.min():%Y} a {s.fecha.max():%Y}; ventana de {hi[0]-lo[0]:.0f} x {hi[1]-lo[1]:.0f} km")
+\end{codigo}
+\begin{salida}
+599 sismos de magnitud 5.5 o mayor, 1965 a 2016; ventana de 2751 x 2232 km
+\end{salida}

@@ -1,0 +1,114 @@
+\chapter{Personas dentro de territorios: modelos multinivel}
+\begin{objetivos}
+\item Plantear un modelo con pacientes en el primer nivel y municipios en el segundo.
+\item Medir cuánto importa el municipio con la razón de momios mediana (MOR).\index{razon de momios mediana@razón de momios mediana}
+\item Explicar la contracción de los efectos municipales.
+\item Mostrar con datos por qué lo observado entre municipios no se traslada a las personas.
+\end{objetivos}
+Hasta aquí la unidad fue el municipio. Pero quienes enferman son personas, con edades distintas, que viven en lugares distintos. Un modelo multinivel estudia ambas cosas a la vez.\index{modelo multinivel}
+
+\section{Datos en dos niveles}
+La base \texttt{casos\_edad} contiene los casos confirmados agrupados por municipio, año y grupo de edad. No hace falta tener un renglón por paciente: si dos personas comparten municipio, año y edad, para este modelo son equivalentes. Siete millones de pacientes caben en 46 mil celdas sin perder información.
+
+\cod{11_datos}{Pacientes confirmados y letalidad por grupo de edad.}
+
+La letalidad (defunciones entre casos confirmados) va de 0.3\,\% en menores de 30 años a 36\,\% en mayores de 80. Esto complica la comparación entre municipios:
+
+\cod{11_cruda}{Letalidad municipal sin ajustar.}
+
+Un municipio con 30\,\% de letalidad puede tener una población mayor, pocos casos, malos servicios o pruebas solo para enfermos graves. El modelo ayuda a separar algunas de estas razones.
+
+\section{El modelo}
+Para la celda del municipio $j$, el grupo de edad $a$ y el año $t$:
+\begin{align*}
+\text{Nivel 1 (pacientes):}\quad & D_{jat}\sim\text{Binomial}(N_{jat},p_{jat}),\quad \operatorname{logit}(p_{jat})=\beta_a+\gamma_t+u_j\\
+\text{Nivel 2 (municipios):}\quad & u_j\sim N(\mu+\vec z_j^\top\bm\delta,\ \sigma^2)
+\end{align*}
+Hay un intercepto $u_j$ por municipio. No son 2\,437 parámetros libres: provienen de una distribución común cuya media depende de las características del municipio. El modelo \emph{nulo} no incluye $\vec z_j$; el \emph{completo}, sí.
+
+\cod{11_modelo}{Ajuste de los modelos nulo y completo con PyMC.}
+
+\begin{interpretacion}Con el mismo municipio y año, un paciente de 80 o más años tiene 8.9 veces los momios de morir de uno de 50 a 59. Entre municipios, una desviación estándar más de pruebas se asocia con 37\,\% menos momios de morir. Es lo esperable si donde se hacen más pruebas se detectan también casos leves: el denominador crece y la letalidad baja sin que cambie la gravedad de la enfermedad.\end{interpretacion}
+
+La marginación tiene una razón de 0.86: a igual edad y nivel de pruebas, la letalidad \emph{registrada} es un poco menor en los municipios marginados. No hay que leerlo como una ventaja. Para que una defunción se cuente aquí, la persona debió llegar a que le hicieran una prueba, y quienes mueren en casa quedan fuera.\index{marginacion@marginación}
+
+\begin{nota}
+En el código, cada $u_j$ se muestrea alrededor de su media (parametrización \emph{centrada}). La alternativa, $u_j=\mu+\sigma\tilde u_j$, dio aquí tamaños efectivos de unas decenas en vez de cerca de mil. Con muchos datos por grupo suele funcionar mejor la centrada; con pocos, la otra. Si las cadenas no convergen, cambiar la parametrización es lo primero que conviene probar.
+\end{nota}
+
+\section{¿Cuánto importa el municipio?}
+El parámetro $\sigma$ está en log-momios, una escala poco intuitiva. La \emph{razón de momios mediana}~\cite{merlo} la traduce. Se toman al azar dos municipios y dos pacientes idénticos, uno en cada uno, y se compara el de mayor riesgo con el de menor. La mediana de esa razón es
+\[
+\text{MOR}=\exp\!\left(\sqrt2\,\sigma\,\Phi^{-1}(0.75)\right)\approx e^{0.954\,\sigma}.
+\]
+Vale 1 si el municipio no importa. Otra medida es el \emph{coeficiente de partición de la varianza}, $\text{CPV}=\sigma^2/(\sigma^2+\pi^2/3)$, la proporción de la variación individual que corresponde al municipio.
+
+\begin{amano}
+Con $\sigma=0.641$: $\text{MOR}=e^{0.954\times0.641}=e^{0.611}=1.84$ y $\text{CPV}=0.411/(0.411+3.290)=0.111$. En la mitad de esas comparaciones, los momios del municipio de mayor riesgo son al menos 84\,\% más altos. La diferencia entre un paciente de 50 y uno de 65 es mayor.
+\end{amano}
+
+\cod{11_mor}{Variación entre municipios antes y después de incluir sus características.}
+
+La marginación y las pruebas explican 41\,\% de la variación entre municipios. El MOR baja de 1.84 a 1.60, que sigue siendo considerable.
+
+\section{Contracción y estructura espacial}
+Como en el capítulo 6, el efecto de los municipios con pocos casos se acerca a la media y su incertidumbre es grande.
+
+\cod{11_contraccion}{Precisión de los efectos municipales y su autocorrelación.}
+
+\figura[1]{f11_efectos}{Izquierda: efectos municipales con intervalos del 95\,\%. Derecha: su mapa, ajustado por edad y año. En gris, municipios sin datos.}
+
+Los efectos tienen un índice de Moran de 0.49, que apenas baja a 0.45 al incluir las variables. El modelo supone que los $u_j$ son independientes y no lo son. El paso siguiente es darles la estructura del capítulo 10: un BYM2 en el segundo nivel. Es una muestra de la \emph{composición} de modelos: cada pieza del libro puede usarse dentro de otra.\index{bym2@BYM2}
+
+\begin{enmexico}
+La Ciudad de México tiene los efectos municipales más bajos del país, y Puebla y Veracruz, los más altos. Antes de atribuirlo a la calidad de la atención hay que recordar que la capital hizo muchas más pruebas por habitante, y que eso baja la letalidad registrada.
+\end{enmexico}
+
+\section{La falacia ecológica, medida}
+¿Cuánto aumenta el riesgo de morir por cada año de edad? Con pacientes la respuesta sale del modelo. Con municipios podríamos comparar la letalidad con la edad media de sus casos.
+
+\cod{11_ecologica}{La misma pregunta en dos niveles.}
+
+Entre personas, los momios aumentan 8.7\,\% por año. Entre municipios, 15.1\,\%, casi el doble. La segunda cifra no es un error de cálculo: responde a otra pregunta. Donde la edad media de los casos es alta, también se hacen menos pruebas a jóvenes con síntomas leves, y ambas cosas elevan la letalidad. Quien aplicara el 15.1\,\% a un paciente se equivocaría.
+
+\begin{ideaclave}Una asociación entre territorios describe territorios. Para hablar de personas hacen falta datos de personas, o un modelo que incluya los dos niveles.\end{ideaclave}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Comparar letalidades municipales sin ajustar por edad.
+\item Tratar a los pacientes de un municipio como independientes.
+\item Decir ``riesgo'' cuando el modelo da momios: con letalidades altas no son intercambiables.
+\item Informar la significancia de las variables municipales sin decir cuánto importa el nivel.
+\item Interpretar un efecto municipal como desempeño del sistema de salud.
+\end{itemize}
+
+\section{Cierre de la Parte III}
+\begin{table}[htbp]\centering\small
+\caption{Qué aportó cada modelo sobre la mortalidad registrada.}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}\toprule
+\textbf{Modelo} & \textbf{Conclusión}\\\midrule
+Regresión común & La marginación y las pruebas importan; los residuos quedan agrupados\\
+SAR, SEM, SDM & La dependencia está sobre todo en lo no medido\\
+GWR, MGWR & No hay evidencia firme de que la relación cambie entre regiones\\
+BYM2 & 96\,\% de la variación no explicada es espacial\\
+Multinivel & El municipio modifica el riesgo del paciente (MOR 1.84), y parte se debe a la detección\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Los cinco modelos coinciden en algo: con estos datos no se puede hablar de la pandemia en México sin hablar de quién tuvo acceso a una prueba.
+
+\needspace{8\baselineskip}\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule el MOR y el CPV para $\sigma=0.5$.
+\item Un municipio tiene 5 casos y 2 defunciones; otro, 5\,000 casos y 2\,000 defunciones. ¿Cuál tendrá un efecto estimado más lejano de la media? ¿Por qué?
+\item La razón de momios de 80 años o más es 8.9 y la letalidad de referencia es 6.3\,\%. Convierta a letalidad del grupo de mayor edad.
+\item ¿Por qué no hace falta un renglón por paciente para ajustar este modelo? ¿Cuándo sí haría falta?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue la entidad como tercer nivel. ¿Cómo se reparte la varianza?
+\item Ajuste el modelo por separado para cada año y compare el MOR.
+\item Sustituya la distribución de $u_j$ por el efecto BYM2 del capítulo 10 en los municipios de una entidad.
+\end{enumerate}
+\material{11\_personas\_dentro\_de\_territorios\_modelos\_multinivel.ipynb}

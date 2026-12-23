@@ -1,0 +1,20 @@
+\begin{codigo}
+import networkx as nx
+e = pd.read_csv(DATOS / "metro_estaciones.csv"); tr = pd.read_csv(DATOS / "metro_tramos.csv")
+s = gpd.GeoSeries(gpd.points_from_xy(e.lon, e.lat), crs=4326).to_crs(6372); S = np.column_stack([s.x, s.y]) / 1000
+G = nx.Graph(); G.add_nodes_from(range(len(e))); G.add_weighted_edges_from([(a, b, np.linalg.norm(S[a] - S[b])) for a, b in tr.values])
+red = pd.DataFrame(dict(nx.all_pairs_dijkstra_path_length(G))).sort_index().sort_index(axis=1).values; rec = np.linalg.norm(S[:, None] - S[None], axis=2)
+i, j = np.triu_indices(len(e), 1); f = red[i, j] / rec[i, j]
+print(f"{len(e)} estaciones, {G.number_of_edges()} tramos, {G.size('weight'):.0f} km; conexa: {nx.is_connected(G)}")
+print(f"Distancia por la red / línea recta: mediana {np.median(f):.2f}, percentil 95 {np.percentile(f, 95):.2f}")
+k = np.argmax(np.where(rec[i, j] < 3, f, 0)); print(f"Caso extremo a menos de 3 km: {e.estacion[i[k]]} y {e.estacion[j[k]]}: {rec[i[k], j[k]]:.1f} km en línea recta, {red[i[k], j[k]]:.1f} por la red")
+b = pd.Series(nx.betweenness_centrality(G, weight="weight")); top = b.nlargest(5).index
+print("Mayor intermediación:", ", ".join(f"{e.estacion[x]} ({b[x]:.2f})" for x in top)); print(f"Correlación de rangos entre intermediación y afluencia: {b.corr(e.afluencia, method='spearman'):.2f}")
+\end{codigo}
+\begin{salida}
+163 estaciones, 183 tramos, 193 km; conexa: True
+Distancia por la red / línea recta: mediana 1.22, percentil 95 1.79
+Caso extremo a menos de 3 km: Tezozómoc y Aquiles Serdán: 0.5 km en línea recta, 2.8 por la red
+Mayor intermediación: Candelaria (0.27), Pino Suárez (0.26), Chabacano (0.26), Hidalgo (0.21), San Lázaro (0.21)
+Correlación de rangos entre intermediación y afluencia: -0.08
+\end{salida}

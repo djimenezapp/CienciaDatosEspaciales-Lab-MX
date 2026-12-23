@@ -1,0 +1,41 @@
+name: Compilar libro
+
+on:
+  push:
+    branches: [main]
+    paths: ["libro/**", "codigo/separar_capitulos.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar con pdfLaTeX
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: libro
+      - name: Dividir el libro por capítulos
+        run: |
+          pip install pypdf
+          python codigo/separar_capitulos.py libro/main.pdf pdf/
+      - name: Guardar el PDF como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Modelos_de_Ciencia_de_Datos_Espaciales
+          path: pdf/
+      - name: Actualizar la carpeta pdf/ del repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pdf/
+          if git diff --cached --quiet; then
+            echo "Los PDF no cambiaron."
+          else
+            git commit -m "Actualizar apuntes en PDF"
+            git push
+          fi

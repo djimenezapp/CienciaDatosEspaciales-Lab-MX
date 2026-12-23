@@ -1,0 +1,13 @@
+\begin{codigo}
+D = np.linalg.norm(xy[:, None] - xy[None], axis=2)
+print("Datos excluidos a menos de   RECM kriging   desviación estándar media informada")
+for r in [0, 25, 50, 100]:
+    e, s = kriging(xy, z, xy, modelos["exponencial"], aj["exponencial"], excluir=(D <= r)); print(f"   {r:4d} km {rmse(z - e):25.0f} {s.mean():20.0f}")
+\end{codigo}
+\begin{salida}
+Datos excluidos a menos de   RECM kriging   desviación estándar media informada
+      0 km                       246                  256
+     25 km                       330                  379
+     50 km                       359                  477
+    100 km                       442                  608
+\end{salida}

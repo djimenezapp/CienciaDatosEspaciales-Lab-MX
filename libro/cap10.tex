@@ -1,0 +1,107 @@
+\chapter{Modelos bayesianos de riesgo: BYM2}
+\begin{objetivos}
+\item Entender el efecto espacial condicional (ICAR) y su relación con el grafo de vecindad.\index{grafos, redes de}
+\item Interpretar los parámetros $\sigma$ y $\phi$ del modelo BYM2.\index{bym2@BYM2}
+\item Ajustarlo con una aproximación de Laplace, la idea en que se basa INLA.\index{inla@INLA}
+\item Comparar sus conclusiones con las del suavizado del capítulo 6.
+\end{objetivos}
+El capítulo 6 suavizó los riesgos hacia una media común, y el 8 modeló la dependencia de una variable continua. El BYM2 une ambas ideas: trabaja con conteos, comparte información entre vecinos, admite variables explicativas y entrega la incertidumbre de cada municipio.
+
+\section{El modelo}
+\begin{align*}
+O_i&\sim\text{Poisson}(E_i\,e^{\eta_i}),\qquad \eta_i=\alpha+\vec x_i^\top\bm\beta+b_i,\\
+b_i&=\sigma\left(\sqrt{1-\phi}\;v_i+\sqrt{\phi}\;u_i^*\right).
+\end{align*}
+El efecto $b_i$ es lo que las variables no explican, y tiene dos partes:
+\begin{itemize}
+\item $v_i\sim N(0,1)$, independiente en cada municipio;
+\item $u_i^*$, con estructura espacial.
+\end{itemize}
+El parámetro $\sigma$ mide el tamaño del efecto en conjunto, y $\phi$, entre 0 y 1, la proporción de su varianza que es espacial~\cite{riebler}. En la formulación original~\cite{bym} había dos varianzas separadas, difíciles de interpretar y de distinguir con los datos.
+
+\subsection{El efecto espacial}
+La parte $u$ sigue un modelo autorregresivo condicional intrínseco (ICAR). Dados los demás,
+\[
+u_i\mid u_{-i}\sim N\!\left(\frac{1}{m_i}\sum_{j\sim i}u_j,\ \frac{1}{m_i}\right),
+\]
+donde $m_i$ es el número de vecinos. Cada municipio se espera parecido al promedio de los suyos, y con más certeza mientras más tenga. La matriz de precisión es $Q=D-A$, con $A$ la matriz de adyacencia y $D$ la diagonal de los $m_i$.
+
+\begin{amano}
+Un municipio tiene tres vecinos con efectos $0.2$, $0.5$ y $-0.1$. Antes de ver sus datos, el modelo espera un efecto de $(0.2+0.5-0.1)/3=0.2$, con varianza $1/3$. Si tuviera seis vecinos con el mismo promedio, la varianza sería $1/6$.
+\end{amano}
+
+\subsection{La escala}
+La varianza que implica $Q$ depende de la forma del grafo: no es la misma en Oaxaca que en una malla regular. Por eso se divide $u$ entre un factor de escala, la media geométrica de sus varianzas marginales. Así $\sigma$ significa lo mismo en cualquier mapa y las distribuciones previas se pueden trasladar de un estudio a otro.\index{escala}
+
+\cod{10_datos}{Grafo de vecindad, reparación de la conexión y factor de escala.}
+
+La unión entre Ensenada y Mulegé que agrega el código recuerda el capítulo 3: sin San Quintín, Baja California Sur quedaba separada. Esa unión directa representa el paso que sí existe.
+
+\section{Cómo se estima}
+La posterior no tiene una fórmula cerrada. Hay dos caminos:
+\begin{description}
+\item[MCMC.] Se generan muestras de la posterior con programas como Stan o PyMC. Es muy general, pero en este modelo $\phi$ y $\sigma$ se mezclan con lentitud cuando $\phi$ está cerca de 1.
+\item[Laplace anidado.] Para cada par $(\sigma,\phi)$, la posterior de los efectos se aproxima con una normal centrada en su moda. Luego se promedian los resultados con un peso proporcional a la verosimilitud marginal de cada par. Es la idea de INLA~\cite{rue}.
+\end{description}
+Aquí usamos la segunda. La función busca la moda con el método de Newton~\cite{rasmussen}.
+
+\cod{10_laplace}{Aproximación de Laplace para un par $(\sigma,\phi)$.}
+
+\cod{10_malla}{Integración sobre una malla de 63 pares.}
+
+Como comprobación, ajustamos el mismo modelo en PyMC. Los resultados coinciden: $\sigma=0.54$, $\phi=0.95$ y razones de tasas de 0.75 y 1.41. En esa corrida, sin embargo, el tamaño de muestra efectivo de $\phi$ fue de apenas unas decenas, insuficiente para informarlo. Siempre hay que revisar esos diagnósticos antes de creer en una cadena.
+
+\begin{interpretacion}Una desviación estándar más de marginación se asocia con 25\,\% menos mortalidad registrada, y una más de pruebas negativas, con 40\,\% más. De lo que queda sin explicar, 96\,\% de la varianza es espacial. Casi todo lo que el modelo desconoce está compartido entre vecinos.\end{interpretacion}
+
+\needspace{16\baselineskip}
+\section{¿Hace falta la parte espacial?}
+\cod{10_comparar}{Modelo sin efecto espacial frente al BYM2.}
+
+La log verosimilitud marginal mejora 662 unidades. Una diferencia mayor que 5 ya se considera evidencia muy fuerte. Las dos variables reducen a cerca de la mitad la varianza que el modelo sin ellas atribuye al territorio.
+
+Hay que tener una precaución. Cuando las explicativas y el efecto espacial comparten patrón, compiten por explicar lo mismo: es la \emph{confusión espacial}~\cite{hodges}. La asociación de la marginación pasó de $-0.45$ en la regresión común a $\log(0.75)=-0.29$ aquí. Parte del cambio se debe a que ahora los municipios grandes pesan más, por tener más defunciones, y parte a esa competencia. Conviene informar el coeficiente con y sin efecto espacial.\index{confusion espacial@confusión espacial}\index{marginacion@marginación}
+
+\section{Un mapa para decidir}
+Repetimos la clasificación por probabilidad de excedencia y la cruzamos con la del capítulo 6.\index{probabilidad de excedencia}
+\cod{10_excedencia}{Clasificación con el Poisson-gamma y con el BYM2.}
+
+\figura[1]{f10_bym2}{Riesgo relativo estimado con BYM2 y probabilidad de superar la tasa nacional.}
+
+El BYM2 resuelve 171 de los 595 casos que el capítulo 6 dejó sin conclusión, 164 hacia riesgo bajo y 7 hacia alto. Al mismo tiempo, 33 que parecían claros dejan de serlo, porque su entorno los contradice. Ningún municipio pasa de un extremo al otro.
+
+Santa Magdalena Jicotlán, con sus 81 habitantes, sirve para ver los límites. Sus vecinos tienen un riesgo conjunto de 0.65, y aun así el modelo le asigna 1.82, más que el Poisson-gamma. La causa es la variable de pruebas: con 12 resultados negativos, su tasa por habitante es muy alta y el modelo espera más mortalidad registrada. En poblaciones tan pequeñas, las explicativas también son inestables.\index{poisson-gamma, modelo@Poisson-gamma, modelo}
+
+\cod{10_residuos}{Autocorrelación de los residuos.}
+
+El índice de Moran de los residuos es prácticamente nulo: se cumple el criterio de la etapa 5.\index{residuos}
+
+\section{Costo de cómputo}
+La implementación usa matrices densas de $2\,456\times2\,456$ y tarda alrededor de dos minutos. Su costo crece con $n^3$: con las más de 60 mil AGEB urbanas del país no cabría en la memoria de una computadora común. INLA y Stan aprovechan que $Q$ tiene muy pocos elementos distintos de cero y llegan mucho más lejos.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Ajustar el modelo con un grafo desconectado sin saberlo.
+\item Omitir el escalamiento y comparar $\sigma$ entre estudios.
+\item Informar $\phi$ sin revisar la convergencia de las cadenas.
+\item Interpretar el efecto espacial como una causa. Es el nombre de lo que falta por medir.
+\item Mapear solo la media posterior, sin una medida de incertidumbre.
+\end{itemize}
+
+\section{Resumen}
+El BYM2 separa lo que explican las variables, lo que comparten los vecinos y lo propio de cada municipio. Con $\sigma$ y $\phi$ resume cuánto falta por explicar y qué parte es territorial. En la mortalidad registrada, casi toda la variación no explicada es espacial. Frente al suavizado global, resuelve más casos dudosos y pone en duda algunos que parecían claros.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Un municipio tiene cuatro vecinos con efectos 0.4, 0.1, $-0.3$ y 0.2. Escriba la distribución condicional ICAR de su efecto.
+\item Con $\sigma=0.544$ y $\phi=0.957$, calcule la varianza espacial y la no espacial.
+\item La razón de tasas de la marginación es 0.75 por desviación estándar. ¿Cuál corresponde a dos desviaciones?
+\item Muestre que los renglones de $Q=D-A$ suman cero. ¿Por qué eso obliga a imponer que los efectos sumen cero?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Quite la unión entre Ensenada y Mulegé. ¿Qué error o resultado extraño aparece?
+\item Cambie la previa de $\phi$ por una uniforme. ¿Cambian las conclusiones?
+\item Calcule $P(R_i>1.5)$ y compare los municipios que selecciona con los del capítulo 6.
+\end{enumerate}
+\material{10\_modelos\_bayesianos\_de\_riesgo\_bym2.ipynb}

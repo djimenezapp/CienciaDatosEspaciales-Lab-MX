@@ -1,0 +1,130 @@
+\chapter{Casos integradores en la Ciudad de México}
+\begin{objetivos}
+\item Recorrer las seis etapas del modelo metodológico en problemas urbanos distintos.\index{modelo metodologico@modelo metodológico}
+\item Reconocer en cada caso la pregunta, el tipo de dato y la validación adecuada.
+\item Traducir una métrica, como el AUC, a una decisión concreta.
+\item Identificar los límites de cada resultado antes de recomendar.
+\end{objetivos}
+Este capítulo reúne cinco Trabajos Terminales de la Escuela Superior de Cómputo (ESCOM) del IPN, codirigidos por el autor. Sus autores son los estudiantes de cada proyecto, y las cifras que se atribuyen a un trabajo provienen de él. Los análisis con código son complementarios: se hicieron para este libro con datos abiertos y no forman parte de los reportes.
+
+\begin{table}[htbp]\centering\small
+\caption{Los cinco trabajos y su lugar en el modelo metodológico.}
+\begin{tabularx}{\linewidth}{@{}l Y l l@{}}\toprule
+\textbf{TT} & \textbf{Tema y codirección} & \textbf{Pregunta} & \textbf{Dato}\\\midrule
+2026-A119 & Islas de calor, con Elías Jesús Ventura Molina & predecir & continuo\\
+2026-B131 & Socavones en Iztapalapa, con Roberto Eswart Zagal Flores & estimar riesgo & área (AGEB)\\
+2026-A082 & Avalúo y gentrificación, con Lizbeth Berenice Herrera Delgado & explicar & puntos\\
+2026-B125 & Afluencia del Metro, con Roberto Eswart Zagal Flores & describir & red y tiempo\\
+2026-B104 & Modelos epidemiológicos, con Enrique Escalante Notario & predecir & área y tiempo\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Islas de calor}
+\textbf{Pregunta.} ¿Qué temperatura aparente tiene cada colonia, si solo hay estaciones en unas cuantas?~\cite{tta119}
+
+\textbf{Datos.} Registros horarios de la red de monitoreo de 2023 a 2025, usos de suelo, áreas verdes, censo y 1\,837 colonias. En 2023 y 2024 hubo 26 estaciones con datos suficientes.
+
+\textbf{Modelado.} Primero, kriging ordinario por mes y por franja horaria. Después, un panel de colonias por mes, entrenado con 2023 y 2024 y probado con 2025: una partición en el tiempo.\index{kriging}
+
+\textbf{Resultado.} El modelo gaussiano tuvo el menor error dejando una estación fuera, 1.3\,°C para la temperatura aparente media.
+
+\textbf{Qué cuidar.} El panel tiene decenas de miles de renglones, pero las temperaturas salen de unas 20 estaciones interpoladas. La información independiente es la de las estaciones. Un modelo que prediga muy bien los valores interpolados puede estar aprendiendo la forma del kriging. Por eso el error que cuenta es el que se mide en estaciones no usadas. También conviene separar la altitud: el trabajo elimina su tendencia antes de hablar de efecto urbano, porque las colonias altas son más frescas con o sin ciudad.\index{interpolacion@interpolación}
+
+\section{Socavones en Iztapalapa}
+\textbf{Pregunta.} ¿Qué AGEB conviene inspeccionar primero?~\cite{ttb131}
+
+\textbf{Datos.} 458 AGEB integradas en PostGIS.
+
+\textbf{Modelado y resultado.} Una regresión logística con AUC de 0.78 y cuatro niveles de prioridad, consultables en un tablero.
+
+\textbf{De la métrica a la decisión.} Un AUC de 0.78 significa que, al tomar una AGEB con socavón y otra sin él, el modelo da mayor riesgo a la primera 78 de cada 100 veces. La alcaldía necesita otra cosa: si puede revisar 50, ¿cuántas acertará? Lo calculamos con un modelo sencillo de puntajes normales. La proporción de AGEB con socavones es un supuesto de este ejercicio, no un dato del trabajo.
+
+\cod{21_auc}{Aciertos esperados con un AUC de 0.78, según la capacidad de revisión.}
+
+\begin{interpretacion}Si una de cada diez AGEB tiene socavones, revisar las 50 de mayor puntaje encuentra unas 17 de 45, contra 5 al azar. El modelo multiplica por más de tres el rendimiento de las inspecciones, y a la vez dos de cada tres visitas no encuentran nada. Ambas cosas deben decirse a quien asigna las cuadrillas.\end{interpretacion}
+
+\textbf{Qué cuidar.} Los reportes dependen de quién reporta: una zona sin registros puede ser segura o estar desatendida. Las AGEB vecinas se parecen, así que hay que validar por bloques. Y la prioridad no debe presentarse como predicción de un colapso.\index{validacion espacial@validación espacial}
+
+\section{Vivienda y gentrificación}
+\textbf{Pregunta.} ¿Cómo influyen las características del inmueble y del entorno en su valor?~\cite{tta082}
+
+\textbf{Modelado.} Un modelo \emph{hedónico} descompone el precio en atributos, casi siempre con el logaritmo del precio como respuesta:\index{modelo hedonico@modelo hedónico}
+\[
+\ln P_i=\alpha+\sum_k\beta_kx_{ik}+u_i .
+\]
+El ajuste se examina con el índice de Moran de los residuos, y se consideran SAR, SEM o GWR según el diagnóstico.\index{gwr@GWR}\index{sar, modelo@SAR, modelo}\index{sem, modelo@SEM, modelo}
+
+Este es uno de los pocos casos del libro en que el SAR tiene un mecanismo claro: los precios se fijan mirando los de inmuebles cercanos. La decisión no es solo estadística.
+
+\begin{amano}
+En un modelo con logaritmo, un coeficiente de 0.09 por recámara equivale a $e^{0.09}-1=9.4\,\%$ más de precio, con todo lo demás igual. En un SAR con $\rho=0.4$, el efecto total sería $0.09/(1-0.4)=0.15$, es decir, 16\,\%. Informar el primer número como efecto total sería un error.
+\end{amano}
+
+\textbf{Qué cuidar.} Los anuncios muestran precios de \emph{oferta}, no de venta, y no todas las zonas se anuncian igual. Un precio alto no prueba gentrificación, que es un proceso: exige datos en varias fechas y evidencia de desplazamiento de población. Además, un modelo de avalúo puede influir en el mercado que mide.
+
+\section{La afluencia del Metro}
+\textbf{Pregunta.} ¿Qué días y qué estaciones se salen de lo normal?~\cite{ttb125}
+
+\textbf{Trabajo.} Detecta anomalías con el consenso de dos métodos, Prophet y la desviación absoluta de la mediana (MAD), e investiga sus causas.
+
+Con los datos abiertos construimos una versión más simple. Cada estación se compara con la mediana de los nueve días anteriores del mismo día de la semana, y la diferencia se mide en unidades de MAD.
+
+\cod{21_metro}{Observaciones atípicas por día.}
+\figura[1]{f21_metro}{Izquierda: porcentaje de estaciones atípicas por día. Derecha: correlación de los residuos locales entre estaciones contiguas y entre pares al azar.}
+
+El 5\,\% de los días concentra 80\,\% de las observaciones atípicas, y los primeros lugares son Navidad y Año Nuevo. La mayoría de las ``anomalías'' son fechas del calendario, perfectamente previsibles. Un detector que avisa el 25 de diciembre de que hay pocos pasajeros funciona y no sirve de nada. Primero se modela el calendario, y lo que quede es lo que vale la pena investigar.
+
+Al quitar el movimiento común de la red aparece la parte espacial:
+
+\cod{21_vecinas}{Efecto entre estaciones contiguas.}
+
+Las estaciones contiguas se mueven algo juntas (0.17, contra $-0.02$ de los pares al azar). También hay sustitución: en los días en que Zócalo registra menos de la mitad de lo normal, Allende, la siguiente estación, recibe 1.45 veces lo esperado. El sentido de la dependencia cambia según lo que ocurra: un evento en la zona eleva ambas; un cierre vacía una y llena la otra. Una matriz $W$ fija no puede representar las dos cosas.
+
+\section{Epidemiología por alcaldía}
+\textbf{Pregunta.} ¿Cómo evolucionó la COVID-19 en las 16 alcaldías y qué se puede anticipar?~\cite{ttb104}
+
+\textbf{Trabajo.} Ajusta un SEIRD por alcaldía, con $R^2$ de 0.93 en infectados activos y 0.95 en defunciones, y un pronóstico con XGBoost y variables espaciales que tuvo 13.5\,\% menos error que SARIMA.\index{pronostico@pronóstico}\index{seird, modelo@SEIRD, modelo}
+
+\textbf{Cómo leerlo.} El capítulo 20 da la clave: los primeros valores miden \emph{ajuste}; el segundo, \emph{pronóstico}. El propio trabajo encontró que el SEIRD no mejora el pronóstico, y lo informa, lo cual es un acierto. Con 16 unidades, además, cualquier correlación entre alcaldías es muy incierta: una sola puede cambiar el resultado.
+
+\section{Lo que comparten}
+\begin{table}[htbp]\centering\small
+\caption{Lección principal de cada caso.}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}\toprule
+\textbf{Caso} & \textbf{Lección}\\\midrule
+Islas de calor & El tamaño de muestra es el de las estaciones, no el de la tabla\\
+Socavones & La métrica se traduce a la capacidad de quien decide\\
+Vivienda & El modelo espacial se elige por el mecanismo\\
+Metro & Lo previsible se modela antes de buscar anomalías\\
+Epidemiología & Ajustar bien no es pronosticar bien\\\bottomrule
+\end{tabularx}
+\end{table}
+En los cinco, el algoritmo fue la parte más corta. El tiempo se fue en integrar fuentes, homologar claves y revisar registros. Quien planee un proyecto parecido debería reservarle a esa etapa al menos la mitad del calendario.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Contar como evidencia los datos interpolados.
+\item Entregar un AUC a quien necesita una lista de lugares.
+\item Llamar gentrificación a un aumento de precios.
+\item Presentar los días festivos como hallazgos.
+\item Generalizar a partir de 16 alcaldías.
+\end{itemize}
+
+\section{Resumen}
+Cinco problemas de una misma ciudad requirieron datos y métodos distintos, y el mismo orden de trabajo. La validación y la traducción a decisiones son las etapas donde se gana o se pierde la utilidad del modelo.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Hay 45 AGEB con socavones entre 458. Una cuadrilla revisa 50 y encuentra 17. Calcule la precisión, la proporción detectada y la ganancia frente al azar.
+\item Un coeficiente hedónico por metro cuadrado de construcción es 0.004. ¿Cuánto cambia el precio con 25 metros más?
+\item Una estación recibe normalmente 20\,000 personas los viernes, con MAD de 0.05 en logaritmos. Hoy recibió 15\,000. ¿Cuántas MAD se aleja?
+\item Escriba la tupla $\mathcal{P}$ de cada uno de los cinco casos.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Quite del análisis del Metro los días festivos oficiales. ¿Qué proporción de atípicos queda?
+\item Busque otros pares de estaciones con sustitución.
+\item Repita el cálculo del AUC con 0.65 y 0.90. ¿Cuántos aciertos agrega cada mejora?
+\end{enumerate}
+\material{21\_casos\_integradores\_en\_la\_ciudad\_de\_mexico.ipynb}

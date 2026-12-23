@@ -1,0 +1,128 @@
+\chapter{Patrones de puntos y detección de conglomerados}
+\begin{objetivos}
+\item Comparar un patrón de puntos con el azar completo y con una tendencia.\index{azar espacial completo}
+\item Agrupar puntos con DBSCAN y medir la sensibilidad a sus parámetros.\index{dbscan@DBSCAN}
+\item Detectar interacción entre espacio y tiempo con la prueba de Knox.\index{knox, prueba de@Knox, prueba de}
+\item Aplicar el barrido de Kulldorff y evaluar su significancia con cautela.\index{barrido de kulldorff@barrido de Kulldorff}
+\end{objetivos}
+En este capítulo la ubicación \emph{es} el dato. No se pregunta cuánto vale algo en un lugar, sino por qué ocurrió ahí y si los eventos se atraen.
+
+\section{Tres patrones}
+Si los puntos caen de manera independiente y con la misma probabilidad en todo el territorio, el patrón sigue \emph{azar espacial completo}. Frente a él, un patrón puede ser \emph{agrupado} (hay más vecinos cercanos de lo esperado) o \emph{regular} (los puntos se evitan, como las estaciones de una red bien planeada).
+
+\begin{amano}
+Se divide un terreno en 4 cuadrantes iguales con 12 puntos. Con azar completo se esperan 3 en cada uno, y la varianza de los conteos sería parecida a la media.
+\begin{itemize}
+\item Conteos 9, 1, 0 y 2: $\chi^2=\frac{36+4+9+1}{3}=16.7$ con 3 grados de libertad, $p=0.0008$. Agrupado.
+\item Conteos 3, 3, 3 y 3: $\chi^2=0$. Demasiado parejo para ser azar.
+\end{itemize}
+\end{amano}
+\cod{13_mano}{Prueba por cuadrantes.}
+La prueba depende del tamaño y la posición de los cuadrantes: es otra cara de la unidad de área modificable.\index{unidad de area modificable@unidad de área modificable}
+
+\section{Sismos de México}
+Trabajaremos con los sismos de magnitud 5.5 o mayor de 1965 a 2016 en México y sus alrededores, del catálogo del Servicio Geológico de Estados Unidos.\index{sismos}
+
+\cod{13_datos}{Catálogo de sismos.}
+
+\subsection{La función de Ripley}
+La función $K(r)$ de Ripley~\cite{ripley} cuenta los vecinos a menos de $r$ de un punto típico, dividida entre la densidad. Con azar completo vale $\pi r^2$. Se usa transformada, $L(r)-r=\sqrt{K(r)/\pi}-r$, para que el azar completo corresponda a cero y los valores positivos, a agrupamiento.\index{ripley, funcion de@Ripley, función de}
+
+\cod{13_ripley}{Función $L$ observada y dos hipótesis de comparación.}
+
+\figura[1]{f13_sismos}{Izquierda: grupos de DBSCAN. Derecha: función $L$ observada y rangos de 199 simulaciones de cada hipótesis.}
+
+\begin{interpretacion}Que los sismos no siguen azar completo es evidente: ocurren en los límites entre placas. Rechazar esa hipótesis no enseña nada. La segunda comparación es más útil. Conserva la tendencia general (más sismos donde ha habido más) y pregunta si \emph{además} hay agrupamiento a corta distancia. Lo hay hasta unos 100\,km; desde los 200\,km la tendencia basta para explicar el patrón.\end{interpretacion}
+
+\begin{ideaclave}Distinga entre \emph{intensidad} (hay más eventos donde hay más población, más fallas o más calles) e \emph{interacción} (un evento atrae a otro). El azar completo mezcla ambas.\end{ideaclave}
+
+La función se calculó sin corregir el efecto de borde: a los puntos cercanos al límite de la ventana les faltan vecinos. Como las simulaciones tienen el mismo defecto, la comparación sigue siendo válida, pero los valores no deben leerse de forma aislada.
+
+\section{DBSCAN}
+La función $L$ dice que hay grupos, no cuáles son. DBSCAN~\cite{dbscan} los delimita con dos parámetros: un radio $\varepsilon$ y un mínimo de puntos. Une las zonas densas y deja sin grupo a los puntos aislados. No exige fijar el número de grupos ni que sean redondos, una ventaja para fallas y calles.
+
+\cod{13_dbscan}{Sensibilidad al radio.}
+
+Con 30\,km, más de la mitad de los sismos quedan como ruido. Con 80, 447 forman una sola franja del Pacífico. Ninguno es ``el correcto'': describen escalas distintas. DBSCAN no tiene prueba de significancia, y siempre encontrará algo si $\varepsilon$ es suficientemente grande. Es una herramienta para explorar.
+
+\section{Espacio y tiempo}
+Las réplicas son sismos que siguen a otro mayor, cerca y poco después. La prueba de Knox~\cite{knox} cuenta los pares de eventos próximos a la vez en espacio y en tiempo. Para saber cuántos habría sin relación, se barajan las fechas y se dejan fijos los lugares. Así se conservan las zonas y las épocas con más sismos.
+
+\cod{13_knox}{Pares cercanos en espacio y tiempo.}
+
+Los pares separados por una semana o menos son 21 veces los que se esperarían. El exceso baja al ampliar el plazo, como corresponde a secuencias que se apagan. La prueba es un caso particular de una idea general de Mantel~\cite{mantel}: se suman los productos $w_{ij}\,t_{ij}$, donde $w_{ij}$ mide la cercanía en el espacio y $t_{ij}$ la cercanía en el tiempo. Si no hay relación, los pares esperados son
+\[
+\frac{(\text{pares cercanos en espacio})\times(\text{pares cercanos en tiempo})}{\text{total de pares}} .
+\]
+Por ejemplo, con 100 eventos hay 4\,950 pares; si 99 son cercanos en espacio y 50 en tiempo, se espera solo $99\times50/4\,950=1$ par cercano en ambos. Cambiar $t_{ij}$ por una diferencia de ingreso o de edad da otras pruebas con la misma mecánica.
+
+La prueba de Knox se usa en epidemiología para sospechar transmisión entre casos y en criminología para robos repetidos.
+
+\section{El barrido de Kulldorff}
+Con conteos por municipio y población desigual hace falta otra herramienta. El barrido espacial~\cite{kulldorff} coloca un círculo en cada municipio y lo agranda poco a poco. En cada paso compara los eventos observados $O$ con los esperados $E$ dentro del círculo:
+\[
+\text{LLR}=O\ln\frac{O}{E}+(N-O)\ln\frac{N-O}{N-E}\quad\text{si } O>E .
+\]
+Se queda con el círculo de mayor razón. La significancia se obtiene al repetir el barrido completo con datos simulados, lo que corrige de una vez por los millones de círculos probados.
+
+Lo aplicamos a una pregunta del capítulo 11: ¿dónde hubo más defunciones de las esperadas \emph{entre los casos confirmados}, según su edad y el año? Los círculos se limitan a 10\,\% de las defunciones esperadas.
+
+\cod{13_barrido}{Cinco focos sucesivos de exceso de letalidad registrada.}
+
+\figura[0.8]{f13_barrido}{Focos detectados por el barrido. Los traslapes se asignan al primer foco.}
+
+El foco principal reúne municipios de Puebla, Tlaxcala, Hidalgo y Veracruz, con 47\,\% más defunciones de las esperadas. Los círculos son grandes porque el método busca el conjunto más verosímil, no el más compacto, y no significa que todos sus municipios tengan exceso.\index{focos}
+
+\subsection{¿Qué tan significativo es?}
+Con el umbral de Poisson, 10.2, los cinco focos resultan abrumadoramente significativos. Pero ese umbral supone que, sin focos, cada municipio tendría exactamente el mismo riesgo. No es así:
+
+\cod{13_dispersion}{El umbral cuando los riesgos varían entre municipios.}
+
+La variación entre municipios es 34 veces mayor que la de Poisson. Si simulamos riesgos distintos, pero \emph{sin} estructura espacial, el umbral sube de 10 a 4\,872, por encima de cualquiera de los focos. Una sola ciudad grande con un riesgo algo mayor produce una razón enorme.
+
+Entonces, ¿no hay focos? El índice de Moran de los efectos municipales, 0.49 en el capítulo 11, muestra que la letalidad sí está agrupada. Lo que falla es el valor $p$ del barrido con el modelo de Poisson. Aquí conviene usarlo para \emph{localizar} zonas por revisar y dejar la prueba a un modelo que incluya la sobredispersión, como el BYM2.\index{bym2@BYM2}
+
+\begin{enmexico}
+Un foco de letalidad registrada puede indicar atención deficiente, llegada tardía al hospital o, simplemente, que solo se hicieron pruebas a los enfermos graves. El barrido señala dónde investigar, no la causa.
+\end{enmexico}
+
+\section{Qué método usar}
+\begin{table}[htbp]\centering\small
+\caption{Preguntas y herramientas para eventos.}
+\begin{tabularx}{\linewidth}{@{}Y l@{}}\toprule
+\textbf{Pregunta} & \textbf{Método}\\\midrule
+¿Hay agrupamiento, y a qué distancia? & Función $K$ o $L$\\
+¿Cuáles son los grupos de puntos? & DBSCAN\\
+¿Los eventos cercanos ocurren en fechas cercanas? & Knox\\
+¿Dónde hay un exceso, dada la población? & Barrido de Kulldorff\\
+¿Qué áreas se parecen a sus vecinas? & LISA (capítulo 5)\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Comparar contra el azar completo cuando la población en riesgo es desigual.
+\item Trazar mapas de calor sin declarar el ancho de banda.\index{ancho de banda}
+\item Elegir $\varepsilon$ hasta que los grupos ``se vean bien''.
+\item Usar el valor $p$ de Poisson del barrido con datos sobredispersos.
+\item Creer que el círculo del barrido es la forma real del foco.
+\end{itemize}
+
+\section{Resumen}
+La función $L$ mide el agrupamiento por distancia y exige una hipótesis de comparación razonable. DBSCAN delimita grupos sin probarlos. Knox detecta interacción entre espacio y tiempo; en los sismos los pares cercanos en ambos fueron 21 veces los esperados. El barrido de Kulldorff localiza excesos dada la población, pero su significancia depende de un supuesto que los datos reales suelen violar.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Los conteos en cinco cuadrantes son 4, 6, 5, 3 y 2. Calcule la razón varianza/media y la $\chi^2$. (Valor crítico con 4 grados de libertad: 9.49.)
+\item En un círculo se observan 30 eventos y se esperaban 20, de un total de 200. Calcule la LLR.
+\item Los asaltos se concentran en el centro de una ciudad. ¿Prueba eso que un asalto favorece otro? ¿Qué hipótesis usaría?
+\item ¿Por qué en la prueba de Knox se barajan las fechas y no los lugares al azar por todo el mapa?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita la función $L$ solo con sismos de magnitud 6 o mayor.
+\item Haga el barrido para detectar \emph{déficit} de defunciones. ¿Dónde aparece el primero?
+\item Cambie el tope del círculo de 10\,\% a 2\,\% y compare los focos.
+\end{enumerate}
+\material{13\_patrones\_de\_puntos\_y\_deteccion\_de\_conglomerados.ipynb}

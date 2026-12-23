@@ -1,0 +1,105 @@
+\chapter{Datos espaciales y la base municipal de México}
+\begin{objetivos}
+\item Reconocer los tipos de datos espaciales y su representación en Python.
+\item Elegir un sistema de referencia según se midan distancias o áreas.\index{sistema de referencia}
+\item Unir puntos con polígonos y calcular tasas.\index{tasas}
+\item Medir cuánto cambia una correlación al cambiar las unidades de análisis.
+\end{objetivos}
+Este capítulo corresponde a la etapa 2. Construye $\mathcal{Z}$, la tabla con geometría que usaremos en el resto del libro.
+
+\section{Tipos de datos espaciales}
+\begin{description}
+\item[De área o regionales.] Un valor por polígono: defunciones por municipio, población por AGEB. La unidad la define alguien, casi siempre por razones administrativas.
+\item[Puntuales.] La ubicación misma es el dato: domicilios de pacientes, socavones, accidentes.
+\item[Continuos o geoestadísticos.] Una variable que existe en todas partes y se mide en algunas: temperatura, PM$_{2.5}$, lluvia.
+\item[De red.] Ocurren sobre calles, líneas del Metro o ríos, donde la distancia en línea recta engaña.\index{metro de la ciudad de mexico@Metro de la Ciudad de México}
+\end{description}
+La distinción es el $\tau$ de la función de selección. Además, un mismo fenómeno puede pasar de un tipo a otro: los domicilios (puntos) se agregan a municipios (áreas), casi siempre por privacidad.\index{privacidad}
+
+\section{Leer la base}
+La base reúne cuatro fuentes por medio de la \emph{clave geoestadística} (\texttt{cvegeo}) de cinco dígitos: dos de la entidad y tres del municipio. Debe leerse como texto; si se convierte en número, Aguascalientes pasa de \texttt{01001} a 1001 y la unión falla.
+
+\cod{02_leer}{La base municipal: geometría, población, casos y defunciones de 2020 a 2022.}
+
+Hay 2\,469 municipios y alcaldías. Trece, de creación reciente, tienen la población vacía a propósito. El dato existe (el CONAPO reporta 117\,568 habitantes en San Quintín), pero cuatro de ellos, San Quintín incluido, aparecen con cero casos en tres años de pandemia. Lo más probable es que sus pacientes se hayan registrado en el municipio del que se separaron. Calcular su tasa daría un cero falso, así que los dejamos fuera de los análisis. Quitarlos parece inofensivo; el capítulo 3 muestra que no siempre lo es.
+
+\section{Sistemas de referencia}
+Las coordenadas geográficas (EPSG:4326) están en grados, que no son unidades de longitud ni de superficie. Para medir hay que proyectar, y toda proyección deforma algo: las que conservan ángulos alteran las áreas y viceversa. El INEGI usa para todo el país una cónica conforme de Lambert, EPSG:6372, con unidades en metros. Comparemos la distancia entre los centros de Mérida y Tijuana.
+
+\cod{02_crs}{La misma distancia en cuatro sistemas.}
+
+La cónica de Lambert difiere 3\,km de la distancia sobre la esfera. UTM zona 14 está hecha para una franja de 6 grados de longitud y aquí se usa fuera de ella, con un error de 27\,km. Web Mercator, la proyección de los mapas en línea, exagera 373\,km.
+
+\cod{02_area}{Superficie total según la proyección.}
+
+La proyección cilíndrica equivalente conserva las áreas y sirve de referencia. Lambert difiere de ella menos de 0.5\,\%; Web Mercator agrega 21\,\%, y el exceso crece hacia el norte.
+
+\begin{table}[htbp]\centering\small
+\caption{Qué sistema usar.}
+\begin{tabularx}{\linewidth}{@{}Y l Y@{}}\toprule
+\textbf{Tarea} & \textbf{EPSG} & \textbf{Nota}\\\midrule
+Guardar e intercambiar puntos & 4326 & No medir en grados\\
+Análisis de todo el país & 6372 & Metros; pequeño error de área\\
+Una ciudad o un estado & 32611--32616 & Zona UTM que corresponda\\
+Comparar superficies con precisión & 6933 & Conserva áreas, no formas\\
+Fondo de un mapa web & 3857 & Solo para dibujar\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Unión espacial}
+La unión espacial relaciona dos capas por su posición. El predicado \texttt{within} asigna a cada punto el polígono que lo contiene. Ambas capas deben estar en el mismo sistema.
+
+\cod{02_union}{De coordenadas a clave de municipio.}
+
+Observe el orden de \texttt{points\_from\_xy}: primero $x$ (longitud) y luego $y$ (latitud). Invertirlo es uno de los errores más comunes; en México produce latitudes de $-99^\circ$, que no existen.
+
+\section{De conteos a tasas}
+Un mapa de conteos es, en buena medida, un mapa de población.
+
+\cod{02_tasas}{Municipios con más defunciones y con mayor tasa.}
+
+\figura[1]{f02_mapas}{Defunciones confirmadas por COVID-19, 2020--2022: conteo y tasa por 100 mil habitantes.}
+
+\begin{interpretacion}La lista por conteo la encabezan municipios muy poblados. La lista por tasa trae otros dos problemas. Santa Magdalena Jicotlán tiene 81 habitantes: dos defunciones bastan para dar una tasa nueve veces mayor que la nacional. Eso es inestabilidad de números pequeños, y se trata en el capítulo 6. Atizapán, con 12\,984 habitantes y 328 defunciones, es otra cosa: su nombre casi coincide con el de Atizapán de Zaragoza, que tiene más de medio millón, y una confusión al capturar la residencia es una explicación posible. Ningún modelo corrige eso; hay que revisar los registros.\end{interpretacion}
+
+\section{La unidad modifica el resultado}
+¿Los municipios más marginados registraron más defunciones? El índice de marginación 2020 del CONAPO \emph{aumenta} cuando la marginación disminuye, así que le cambiamos el signo. Calculamos la correlación por municipio, por entidad y con rejillas cuadradas de distinto tamaño.
+
+\cod{02_maup}{La misma relación en distintas unidades.}
+
+\figura{f02_maup}{Marginación y mortalidad registrada, por municipio (el eje vertical se corta en 1\,000) y por entidad.}
+
+El signo se mantiene, pero la magnitud va de $-0.50$ a $-0.72$ sin que cambie una sola defunción. Al agregar se promedian las diferencias internas y la nube se compacta. Por eso una correlación entre entidades no describe a los municipios, ni la de municipios a las personas.
+
+\begin{enmexico}
+Que los municipios más marginados aparezcan con \emph{menos} mortalidad no significa que la pobreza proteja. La cifra cuenta defunciones confirmadas, y para confirmar un caso se necesita una prueba. Donde se hacen menos pruebas se registran menos casos. En el capítulo 5 veremos que las zonas de mortalidad baja son también las que menos personas evaluaron.
+\end{enmexico}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Leer \texttt{cvegeo} como número y perder el cero inicial.
+\item Medir en grados o en Web Mercator.
+\item Usar \texttt{set\_crs} (que solo etiqueta) cuando se necesitaba \texttt{to\_crs} (que transforma).
+\item Comparar conteos entre unidades con poblaciones distintas.
+\item Suponer que un índice crece con el problema sin leer su metodología.
+\item Reportar una correlación entre agregados sin decir a qué nivel corresponde.
+\end{itemize}
+
+\section{Resumen}
+El tipo de dato condiciona el método. Para el país, EPSG:6372 mide bien distancias y casi bien áreas. La unión espacial lleva puntos a polígonos, y las tasas hacen comparables unidades de tamaños distintos, aunque se vuelven inestables con poblaciones pequeñas. La fuerza de una relación depende de la unidad de análisis, por lo que el nivel debe declararse siempre.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule con la fórmula de haversine la distancia entre el Zócalo de la Ciudad de México $(19.4326,-99.1332)$ y el de Oaxaca $(17.0608,-96.7253)$.
+\item El municipio A tiene 12 defunciones y 8\,000 habitantes; el B, 45 y 60\,000. Compare conteos y tasas por 100 mil.
+\item Cuatro zonas tienen $x=(1,2,3,4)$ y $y=(2,1,4,3)$. Calcule la correlación. Luego promedie las zonas 1 con 2 y 3 con 4, y repita. Finalmente, agrupe 1 con 4 y 2 con 3. ¿Qué ocurre?
+\item ¿Qué sistema de referencia usaría para calcular la superficie de las áreas verdes de Monterrey? ¿Y para comparar la de Yucatán con la de Sonora?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Calcule la superficie de cada entidad en EPSG:6372 y en 6933. ¿Dónde es mayor la diferencia?
+\item Desplace el origen de la rejilla de 200\,km y repita la correlación. ¿Cuánto varía?
+\item Haga un mapa de la letalidad (defunciones entre casos) y compárelo con el de mortalidad.
+\end{enumerate}
+\material{02\_datos\_espaciales\_y\_la\_base\_municipal\_de\_mexico.ipynb}

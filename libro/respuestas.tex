@@ -1,0 +1,159 @@
+\chapter{Respuestas de los ejercicios a mano}
+\section*{Capítulo 1}
+\begin{enumerate}
+\item (a) Predecir, dato continuo. (b) Describir, puntos. (c) Explicar; el dato es puntual (viviendas) o de área si se agrega por colonia.
+\item Se esperan unos 50. Con alcance 6 hubo 667.
+\item Respuesta abierta. Debe incluir tipo de pregunta, territorio, unidades, periodo y nivel de decisión.
+\item Por ejemplo: comparten una causa (ocupación, vivienda, altitud), comparten hospital o laboratorio que registra más casos, o tienen una estructura de edad parecida.
+\end{enumerate}
+\section*{Capítulo 2}
+\begin{enumerate}
+\item Aproximadamente 366\,km.
+\item B tiene más defunciones (45 contra 12), pero A tiene el doble de tasa: 150 contra 75 por 100 mil.
+\item Con cuatro zonas, $r=0.6$. Con los pares (1,2) y (3,4), los promedios son $(1.5,1.5)$ y $(3.5,3.5)$: $r=1$. Con (1,4) y (2,3), los dos grupos quedan en $(2.5,2.5)$ y la correlación no está definida. Los mismos datos dan tres respuestas.
+\item Monterrey: UTM zona 14 norte (EPSG:32614). Yucatán y Sonora: una proyección equivalente, como EPSG:6933.
+\end{enumerate}
+\section*{Capítulo 3}
+\begin{enumerate}
+\item Cada celda tiene dos vecinas, así que $S_0=8$. El rezago es 6 en las cuatro: las celdas 1 y 4 son vecinas de 2 y 3, cuyo promedio es $(8+4)/2=6$, y las celdas 2 y 3 lo son de 1 y 4, con promedio $(10+2)/2=6$.
+\item Torre: $4\times4+3\times5=31$ pares. Reina agrega dos diagonales por cada bloque de $2\times2$: $2\times3\times4=24$, en total 55.
+\item El vecino de 0 es 1; el de 1 es 0, y el de 3 es 1. No es simétrica: 3 elige a 1, pero 1 no elige a 3.
+\item Con una vecindad de valores iguales a la media, que es cero después de estandarizar.
+\end{enumerate}
+\section*{Capítulo 4}
+\begin{enumerate}
+\item $z=(4,2,-2,-4)$. Los pares suman $8-8-8+8=0$, por lo que $I=0$, un valor \emph{mayor} que el esperado, $-1/3$. Hay un gradiente vertical claro y otro horizontal débil, y con cuatro celdas el índice no los refleja.
+\item $z=(0.5,-0.5,-0.5,0.5)$. Numerador: $2(4)(-0.25)=-2$. $I=\frac48\cdot\frac{-2}{1}=-1$.
+\item Las diferencias al cuadrado de los 12 pares suman 55, y contadas dos veces, 110. $C=\dfrac{8(110)}{2(24)(47.556)}=0.386$, menor que 1: autocorrelación positiva.
+\item 0.01 y 0.0001.
+\item $A=4$, $n_B=n_W=2$. Observadas: 0, 0 y 4. Esperadas: $4\cdot\frac{2}{12}=0.67$, $0.67$ y $2.67$. Alternancia.
+\item $2(4)(5)-4-5=31$ pares. Se multiplica por $20/31=0.645$.
+\end{enumerate}
+\section*{Capítulo 5}
+\begin{enumerate}
+\item $z_9=-1.402$ y el promedio de sus vecinas (6 y 8) es $-0.967$: $I_9=1.36$, Bajo-Bajo.
+\item Sin corregir, 4. Bonferroni exige $p<0.01$: 1. FDR compara con $0.01,\ 0.02,\ 0.03,\ 0.04$ y $0.05$: la cuarta cumple $0.04\le0.04$, así que son 4.
+\item El menor valor es $2/(R+1)$. Se necesita $2/(R+1)<0.05/2\,456$, es decir, al menos 98\,240 permutaciones.
+\item Por ejemplo: menos pruebas en ese municipio (pediría personas evaluadas y positividad) o una población más joven (pediría la estructura por edad).
+\item $c_9=(-1.402+0.967)^2=0.19$, el menor de la malla: la celda 9 es casi igual a sus vecinas. La celda 3, con 1.61, es la que más contrasta.
+\item $I=4.0/5=0.8$; la última aporta $3.2/4.0=80\,\%$. Sin ella, el promedio sería 0.2.
+\end{enumerate}
+\section*{Capítulo 6}
+\begin{enumerate}
+\item $1.869/3.6=0.52$ y $1.869/53.1=0.035$. Cero defunciones cuando se esperaba media no informa casi nada; cero cuando se esperaban 50 es evidencia fuerte de riesgo bajo (o de falta de registro).
+\item $E=\beta=3.1$.
+\item $(2+1.869)/4.1=0.94$ y $(200+1.869)/103.1=1.96$.
+\item $\dfrac{E}{E+\beta}\cdot\dfrac{O}{E}+\dfrac{\beta}{E+\beta}\cdot\dfrac{\alpha}{\beta}=\dfrac{O}{E+\beta}+\dfrac{\alpha}{E+\beta}=\dfrac{O+\alpha}{E+\beta}$.
+\end{enumerate}
+\section*{Capítulo 7}
+\begin{enumerate}
+\item Los productos de vecinos suman $-3$, y contados dos veces, $-6$. $I=\frac46\cdot\frac{-6}{4}=-1$: alternancia perfecta. Puede indicar que se corrigió de más la dependencia.
+\item Las dos simples son significativas; de las robustas, solo la del error. Sigue un SEM.
+\item El error corregido es 0.147 y $0.20/0.147=1.36<1.96$: deja de ser significativo.
+\item Las personas que murieron con diagnóstico confirmado están contadas entre las evaluadas, así que parte de la relación existiría por construcción.
+\end{enumerate}
+\section*{Capítulo 8}
+\begin{enumerate}
+\item $0.3/0.4=0.75$; con $\rho=0.8$, $0.3/0.2=1.5$.
+\item $\frac{1}{1-0.04}=1.042$ directo y $\frac{0.2}{0.96}=0.208$ indirecto. El total es $1.25=1/(1-0.2)$.
+\item La estadística es $2(3.5)=7>5.99$: se rechaza el SEM.
+\item De $\vec y-X\bm\beta=\vec u$ se tiene $(I-\lambda W)(\vec y-X\bm\beta)=\bm\varepsilon$, es decir, $\vec y=\lambda W\vec y+X\bm\beta-\lambda WX\bm\beta+\bm\varepsilon$, que es un SDM con $\rho=\lambda$ y $\bm\theta=-\rho\bm\beta$.
+\end{enumerate}
+\section*{Capítulo 9}
+\begin{enumerate}
+\item $(1-0.25)^2=0.563$; $(1-0.5625)^2=0.191$; 0.
+\item Que la relación es prácticamente la misma en todo el territorio: un coeficiente global.
+\item Unos 123. Las regresiones de lugares cercanos usan casi los mismos datos, por lo que sus pruebas están muy correlacionadas.
+\item Respuesta abierta. Debe señalar que el modelo local usa muchos más parámetros y que un ajuste similar se obtiene con datos simulados en los que el efecto es constante.
+\end{enumerate}
+\section*{Capítulo 10}
+\begin{enumerate}
+\item Normal con media $0.4/4=0.1$ y varianza $1/4$.
+\item $\sigma^2=0.296$: espacial $0.283$, no espacial $0.013$.
+\item $0.75^2=0.56$.
+\item En cada renglón, la diagonal es $m_i$ y hay $m_i$ entradas iguales a $-1$. Sumar una constante a todos los efectos no cambia la densidad, así que esa constante se confundiría con el intercepto.
+\end{enumerate}
+\section*{Capítulo 11}
+\begin{enumerate}
+\item $\text{MOR}=e^{0.477}=1.61$; $\text{CPV}=0.25/3.54=7.1\,\%$.
+\item El segundo. Ambos tienen 40\,\% de letalidad, pero 5 casos dan poca evidencia y su efecto se contrae hacia la media.
+\item Momios de referencia: $0.063/0.937=0.0672$. Por 8.9, $0.598$, y la letalidad es $0.598/1.598=37\,\%$, cercana al 36\,\% observado.
+\item Porque los pacientes de una celda tienen las mismas variables y la binomial resume su suma. Haría falta si se agregaran datos individuales continuos o con muchas combinaciones, como la fecha de ingreso o varias comorbilidades.
+\end{enumerate}
+\section*{Capítulo 12}
+\begin{enumerate}
+\item $\gamma(1)=\frac{(2)^2+(1)^2+(4)^2}{2\cdot3}=\frac{21}{6}=3.5$; $\gamma(2)=\frac{(1)^2+(3)^2}{2\cdot2}=2.5$.
+\item Las distancias son 1.5, 0.5, 0.5 y 1.5; los pesos, 0.444, 4, 4 y 0.444. La estimación es $(0.889+16+12+3.111)/8.889=3.6$.
+\item Que no hay dependencia espacial a las distancias observadas (pepita pura). El kriging estimaría la media de los datos usados.
+\item Porque la semivarianza con ese dato es cero: ponerle peso 1 y cero a los demás da un error nulo, que es el mínimo posible.
+\end{enumerate}
+\section*{Capítulo 13}
+\begin{enumerate}
+\item Media 4, varianza $10/4=2.5$, razón 0.625. $\chi^2=10/4=2.5<9.49$: compatible con el azar.
+\item $30\ln1.5+170\ln(170/180)=12.16-9.72=2.45$.
+\item No. Puede deberse a que en el centro hay más gente o más comercios. Se compara con una intensidad proporcional a la población flotante, o se usa Knox para buscar cercanía también en el tiempo.
+\item Porque así se conservan las zonas con más eventos. Si se movieran los lugares, se rechazaría la hipótesis solo por la concentración espacial.
+\end{enumerate}
+\section*{Capítulo 14}
+\begin{enumerate}
+\item Al hospital 1 llegan 1 y 2: $60/60=1$. Al hospital 2, los tres: $30/70=0.429$. Accesibilidad: $1.429$, $1.429$ y $0.429$.
+\item $40(1.429)+20(1.429)+10(0.429)=90$.
+\item Los sitios cubren 90, 70 y 50. Elige primero $\{A,B\}$ y después $\{C,D\}$, que agrega 50 contra 30 de $\{B,C\}$. Cubre a los 140 mil, así que es óptima.
+\item 2.5. Un radio de 30\,km en línea recta equivaldría a 75\,km de camino.
+\end{enumerate}
+\section*{Capítulo 15}
+\begin{enumerate}
+\item El más cercano es ahora el punto 1, a distancia 2, con valor 10. El error es 2.
+\item (a) Al azar o dejando una estación fuera, porque las estaciones están repartidas en la zona de uso; con solo 26, se informa también la variación. (b) Bloques grandes y, en lo posible, datos de Puebla para comprobar. (c) Corte en el tiempo.
+\item Que la clave identifica el lugar y el modelo memoriza la AGEB o a sus vecinas. Hay que quitarla y validar por bloques.
+\item Porque el índice mide la distancia entre características. Dos ciudades lejanas pueden ser muy parecidas en marginación, densidad y pruebas.
+\end{enumerate}
+\section*{Capítulo 16}
+\begin{enumerate}
+\item La suma total es 16. Las reducciones son 5.33, 16 y 5.33: se corta en 2.5.
+\item El bosque predice algo cercano al valor de los lugares más altos que conoce; la regresión prolonga la recta. Ninguna de las dos cosas está garantizada.
+\item $4.80-0.40+0.10-0.25=4.25$, y $e^{4.25}=70$ por 100 mil.
+\item Sí, porque estará disponible al predecir. En la validación hay que quitar el monitor evaluado del cálculo de esa variable.
+\end{enumerate}
+\section*{Capítulo 17}
+\begin{enumerate}
+\item Con $m=2$: $1/(1+0.25)=0.8$ y $0.2$. Con $m=3$: $1/(1+0.5)=0.67$ y $0.33$.
+\item $(5-2)/5=0.6$.
+\item $(30/15)^2+1(2)=6$.
+\item La defunción ayudó a formar los grupos, así que la diferencia existe por construcción y su valor $p$ no tiene sentido. Debe excluirse del agrupamiento o presentarse solo como descripción.
+\end{enumerate}
+\section*{Capítulo 18}
+\begin{enumerate}
+\item $3(-9)+3(0)(5)+3(1)=-24$. El signo negativo indica que el lado izquierdo es más brillante.
+\item Cada capa agrega 2 píxeles: $1+2+2+2=7$, unos 210\,m.
+\item Los que valen 4 reciben $(4+0+0)/3=1.33$, y los que valen 0, $(0+4+4)/3=2.67$. El patrón se invierte y se atenúa.
+\item Si los píxeles de prueba están junto a los de entrenamiento, cuántos bloques independientes hay, si se probó en otra imagen o fecha y qué exactitud tiene una referencia sencilla.
+\end{enumerate}
+\section*{Capítulo 19}
+\begin{enumerate}
+\item Media 4; $a=(-2,2)$ y $b=(-1,1)$. La interacción es cero: los dos municipios crecieron igual.
+\item Apagado, porque lo fue en 7 de 11 (64\,\%) y no lo es al final. En el segundo caso, nuevo.
+\item Unos 25: alrededor de 12 al alza y 12 a la baja, si las pruebas fueran válidas y no hubiera tendencias.
+\item Porque el dato de los vecinos en el mes $t$ no se conoce al momento de pronosticar ese mes.
+\end{enumerate}
+\section*{Capítulo 20}
+\begin{enumerate}
+\item Contagios: $0.4\times986.04\times9/1\,000=3.55$. $S=982.49$ y $E=3.96+3.55-0.2(3.96)=6.72$.
+\item $1-1/2.5=0.6$.
+\item 200\,000 y 25\,000.
+\item Ninguna: $100/50^2=0.04$ y $400/100^2=0.04$. Cuatro veces más población compensa el doble de distancia.
+\end{enumerate}
+\section*{Capítulo 21}
+\begin{enumerate}
+\item Precisión $17/50=34\,\%$; detectadas $17/45=38\,\%$. Al azar se esperan $50\times45/458=4.9$, así que la ganancia es de 3.5 veces.
+\item $e^{0.004\times25}-1=10.5\,\%$.
+\item $\ln(15/20)=-0.288$, es decir, 5.8 MAD por debajo.
+\item Respuesta abierta. Por ejemplo, socavones: estimar riesgo; Iztapalapa; 458 AGEB; periodo de los reportes; AGEB.
+\end{enumerate}
+\section*{Capítulo 22}
+\begin{enumerate}
+\item Por ejemplo: clave única, coordenadas dentro del municipio declarado, fechas en el periodo y valores en un rango físico posible.
+\item $3.6\times500\times30=54\,000$\,MB, unos 54\,GB.
+\item Suprimir la celda o agrupar edades y municipios. La combinación identifica a una persona.
+\item Contrato: etapa 2. $W$: etapa 3. Validación por bloques: etapa 5. Manifiesto: etapa 6.
+\end{enumerate}

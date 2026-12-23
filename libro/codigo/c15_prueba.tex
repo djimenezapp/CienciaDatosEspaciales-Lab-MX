@@ -1,0 +1,17 @@
+\begin{codigo}
+from sklearn.cluster import KMeans
+region = KMeans(8, n_init=10, random_state=0).fit_predict(C); rng = np.random.default_rng(15); filas = []
+usos = [("Región nueva", region == r) for r in range(8)] + [("Municipios intercalados", rng.random(len(y)) < 0.12) for _ in range(8)]
+for uso, fuera in usos:
+    a = ~fuera; real = recm(y[fuera], bosque().fit(X[a], y[a]).predict(X[fuera]))
+    az = recm(y[a], cross_val_predict(bosque(), X[a], y[a], cv=KFold(5, shuffle=True, random_state=0)))
+    bl = recm(y[a], cross_val_predict(bosque(), X[a], y[a], cv=GroupKFold(5), groups=bloques(C[a], 300)))
+    filas.append((uso, real, az, bl))
+t = pd.DataFrame(filas, columns=["uso", "error real", "VC al azar", "VC por bloques"]).groupby("uso").mean(); print(t.round(3).to_string())
+\end{codigo}
+\begin{salida}
+                         error real  VC al azar  VC por bloques
+uso                                                            
+Municipios intercalados       0.564       0.559           0.656
+Región nueva                  0.780       0.555           0.694
+\end{salida}

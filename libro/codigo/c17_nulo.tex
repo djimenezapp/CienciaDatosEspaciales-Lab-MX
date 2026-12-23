@@ -1,0 +1,7 @@
+\begin{codigo}
+Z = rng.multivariate_normal(np.zeros(X.shape[1]), np.corrcoef(X.T), n)      # una sola nube, con las mismas correlaciones
+print("Silueta de datos sin grupos:", {K: round(float(silhouette_score(Z, KMeans(K, n_init=10, random_state=0).fit_predict(Z))), 3) for K in (2, 3, 4)})
+\end{codigo}
+\begin{salida}
+Silueta de datos sin grupos: {2: 0.262, 3: 0.209, 4: 0.203}
+\end{salida}

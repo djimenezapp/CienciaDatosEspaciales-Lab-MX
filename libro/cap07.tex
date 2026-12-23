@@ -1,0 +1,105 @@
+\chapter{Regresión y residuos: cuándo hace falta un modelo espacial}
+\begin{objetivos}
+\item Ajustar una regresión lineal con datos municipales y examinar sus residuos en el mapa.\index{residuos}
+\item Medir cuánto se equivocan los errores estándar cuando los residuos están autocorrelacionados.\index{autocorrelacion espacial@autocorrelación espacial}
+\item Usar los multiplicadores de Lagrange para orientar la elección del modelo.\index{lagrange, multiplicadores de@Lagrange, multiplicadores de}
+\item Distinguir una variable omitida de una dependencia propia del proceso.\index{dependencia espacial}
+\end{objetivos}
+La Parte II detectó patrones. La Parte III intenta explicarlos. El primer paso no es un modelo espacial, sino una regresión común y una revisión cuidadosa de lo que deja sin explicar.
+
+\section{Las variables}
+La respuesta es el logaritmo de la mortalidad registrada. Las explicativas, todas estandarizadas, son la marginación (con el signo cambiado para que un valor mayor signifique mayor marginación), la densidad de población, el porcentaje que vive en localidades pequeñas y el número de \emph{pruebas negativas} por cada 100 mil habitantes.\index{marginacion@marginación}
+
+La última merece una explicación. Queremos una medida de qué tanto se buscó la enfermedad. El total de personas evaluadas incluye a las que murieron con diagnóstico confirmado, de modo que estaría relacionado con la mortalidad por construcción. Las pruebas negativas no tienen ese problema, aunque tampoco son perfectas: donde hay más epidemia también se hacen más pruebas.
+
+\cod{07_datos}{Variables y correlaciones.}
+
+\needspace{16\baselineskip}
+\section{Dos regresiones}
+\cod{07_mco}{Mínimos cuadrados sin y con la variable de detección.}
+
+\begin{interpretacion}En el modelo A, una desviación estándar más de marginación se asocia con una mortalidad registrada $1-e^{-0.561}=43\,\%$ menor. Al tomar en cuenta las pruebas, la asociación baja a 36\,\%: una parte de la ``ventaja'' de los municipios marginados era falta de detección. Pero los residuos de ambos modelos tienen un índice de Moran cercano a 0.48. Agregar la variable mejoró el ajuste y no quitó el patrón espacial.\end{interpretacion}
+
+\figura[1]{f07_residuos}{Izquierda: residuos del modelo B; en rojo, mortalidad mayor que la prevista. Derecha: cobertura real de un intervalo de confianza del 95\,\% según la dependencia del error (simulación).}
+
+El índice de Moran de unos residuos no tiene exactamente la misma media y varianza que el de una variable común, porque los residuos cumplen restricciones: suman cero y no se correlacionan con las explicativas. Cliff y Ord~\cite{clifford81} dedujeron los momentos correctos y son los que usa \texttt{spreg}. Con una sola explicativa y pesos por filas, la media es\index{moran, indice de@Moran, índice de}
+\[
+E(I)=-\frac{1+I_x}{n-2},
+\]
+donde $I_x$ es el índice de Moran de la explicativa. Con $n=30$ e $I_x=0.6$ resulta $-0.057$, frente a $-0.034$ de la fórmula común: usar la segunda hace que la autocorrelación parezca menor de lo que es. Con miles de unidades la diferencia es mínima; con 30 o 40 puede importar.
+
+\begin{amano}
+Cuatro municipios en fila tienen residuos $2,\ 1,\ -1,\ -2$. Suman cero y $\sum e_i^2=10$. Con pesos binarios, $S_0=6$ y los productos de vecinos son $2(1)=2$, $1(-1)=-1$ y $(-1)(-2)=2$, que suman 3 y se cuentan dos veces:
+\[
+I=\frac46\cdot\frac{6}{10}=0.4 .
+\]
+El modelo se queda corto en un extremo y se pasa en el otro. Puede faltar una variable que cambie de un lado a otro.
+\end{amano}
+
+\section{Qué se rompe}
+Si los errores están autocorrelacionados y las explicativas son ajenas a ellos, los coeficientes de mínimos cuadrados siguen siendo insesgados. Lo que falla es la medida de su precisión. Lo comprobamos simulando mil veces una respuesta con efecto verdadero de 0.5 sobre la marginación real y errores con dependencia creciente.
+
+\cod{07_cobertura}{Precisión real frente a la que informa la regresión.}
+
+Con $\lambda=0.6$, el error estándar verdadero es 1.84 veces el informado. Un intervalo que promete contener el valor verdadero 95 de cada 100 veces lo contiene 73. Con $\lambda=0.9$, menos de 40. Los asteriscos de significancia de la tabla dejan de tener sentido.
+
+El problema se agrava porque la variable explicativa \emph{también} está agrupada en el mapa. Con una explicativa sin patrón espacial, los errores estándar casi no se alterarían.
+
+\section{Dos maneras de depender del vecino}
+Los residuos agrupados tienen dos explicaciones básicas, y cada una lleva a un modelo:
+\begin{description}
+\item[Rezago (SAR).] La mortalidad de un municipio depende directamente de la de sus vecinos: $y=\rho Wy+X\beta+\varepsilon$.\index{rezago espacial}\index{sar, modelo@SAR, modelo}
+\item[Error (SEM).] Algo que no medimos está agrupado: $y=X\beta+u$, con $u=\lambda Wu+\varepsilon$.\index{sem, modelo@SEM, modelo}
+\end{description}
+Si se ignora el primero, los coeficientes quedan sesgados. Si se ignora el segundo, solo se equivoca la precisión.
+
+Las pruebas de \emph{multiplicadores de Lagrange} evalúan cada alternativa a partir de los residuos de la regresión común, sin ajustar los otros modelos~\cite{anselin88}. Como cada prueba también reacciona ante la otra forma de dependencia, se usan además versiones \emph{robustas}~\cite{anselinbera}. La regla habitual es:
+\begin{enumerate}
+\item Si ninguna prueba simple es significativa, se conserva la regresión común.
+\item Si solo una lo es, se elige ese modelo.
+\item Si ambas lo son, se comparan las robustas y se elige la significativa, o la mayor.
+\end{enumerate}
+
+\cod{07_ml}{Multiplicadores de Lagrange de los dos modelos.}
+
+Las cuatro son significativas, algo normal con 2\,456 unidades. Entre las robustas, la del error es mucho mayor (329.6 contra 16.3). La evidencia apunta a variables omitidas con patrón geográfico, más que a un efecto directo de un municipio sobre otro.
+
+\begin{ideaclave}Las pruebas orientan, no deciden. El modelo SAR afirma que la mortalidad de un municipio influye en la del vecino. Esa afirmación necesita un mecanismo creíble, además de un valor $p$.\end{ideaclave}
+
+\section{Antes de cambiar de modelo}
+La autocorrelación de los residuos es un síntoma. Antes de tratarla conviene buscar su causa:
+\begin{itemize}
+\item \textbf{Falta una variable.} Edad de la población, ocupación, hospitales o fecha de llegada de las olas.
+\item \textbf{La relación no es lineal.} Una curva ajustada con una recta deja residuos agrupados si la explicativa lo está.
+\item \textbf{La relación cambia de una región a otra.} Es el tema del capítulo 9.
+\item \textbf{La unidad no coincide con el proceso.} Si el fenómeno abarca zonas metropolitanas, cortarlo en municipios produce vecinos parecidos.
+\end{itemize}
+En nuestra base falta la estructura por edad, que está agrupada y se relaciona con la mortalidad. Es una candidata clara.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Probar la autocorrelación de la respuesta en lugar de la de los residuos.
+\item Informar valores $p$ de mínimos cuadrados con residuos agrupados.
+\item Elegir SAR porque ``hay vecinos'', sin un mecanismo.
+\item Interpretar los coeficientes como causales. Aquí describen asociaciones entre municipios.
+\item Usar como explicativa una variable que contiene a la respuesta.
+\end{itemize}
+
+\section{Resumen}
+Se empieza con una regresión común y se revisan sus residuos. Si están agrupados, la precisión informada es falsa: en la simulación, un intervalo del 95\,\% llegó a cubrir solo 40\,\%. Los multiplicadores de Lagrange distinguen entre rezago y error. En la mortalidad registrada apuntan al error, es decir, a factores agrupados que el modelo no incluye.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Los residuos de cuatro municipios en fila son $1,\ -1,\ 1,\ -1$. Calcule $I$ y diga qué sugiere.
+\item Las pruebas dan ML rezago 12.0 ($p<0.001$), ML error 15.1 ($p<0.001$), robusta del rezago 1.1 ($p=0.29$) y robusta del error 4.2 ($p=0.04$). ¿Qué modelo sigue?
+\item Un coeficiente de 0.20 tiene error estándar informado de 0.08. Si el verdadero es 1.84 veces mayor, ¿sigue siendo significativo al 5\,\%?
+\item ¿Por qué el número de personas evaluadas no sería una buena explicativa de la mortalidad?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue el cuadrado de la marginación. ¿Baja el índice de Moran de los residuos?
+\item Incluya una variable indicadora por entidad. ¿Cuánta autocorrelación queda? ¿Qué se pierde al hacerlo?
+\item Repita la simulación con una explicativa generada al azar, sin patrón espacial.
+\end{enumerate}
+\material{07\_regresion\_y\_residuos\_cuando\_hace\_falta\_un\_modelo\_espacial.ipynb}

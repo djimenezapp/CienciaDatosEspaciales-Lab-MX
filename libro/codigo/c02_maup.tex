@@ -1,0 +1,24 @@
+\begin{codigo}
+mun["im"] = -mun.im_2020                       # signo cambiado: mayor valor, mayor marginación
+ent = mun.dissolve("entidad", aggfunc={"poblacion": "sum", "defunciones": "sum"})
+ent["mortalidad"] = 1e5 * ent.defunciones / ent.poblacion
+ent["im"] = (mun.im * mun.poblacion).groupby(mun.entidad).sum() / ent.poblacion
+r_m, r_e = mun[["im", "mortalidad"]].corr().iloc[0, 1], ent[["im", "mortalidad"]].corr().iloc[0, 1]
+print(f"Municipios (n = {len(mun)}): r = {r_m:.3f}")
+print(f"Entidades  (n = {len(ent)}):   r = {r_e:.3f}")
+# zonas artificiales: rejillas cuadradas de distinto tamaño
+c = mun.centroid
+for lado in [50, 100, 200, 400]:
+    z = (c.x // (lado * 1000)).astype(int).astype(str) + "_" + (c.y // (lado * 1000)).astype(int).astype(str)
+    g = mun.assign(z=z, imp=mun.im * mun.poblacion).groupby("z")[["poblacion", "defunciones", "imp"]].sum()
+    r = np.corrcoef(g.imp / g.poblacion, g.defunciones / g.poblacion)[0, 1]
+    print(f"Rejilla de {lado:3d} km (n = {len(g):4d}): r = {r:.3f}")
+\end{codigo}
+\begin{salida}
+Municipios (n = 2456): r = -0.495
+Entidades  (n = 32):   r = -0.711
+Rejilla de  50 km (n =  583): r = -0.572
+Rejilla de 100 km (n =  216): r = -0.603
+Rejilla de 200 km (n =   69): r = -0.720
+Rejilla de 400 km (n =   24): r = -0.660
+\end{salida}

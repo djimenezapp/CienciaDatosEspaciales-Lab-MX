@@ -1,0 +1,11 @@
+\begin{codigo}
+h = modelos["LightGBM"]; res = {}
+for n, v in [("Propias", propias), ("+ coordenadas", propias + ["x_km", "y_km"]), ("+ promedio de vecinos", propias + vec), ("+ todo", propias + vec + ["x_km", "y_km"])]:
+    a, b = vc(h, mun[v].values, AZAR), vc(h, mun[v].values, BLOQ); res[n] = b; print(f"{n:24s} {r2(a):8.3f} {r2(b):11.3f}")
+\end{codigo}
+\begin{salida}
+Propias                     0.537       0.362
++ coordenadas               0.664       0.449
++ promedio de vecinos       0.594       0.402
++ todo                      0.663       0.440
+\end{salida}

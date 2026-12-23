@@ -1,0 +1,19 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg")
+print(mun.shape, "|", mun.crs.to_string(), "|", mun.crs.axis_info[0].unit_name)
+print(mun[["cvegeo", "municipio", "entidad", "poblacion", "casos", "defunciones"]].head(4).to_string(index=False))
+print("Sin población en la base:", mun.poblacion.isna().sum())
+\end{codigo}
+\begin{salida}
+(2469, 18) | EPSG:6372 | metre
+cvegeo      municipio        entidad  poblacion  casos  defunciones
+ 01001 Aguascalientes Aguascalientes   948990.0  76667         3070
+ 01002       Asientos Aguascalientes    51536.0   1205           61
+ 01003       Calvillo Aguascalientes    58250.0   1708           51
+ 01004          Cosío Aguascalientes    17000.0    218           20
+Sin población en la base: 13
+\end{salida}

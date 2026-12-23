@@ -1,0 +1,9 @@
+\begin{codigo}
+t = gwr.filter_tvals()                                     # umbral corregido por pruebas múltiples
+for j, v in [(1, "marg"), (2, "prueba")]:
+    print(f"{v:7s} negativo y significativo: {(t[:, j] < 0).sum():4d}   positivo: {(t[:, j] > 0).sum():4d}   no significativo: {(t[:, j] == 0).sum():4d}")
+\end{codigo}
+\begin{salida}
+marg    negativo y significativo:  606   positivo:    0   no significativo: 1850
+prueba  negativo y significativo:    0   positivo:  303   no significativo: 2153
+\end{salida}

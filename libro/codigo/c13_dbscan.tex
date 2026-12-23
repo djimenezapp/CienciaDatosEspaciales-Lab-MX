@@ -1,0 +1,14 @@
+\begin{codigo}
+from sklearn.cluster import DBSCAN
+from sklearn.neighbors import NearestNeighbors
+d8 = np.sort(NearestNeighbors(n_neighbors=9).fit(P).kneighbors(P)[0][:, 8]); print("Distancia al 8.º vecino, percentiles 25, 50, 75 y 90:", np.percentile(d8, [25, 50, 75, 90]).round(0))
+for eps in [30, 50, 80]:
+    l = DBSCAN(eps=eps, min_samples=8).fit_predict(P); tam = np.sort(np.bincount(l[l >= 0]))[::-1]
+    print(f"eps = {eps} km: {len(tam)} grupos, {np.mean(l < 0):.0%} de ruido, tamaños mayores {tam[:4].tolist()}")
+\end{codigo}
+\begin{salida}
+Distancia al 8.º vecino, percentiles 25, 50, 75 y 90: [28. 46. 65. 93.]
+eps = 30 km: 10 grupos, 54% de ruido, tamaños mayores [88, 47, 34, 28]
+eps = 50 km: 14 grupos, 25% de ruido, tamaños mayores [191, 44, 38, 31]
+eps = 80 km: 5 grupos, 6% de ruido, tamaños mayores [447, 67, 21, 16]
+\end{salida}

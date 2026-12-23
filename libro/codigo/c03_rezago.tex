@@ -1,0 +1,10 @@
+\begin{codigo}
+Wf = W / W.sum(1, keepdims=True)              # estandarización por filas
+print("Rezago espacial Wy:"); print((Wf @ y).reshape(3, 3).round(2))
+\end{codigo}
+\begin{salida}
+Rezago espacial Wy:
+[[6.5  5.33 4.5 ]
+ [5.67 4.25 3.  ]
+ [4.   3.33 2.  ]]
+\end{salida}

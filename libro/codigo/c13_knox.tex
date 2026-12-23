@@ -1,0 +1,13 @@
+\begin{codigo}
+from scipy.spatial.distance import pdist
+de = pdist(P); par = np.triu_indices(n, 1); cerca = de < 50; i, j = par[0][cerca], par[1][cerca]
+def knox(t, dias): return int((np.abs(t[i] - t[j]) <= dias).sum())
+for dias in [7, 30, 365]:
+    o = knox(t, dias); sim = np.array([knox(rng.permutation(t), dias) for _ in range(999)])
+    print(f"Pares a < 50 km y <= {dias:3d} días: {o:4d}; esperados {sim.mean():6.1f}; razón {o / sim.mean():5.1f}; p = {(np.sum(sim >= o) + 1) / 1000:.3f}")
+\end{codigo}
+\begin{salida}
+Pares a < 50 km y <=   7 días:  112; esperados    5.2; razón  21.4; p = 0.001
+Pares a < 50 km y <=  30 días:  155; esperados   15.5; razón  10.0; p = 0.001
+Pares a < 50 km y <= 365 días:  299; esperados  152.4; razón   2.0; p = 0.001
+\end{salida}

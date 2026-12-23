@@ -1,0 +1,16 @@
+\begin{codigo}
+filas = []
+for k in range(24, len(obs) - 4, 3):                                  # origen móvil
+    p = ajustar(0.004, k); f = modelo(np.r_[np.where(nud <= k - 1, p[:8], np.interp(k - 1, nud, p[:8])), p[8]], 0.004, k + 4)[0][k:k+4]
+    filas.append([np.abs(f - obs[k:k+4]).mean(), np.abs(obs[k-1] - obs[k:k+4]).mean(), np.abs(obs[k-4:k].mean() - obs[k:k+4]).mean()])
+F = np.array(filas); print(f"Pronóstico a 4 semanas, {len(F)} orígenes. Error absoluto medio (defunciones por semana)")
+for n, v in zip(["SEIRD", "Repetir la última semana", "Promedio de 4 semanas"], F.mean(0)): print(f"   {n:26s} {v:5.1f}")
+print("El SEIRD gana a repetir en", int((F[:, 0] < F[:, 1]).sum()), "de", len(F))
+\end{codigo}
+\begin{salida}
+Pronóstico a 4 semanas, 13 orígenes. Error absoluto medio (defunciones por semana)
+   SEIRD                       27.6
+   Repetir la última semana    16.4
+   Promedio de 4 semanas       23.5
+El SEIRD gana a repetir en 6 de 13
+\end{salida}

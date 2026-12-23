@@ -1,0 +1,17 @@
+\begin{codigo}
+import gzip, json, os, tempfile
+def peso(gdf, dec):
+    f = tempfile.mktemp(".json"); gdf.to_crs(4326).to_file(f, driver="GeoJSON", COORDINATE_PRECISION=dec); s = open(f, "rb").read(); os.remove(f); return len(s) / 1e6, len(gzip.compress(s)) / 1e6
+base = mun[["cvegeo", "geometry"]]; print("Capa                              MB    MB comprimida   área que cambia de municipio")
+import topojson
+tp = topojson.Topology(base, prequantize=False, toposimplify=False)
+for n, tol in [("sin simplificar", 0), ("fronteras compartidas, 1 km", 1000), ("fronteras compartidas, 3 km", 3000)]:
+    x = base if tol == 0 else tp.toposimplify(tol).to_gdf().set_crs(6372, allow_override=True); x = x.assign(geometry=x.geometry.make_valid()); A, B = peso(x, 3)
+    cam = 1 - base.set_index("cvegeo").geometry.intersection(x.set_index("cvegeo").geometry, align=True).area.sum() / base.area.sum(); print(f"{n:30s} {A:6.2f} {B:12.2f} {abs(cam):20.1%}")
+\end{codigo}
+\begin{salida}
+Capa                              MB    MB comprimida   área que cambia de municipio
+sin simplificar                  3.61         0.65                 0.0%
+fronteras compartidas, 1 km      2.04         0.35                 1.3%
+fronteras compartidas, 3 km      1.30         0.20                 4.3%
+\end{salida}

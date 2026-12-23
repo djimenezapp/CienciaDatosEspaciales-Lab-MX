@@ -1,0 +1,32 @@
+\begin{codigo}
+import geopandas as gpd
+import pandas as pd
+from libpysal.weights import Queen
+from esda.moran import Moran_Local
+from esda.getisord import G_Local
+
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+mun["lmort"] = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion)
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); w.transform = "r"
+lisa = Moran_Local(mun.lmort, w, permutations=9999, seed=5, n_jobs=1)
+nombres = np.array(["", "Alto-Alto", "Bajo-Alto", "Bajo-Bajo", "Alto-Bajo"])
+
+def fdr(p, alfa=0.05):
+    """Umbral de Benjamini-Hochberg."""
+    s = np.sort(p); k = np.nonzero(s <= alfa * np.arange(1, len(p) + 1) / len(p))[0]
+    return s[k[-1]] if len(k) else 0.0
+
+p = np.minimum(2 * lisa.p_sim, 1)              # esda entrega la cola menor: se duplica para dos colas
+criterio = {"p < 0.05": p < 0.05, "FDR 5 %": p <= fdr(p), "Bonferroni": p < 0.05 / len(p)}
+tabla = pd.DataFrame({k: pd.Series(nombres[lisa.q[s]]).value_counts() for k, s in criterio.items()}).reindex(nombres[1:]).fillna(0).astype(int)
+tabla.loc["Total"] = tabla.sum(); print(tabla.to_string()); print(f"Umbral FDR: p <= {fdr(p):.4f}")
+\end{codigo}
+\begin{salida}
+           p < 0.05  FDR 5 %  Bonferroni
+Alto-Alto       323       75           0
+Bajo-Alto        15        1           0
+Bajo-Bajo       240       92           0
+Alto-Bajo        14        4           0
+Total           592      172           0
+Umbral FDR: p <= 0.0034
+\end{salida}

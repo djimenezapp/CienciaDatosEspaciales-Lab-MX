@@ -1,0 +1,16 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from libpysal.weights import Queen
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+d = pd.read_csv(DATOS / "casos_mes.csv.gz", dtype={"cvegeo": str}); meses = [str(p) for p in pd.period_range("2020-04", "2022-12", freq="M")]
+cubo = lambda v: d.pivot_table(index="cvegeo", columns="mes", values=v, aggfunc="sum").reindex(index=mun.cvegeo, columns=meses).fillna(0).values
+C, D = cubo("confirmados"), cubo("defunciones"); P = mun.poblacion.values[:, None]
+Y = np.log(1e5 * (C + 0.5) / P)                                      # log de la incidencia mensual
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); w.transform = "r"; W = w.sparse
+print(f"{C.shape[0]} municipios x {C.shape[1]} meses; {C.sum():,.0f} casos; celdas sin casos: {(C == 0).mean():.0%}")
+\end{codigo}
+\begin{salida}
+2456 municipios x 33 meses; 7,261,303 casos; celdas sin casos: 37%
+\end{salida}

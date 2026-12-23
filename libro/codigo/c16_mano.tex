@@ -1,0 +1,13 @@
+\begin{codigo}
+import numpy as np
+x = np.array([1, 2, 3, 4, 5, 6.]); y = np.array([2, 3, 2, 7, 8, 8.])
+sce = lambda v: ((v - v.mean())**2).sum()
+for c in [1.5, 2.5, 3.5, 4.5, 5.5]: print(f"corte {c}: reducción = {sce(y) - sce(y[x < c]) - sce(y[x > c]):.2f}")
+\end{codigo}
+\begin{salida}
+corte 1.5: reducción = 10.80
+corte 2.5: reducción = 18.75
+corte 3.5: reducción = 42.67
+corte 4.5: reducción = 27.00
+corte 5.5: reducción = 10.80
+\end{salida}

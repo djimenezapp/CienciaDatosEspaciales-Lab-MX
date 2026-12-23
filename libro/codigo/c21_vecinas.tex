@@ -1,0 +1,15 @@
+\begin{codigo}
+import geopandas as gpd
+e = pd.read_csv(DATOS / "metro_estaciones.csv"); tr = pd.read_csv(DATOS / "metro_tramos.csv"); norm = lambda s: s.str.lower().str.strip()
+a["n"] = norm(a.estacion); T = a.groupby(["fecha", "n"]).afluencia.sum().unstack().asfreq("D"); T = T.where(T > 0); r = residuo(np.log(T)); com = r.median(axis=1); loc = r.sub(com, axis=0)
+nom = norm(e.estacion); ok = [(nom[i], nom[j]) for i, j in tr.values if nom[i] in loc and nom[j] in loc]
+c = pd.Series({p: loc[p[0]].corr(loc[p[1]], method="spearman") for p in ok}).sort_values(); rng = np.random.default_rng(21); cols = [n for n in nom if n in loc]
+az = [loc[x].corr(loc[y], method="spearman") for x, y in rng.choice(cols, (400, 2)) if x != y]
+print(f"Correlación de los residuos locales: estaciones contiguas {c.median():.2f}, pares al azar {np.median(az):.2f} ({len(c)} tramos)"); print("Más negativas:", ", ".join(f"{p[0]}-{p[1]} ({v:.2f})" for p, v in c.head(3).items()))
+x, y = loc["zócalo/tenochtitlan"], loc["allende"]; b = x < np.log(.5); print(f"Días con Zócalo a menos de la mitad de lo normal: {b.sum()}; ese día Allende registra {np.exp(y[b].median()):.2f} veces lo esperado")
+\end{codigo}
+\begin{salida}
+Correlación de los residuos locales: estaciones contiguas 0.17, pares al azar -0.02 (183 tramos)
+Más negativas: pino suárez-san antonio abad (-0.12), instituto del petróleo-autobuses del norte (-0.12), chabacano-viaducto (-0.11)
+Días con Zócalo a menos de la mitad de lo normal: 83; ese día Allende registra 1.45 veces lo esperado
+\end{salida}

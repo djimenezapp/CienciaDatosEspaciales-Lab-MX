@@ -1,0 +1,16 @@
+\begin{codigo}
+from scipy.sparse.csgraph import connected_components
+K = 3; km = KMeans(K, n_init=10, random_state=0).fit(X); orden = np.argsort(np.argsort(mun.marginacion.groupby(km.labels_).mean().values)); g = orden[km.labels_]; mun["grupo"] = g + 1
+partes = lambda l: sum(connected_components(A[l == k][:, l == k])[0] for k in np.unique(l))
+t = mun.groupby("grupo").agg(municipios=("cvegeo", "size"), habitantes_mill=("poblacion", lambda s: s.sum() / 1e6), poblacion_mediana=("poblacion", "median"))
+t["muertes_100mil"] = 1e5 * mun.groupby("grupo").defunciones.sum() / mun.groupby("grupo").poblacion.sum(); t["negativas_100mil"] = 1e5 * mun.groupby("grupo").negativos.sum() / mun.groupby("grupo").poblacion.sum()
+print(t.round(1).to_string()); print(f"Piezas separadas en el mapa: {partes(g)}")
+\end{codigo}
+\begin{salida}
+       municipios  habitantes_mill  poblacion_mediana  muertes_100mil  negativas_100mil
+grupo                                                                                  
+1             720            102.8            57784.5           298.4           10292.4
+2            1009             11.8             7523.0           169.2            2750.9
+3             727             11.1             7704.0            46.8             885.4
+Piezas separadas en el mapa: 253
+\end{salida}

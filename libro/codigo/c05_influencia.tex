@@ -1,0 +1,23 @@
+\begin{codigo}
+def influyentes(x):
+    z = ((x - x.mean()) / x.std(ddof=0)).values; Ii = z * (w.sparse @ z)
+    s = np.abs(Ii - Ii.mean()) > 2 * Ii.std(); orden = np.argsort(-Ii); return Ii, s, orden
+def moran_sin(x, fuera):
+    d = mun.drop(index=fuera).reset_index(drop=True); v = x.drop(index=fuera).reset_index(drop=True)
+    wd = Queen.from_dataframe(d, use_index=False, silence_warnings=True); wd.transform = "r"
+    z = (v - v.mean()).values; return z @ (wd.sparse @ z) / (z @ z) * len(z) / wd.sparse.sum()
+tasa = 1e5 * mun.defunciones / mun.poblacion
+for et, x in [("Tasa", tasa), ("Logaritmo", mun.lmort)]:
+    Ii, s, o = influyentes(x)
+    print(f"{et}: I = {Ii.mean():.3f}; fuera de dos desviaciones: {s.sum()} municipios, que aportan {Ii[s].sum() / Ii.sum():.0%} de la suma")
+    print(f"   Sin los 10 de mayor I_i: {moran_sin(x, o[:10]):.3f}   sin los {s.sum()}: {moran_sin(x, np.flatnonzero(s)):.3f}")
+    print("   Mayores:", "; ".join(f"{mun.municipio[k]}, {mun.entidad[k]} ({Ii[k]:.0f})" for k in o[:3]))
+\end{codigo}
+\begin{salida}
+Tasa: I = 0.376; fuera de dos desviaciones: 78 municipios, que aportan 25% de la suma
+   Sin los 10 de mayor I_i: 0.402   sin los 78: 0.456
+   Mayores: Atizapán, México (14); Iztacalco, Ciudad de México (10); Azcapotzalco, Ciudad de México (9)
+Logaritmo: I = 0.608; fuera de dos desviaciones: 61 municipios, que aportan 39% de la suma
+   Sin los 10 de mayor I_i: 0.571   sin los 61: 0.495
+   Mayores: Chenalhó, Chiapas (22); San Juan Cancuc, Chiapas (21); Tenejapa, Chiapas (20)
+\end{salida}

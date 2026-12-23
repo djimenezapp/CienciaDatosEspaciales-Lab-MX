@@ -1,0 +1,116 @@
+\chapter{Voronoi, redes y accesibilidad a servicios de salud}
+\begin{objetivos}
+\item Delimitar áreas de influencia y conocer sus supuestos.
+\item Medir la accesibilidad con distancia y con captación flotante en dos pasos.\index{accesibilidad}\index{captacion flotante@captación flotante}
+\item Reconocer cómo el punto que representa a la población cambia el resultado.
+\item Proponer ubicaciones con un criterio de cobertura y analizar una red.
+\end{objetivos}
+Tener un hospital en el municipio no garantiza poder usarlo, y no tenerlo no impide acudir al del municipio vecino. Medir el acceso requiere combinar oferta, demanda y separación.
+
+\section{Hospitales públicos de México}
+El catálogo CLUES de la Secretaría de Salud registra los establecimientos de salud del país. Usamos una copia pública con corte de 2018 y nos quedamos con los hospitales públicos en operación que tienen camas de hospitalización.
+
+\cod{14_datos}{Limpieza de coordenadas.}
+
+Cinco hospitales de entidades distintas comparten exactamente la misma longitud: es una coordenada de relleno. La regla empleada compara cada punto con el municipio que declara. Si está a más de 10\,km, o no tiene coordenadas, se coloca en un punto interior de ese municipio. Son 25 casos de 1\,382, pero alguno de ellos cambiaría por completo el acceso de una región.
+
+\begin{nota}
+Los datos son anteriores a la pandemia, que modificó la oferta de camas, y a los cambios posteriores en las instituciones de salud. Los resultados ilustran el método y no describen la situación actual. Para un estudio vigente hay que descargar el catálogo más reciente.
+\end{nota}
+
+\section{Distancia al más cercano}
+La medida más simple es la distancia al hospital más próximo. Pero ¿distancia desde dónde? Un municipio es un polígono y su población no está repartida de manera uniforme.
+
+\cod{14_distancia}{Dos formas de ubicar a la población.}
+
+\begin{interpretacion}Con un punto interior del polígono resulta que Chihuahua, Saltillo y Torreón están a unos 40\,km de un hospital público. Es absurdo: son capitales o ciudades grandes, con varios. El punto cae en el desierto o en la sierra, porque el municipio es enorme y la ciudad ocupa una fracción.\end{interpretacion}
+
+La alternativa es usar la ubicación del hospital más grande del municipio, cuando existe, como aproximación de su ciudad principal. La población a más de 30\,km baja de 10.1 a 3.1 millones. Esta versión peca de optimista, ya que supone que todos viven junto al hospital. La verdad está entre las dos, y para acercarse a ella hacen falta datos por localidad.
+
+\begin{ideaclave}Antes de optimizar o comparar, revise los casos que usted conoce. Si el resultado dice que una capital no tiene hospital, el problema está en el modelo.\end{ideaclave}
+
+\section{Captación flotante en dos pasos}
+La distancia ignora la capacidad: un hospital de 20 camas cuenta igual que uno de 500. Dividir camas entre población municipal ignora a los vecinos. El método de \emph{captación flotante en dos pasos} (2SFCA)~\cite{luowang} corrige ambas cosas:
+\begin{enumerate}
+\item Para cada hospital se dividen sus camas entre la población que está dentro de un radio.
+\item Para cada municipio se suman las razones de los hospitales a su alcance.
+\end{enumerate}
+
+\begin{amano}
+Hay dos hospitales, con 60 y 30 camas, y tres municipios con 40, 20 y 10 mil habitantes. El radio es de 30\,km.
+\begin{itemize}
+\item Al primero llegan los municipios 1 y 2: $60/(40+20)=1$ cama por mil.
+\item Al segundo, los municipios 2 y 3: $30/(20+10)=1$ cama por mil.
+\item Accesibilidad: el municipio 1 suma 1; el 3 suma 1, y el 2, que alcanza ambos, 2.
+\end{itemize}
+Ninguna cama se cuenta dos veces: $40(1)+20(2)+10(1)=90$, el total de camas.
+\end{amano}
+\cod{14_mano}{El ejemplo en dos pasos.}
+
+La versión mejorada (E2SFCA)~\cite{luoqi} da menos peso a los hospitales lejanos. Aquí usamos una función gaussiana que vale 1 a distancia cero y 0 a los 60\,km.
+
+\cod{14_e2sfca}{Camas públicas accesibles por municipio.}
+
+\figura[1]{f14_acceso}{Distancia al hospital público más cercano y accesibilidad E2SFCA. Hospitales con corte de 2018.}
+
+Casi tres de cada cuatro municipios no tienen camas públicas propias, pero solo 2\,\% carece de acceso dentro de 60\,km. Contar únicamente lo que hay dentro del límite municipal exagera la carencia. Aun así, la desigualdad es clara: en el quintil menos marginado hay 84 camas accesibles por 100 mil habitantes, y en el más marginado, 34.
+
+El resultado es sensible al radio. La correlación de rangos con radios de 30 o de 100\,km es de alrededor de 0.6, así que el orden de los municipios cambia bastante. El radio debe justificarse con el uso real de los servicios y acompañarse de un análisis como este.
+
+\section{¿Dónde agregar hospitales?}
+El problema de \emph{máxima cobertura}~\cite{church} elige sitios para que la mayor población posible quede dentro de un radio. Una estrategia voraz da buenas soluciones: se elige el sitio que más gente agrega, se marca como cubierta y se repite.
+
+\cod{14_localizacion}{Diez sitios que más población agregan en 30\,km.}
+
+Diez hospitales nuevos cubrirían a 650 mil de los 3.1 millones. El beneficio de cada uno disminuye, porque la población restante está muy dispersa. Para ella puede ser más útil otra solución, como traslados, unidades móviles o telemedicina.
+
+El ejercicio muestra también cuánto pesan los supuestos. Con el punto interior, los primeros sitios propuestos serían Chihuahua y Saltillo. Además, el criterio cuenta personas: siempre preferirá una zona densa a una comunidad pequeña sin alternativa. Decidir si eso es justo no le corresponde al algoritmo.
+
+\section{La distancia por la red}
+Las personas se mueven por calles y vías. Un \emph{grafo} representa la red con nodos (estaciones) y aristas (tramos), y el camino más corto se calcula con el algoritmo de Dijkstra. Lo aplicamos al Metro de la Ciudad de México.\index{grafos, redes de}\index{metro de la ciudad de mexico@Metro de la Ciudad de México}
+
+\cod{14_metro}{Distancias e intermediación en la red del Metro.}
+
+\figura[0.95]{f14_metro}{Áreas de influencia e intermediación de las estaciones. El tamaño del círculo es proporcional a la intermediación.}
+
+Por la red, un viaje mide 22\,\% más que en línea recta en la mediana de los pares. En el caso extremo, Tezozómoc y Aquiles Serdán están a 500\,m y la red exige 2.8\,km: caminando se llega antes. En carreteras de sierra el factor puede ser mucho mayor, por lo que las distancias rectas de este capítulo subestiman el recorrido sobre todo en las regiones montañosas.
+
+La \emph{intermediación} de un nodo es la proporción de caminos más cortos que pasan por él. Candelaria, Pino Suárez y Chabacano encabezan la lista. Su correlación con la afluencia es casi nula ($-0.08$), y no hay contradicción: la afluencia cuenta a quienes \emph{entran} por la estación, no a quienes la atraviesan. Una estación con poca entrada puede ser crítica si se cierra.
+
+\section{Polígonos de Voronoi}
+Un diagrama de Voronoi asigna cada lugar al punto más cercano. Es una forma rápida de trazar áreas de influencia. La figura anterior lo muestra para las estaciones del Metro.\index{voronoi, poligonos de@Voronoi, polígonos de}
+
+\cod{14_voronoi}{Áreas de influencia de las estaciones.}
+
+La mediana es de 2.1\,km², pero una estación del sur tiene 411, porque ``le toca'' toda la zona de montaña. Voronoi reparte todo el territorio aunque nadie vaya de ahí a la estación. Solo 16\,\% de la superficie de la ciudad está a menos de 1\,km de una de ellas. Conviene combinar ambos: el polígono, recortado a una distancia razonable.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Usar el centroide de municipios enormes como si ahí viviera la población.
+\item Confiar en las coordenadas de un catálogo sin contrastarlas con el municipio declarado.
+\item Comparar camas entre población municipal sin contar a los vecinos.
+\item Informar accesibilidad con un solo radio.
+\item Confundir cercanía con acceso: faltan el costo, la afiliación, los horarios y la calidad.
+\end{itemize}
+
+\section{Cierre de la Parte IV}
+Los tres capítulos trataron objetos distintos (superficies, eventos y redes) y dejaron una lección común. El resultado depende de decisiones previas al modelo: dónde se midió, con qué azar se compara y qué punto representa a la gente.
+
+\section{Resumen}
+La distancia al más cercano es simple y engañosa si la población se ubica mal. El método 2SFCA combina oferta y demanda sin detenerse en los límites administrativos. La cobertura máxima ayuda a proponer sitios, y Voronoi, a trazar áreas de influencia. Cuando existe una red, sus distancias sustituyen a la línea recta.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item En el ejemplo del texto, el radio aumenta a 45\,km y las distancias del municipio 1 al hospital 2 y del 3 al 1 son 40 y 50. Recalcule la accesibilidad.
+\item Verifique que la suma de población por accesibilidad sigue siendo 90 camas.
+\item Tres sitios cubren a los municipios $\{A,B\}$, $\{B,C\}$ y $\{C,D\}$, con 50, 40, 30 y 20 mil habitantes en $A$, $B$, $C$ y $D$. ¿Cuáles dos elige la estrategia voraz? ¿Es la mejor pareja?
+\item Dos localidades están a 8\,km en línea recta y a 20 por carretera. ¿Cuál es el factor de rodeo? ¿Qué implica para un radio de 30\,km?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Multiplique las distancias por 1.4 en los municipios de Oaxaca y Guerrero. ¿Cuánto cambia la población sin acceso?
+\item Calcule el índice de Moran y el LISA de la accesibilidad.
+\item Quite Pino Suárez de la red. ¿Cuánto aumenta la distancia media entre las demás estaciones?
+\end{enumerate}
+\material{14\_voronoi\_redes\_y\_accesibilidad\_a\_servicios\_de\_salud.ipynb}

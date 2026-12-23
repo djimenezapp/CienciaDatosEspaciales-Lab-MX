@@ -1,0 +1,14 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from libpysal.weights import Queen
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+mun["mortalidad"] = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion); mun["marginacion"] = -mun.im_2020
+mun["densidad"] = np.log(mun.poblacion / (mun.area / 1e6)); mun["poblacion_l"] = np.log(mun.poblacion)
+mun["pruebas"] = np.log(1e5 * (mun.negativos + 1) / mun.poblacion)
+vs = ["marginacion", "densidad", "poblacion_l", "pruebas", "mortalidad"]
+X = mun[vs].values; X = (X - X.mean(0)) / X.std(0); n = len(X)
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); A = (w.sparse > 0).astype(int).tolil()
+i, j = (mun.index[mun.cvegeo == c][0] for c in ("02001", "03002")); A[i, j] = A[j, i] = 1; A = A.tocsr()    # paso por San Quintín
+\end{codigo}

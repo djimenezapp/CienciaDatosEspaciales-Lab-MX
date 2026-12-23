@@ -1,0 +1,108 @@
+\chapter{Tasas y riesgo en áreas pequeñas}
+\begin{objetivos}
+\item Explicar por qué las tasas extremas aparecen en poblaciones pequeñas.\index{tasas}
+\item Ajustar un modelo Poisson-gamma y calcular estimaciones de Bayes empírico.\index{poisson-gamma, modelo@Poisson-gamma, modelo}
+\item Sustituir el ``más alto que el promedio'' por una probabilidad de excedencia.\index{probabilidad de excedencia}
+\item Comprobar con una simulación si el suavizado mejora la estimación.\index{suavizado}
+\end{objetivos}
+En el capítulo 2, un municipio de 81 habitantes tuvo una de las mayores tasas de mortalidad del país. Este capítulo presenta el primer modelo de riesgo del libro, que trata ese problema de frente.
+
+\section{Observadas y esperadas}
+Sea $O_i$ el número de defunciones observadas en el municipio $i$ y $E_i$ el número esperado si tuviera la tasa nacional: su población multiplicada por esa tasa. La \emph{razón de mortalidad} es $O_i/E_i$. Un valor de 1.5 significa 50\,\% más defunciones que las esperadas.\index{razon de mortalidad@razón de mortalidad}
+
+En epidemiología, $E_i$ suele ajustarse por edad (razón de mortalidad estandarizada, RME). Aquí no se hace, porque la base no tiene la población por grupos de edad. Los municipios con población mayor pueden tener razones altas solo por eso.
+
+\cod{06_rme}{La razón de mortalidad según el tamaño del municipio.}
+
+\begin{interpretacion}En los 309 municipios con menos de 2 mil habitantes hay de todo: 136 sin ninguna defunción registrada y uno con más de nueve veces lo esperado. En esos lugares se esperan menos de 6 defunciones, y una más o una menos cambia todo. También crece la mediana, de 0.26 a 1.13. Eso no es azar: sugiere menor detección o menor mortalidad en los municipios pequeños.\end{interpretacion}
+
+La explicación de la dispersión está en la varianza. Si $O_i$ sigue una distribución de Poisson con media $E_iR_i$, donde $R_i$ es el riesgo verdadero, entonces
+\[
+\operatorname{Var}\!\left(\frac{O_i}{E_i}\right)=\frac{R_i}{E_i}.
+\]
+Con $E_i$ pequeño, la varianza es enorme. Un mapa de razones crudas destaca a los municipios menos poblados, en un extremo o en el otro.
+
+\section{El modelo Poisson-gamma}
+La solución consiste en combinar lo que dice cada municipio con lo que dicen todos~\cite{clayton}. Se supone que los riesgos provienen de una distribución común:
+\[
+O_i\mid R_i\sim\text{Poisson}(E_iR_i),\qquad R_i\sim\text{Gamma}(\alpha,\beta).
+\]
+La gamma es la distribución conjugada de la Poisson, así que la distribución posterior también es gamma, con forma $O_i+\alpha$ y tasa $E_i+\beta$. Su media es
+\[
+\hat R_i=\frac{O_i+\alpha}{E_i+\beta}
+=\underbrace{\frac{E_i}{E_i+\beta}}_{\text{peso del dato}}\frac{O_i}{E_i}
++\underbrace{\frac{\beta}{E_i+\beta}}_{\text{peso del grupo}}\frac{\alpha}{\beta}.
+\]
+Es un promedio ponderado. Con muchas esperadas manda el dato del municipio; con pocas, la media del grupo. Se llama \emph{empírico} porque $\alpha$ y $\beta$ se estiman con los propios datos: al integrar $R_i$, $O_i$ sigue una binomial negativa cuya verosimilitud se maximiza.
+
+\cod{06_ajuste}{Estimación de $\alpha$ y $\beta$ y riesgo suavizado de cinco municipios.}
+
+\begin{amano}
+Santa Magdalena Jicotlán: $O=2$ y $E=0.21$. Con $\alpha=1.869$ y $\beta=3.100$,
+\[
+\hat R=\frac{2+1.869}{0.21+3.100}=\frac{3.869}{3.31}=1.17 .
+\]
+El peso del dato es $0.21/3.31=0.06$: dos defunciones en 81 habitantes apenas mueven la estimación. En Iztapalapa, con $E=4\,847$, el peso es casi 1 y la razón de 1.78 no cambia.
+\end{amano}
+
+Atizapán conserva un riesgo de 8.8, con peso de 0.92. El modelo no ``corrige'' ese valor porque hay 328 defunciones que lo respaldan. El suavizado quita ruido aleatorio, no errores de registro.
+
+\figura{f06_embudo}{Razón de mortalidad y población, antes y después de suavizar (el eje se corta en 4).}
+
+\section{De la estimación a la decisión}
+Un riesgo de 1.17 no dice si debemos preocuparnos. Como tenemos toda la distribución posterior, podemos preguntar algo más útil: ¿qué tan probable es que el riesgo verdadero supere al nacional? Es la \emph{probabilidad de excedencia}, $P(R_i>1\mid O_i)$.
+
+\cod{06_excedencia}{Clasificación por probabilidad de excedencia.}
+
+\figura[1]{f06_mapas}{Riesgo suavizado y clasificación según la probabilidad de excedencia.}
+
+De los 87 municipios con razón cruda mayor que 1.5, solo 61 tienen evidencia sólida de un riesgo superior al nacional. En los otros 26, la cifra es compatible con el azar. Para 595 municipios la respuesta es ``con estos datos no se sabe'', y conviene que el mapa lo muestre en lugar de asignarles un color de riesgo.
+
+La clasificación hereda los supuestos del modelo. En particular, la mayoría de los municipios aparece por debajo de 1 porque la referencia, la tasa nacional, está dominada por las grandes ciudades.
+
+\section{Suavizar hacia los vecinos}
+El modelo anterior acerca todos los municipios a la misma media nacional. Si el riesgo está agrupado, es más razonable acercarlos al promedio de su entorno. Marshall~\cite{marshall} propuso hacerlo con estimadores de momentos: la media y la varianza se calculan con cada municipio y sus vecinos.
+
+\cod{06_local}{Suavizado local y autocorrelación.}
+
+El índice de Moran pasa de 0.376 con la razón cruda a 0.460 con el suavizado global y a 0.573 con el local. Hay que leerlo con cuidado: el primer aumento se debe a que se quitó ruido, pero el segundo incluye un efecto fabricado, porque promediar con los vecinos \emph{crea} parecido entre ellos. Para probar la autocorrelación de tasas es preferible el índice de Assunção y Reis~\cite{assuncao}, que ajusta la varianza de cada unidad según su población. Da 0.441: el agrupamiento no era un artificio de los municipios pequeños.\index{autocorrelacion espacial@autocorrelación espacial}
+
+\begin{ideaclave}Nunca calcule un índice de Moran sobre valores suavizados con los vecinos para demostrar que hay autocorrelación. El suavizado ya la introdujo.\end{ideaclave}
+
+\section{¿Funciona?}
+Con datos reales no se conoce el riesgo verdadero. En una simulación, sí. Generamos riesgos con la gamma ajustada, luego defunciones de Poisson con las $E_i$ reales, y medimos el error de tres estimadores.
+
+\cod{06_simulacion}{Error cuadrático medio (raíz) en 200 simulaciones.}
+
+El suavizado reduce el error de 0.238 a 0.172, un 28\,\%. Usar la media para todos es lo peor. La simulación favorece al modelo, porque los datos se generaron con sus mismos supuestos. Muestra que funciona cuando son correctos, no que lo sean en México.
+
+\section{Hacia el BYM2}
+El Poisson-gamma supone riesgos independientes entre municipios, y el capítulo 4 mostró que no lo son. El modelo de Besag, York y Mollié~\cite{bym} agrega un efecto que comparte información entre vecinos, y su versión BYM2~\cite{riebler} lo expresa con un parámetro que indica qué proporción de la variación es espacial. Permite además incluir variables explicativas. Se desarrolla en el capítulo 10, y la intuición es la de este: los datos escasos se apoyan en los demás, solo que ahora en los cercanos.\index{bym2@BYM2}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Ordenar municipios por tasa cruda y publicar ``los diez peores''.
+\item Quitar los municipios pequeños en lugar de modelar su incertidumbre.
+\item Presentar valores suavizados sin decir que lo son.
+\item Creer que el suavizado corrige errores de registro o subregistro.
+\item Comparar mortalidad sin ajustar por edad y no advertirlo.
+\end{itemize}
+
+\section{Resumen}
+La varianza de una razón de mortalidad es inversa al número de defunciones esperadas, por lo que los extremos se concentran en poblaciones pequeñas. El modelo Poisson-gamma combina el dato local con el conjunto en proporción a la información disponible. La probabilidad de excedencia separa los riesgos altos con evidencia de los que pueden ser azar. El suavizado local respeta mejor la geografía, pero introduce autocorrelación.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con $\alpha=1.869$ y $\beta=3.100$, calcule $\hat R$ para dos municipios sin defunciones: uno con $E=0.5$ y otro con $E=50$. ¿Por qué difieren?
+\item ¿Cuántas defunciones esperadas hacen falta para que el dato y el grupo pesen lo mismo?
+\item Dos municipios tienen razón cruda de 2, uno con $E=1$ y otro con $E=100$. Calcule sus riesgos suavizados.
+\item Demuestre que $\dfrac{O+\alpha}{E+\beta}$ es el promedio ponderado que se muestra en el texto.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita el ajuste usando como esperadas los casos por la letalidad nacional. ¿Qué pregunta responde ahora la razón?
+\item Cambie el umbral de excedencia a $R>1.5$ y haga el mapa.
+\item Modifique la simulación para que los riesgos vengan de una distribución con dos grupos. ¿El suavizado sigue ganando?
+\end{enumerate}
+\material{06\_tasas\_y\_riesgo\_en\_areas\_pequenas.ipynb}

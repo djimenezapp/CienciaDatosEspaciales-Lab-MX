@@ -1,0 +1,23 @@
+\begin{codigo}
+import geopandas as gpd
+import pandas as pd
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg"); r = pd.read_csv(DATOS / "oaxaca_regiones.csv", dtype={"cvegeo": str})
+ox = mun.merge(r, on="cvegeo"); q = ox.representative_point(); ox["x"], ox["y_"] = q.x / 1000, q.y / 1000
+reg = ox.groupby("region").apply(lambda s: pd.Series({"N": s.poblacion.sum(), "x": np.average(s.x, weights=s.poblacion), "y": np.average(s.y_, weights=s.poblacion)}), include_groups=False)
+print(reg.round(0).astype(int).to_string()); N = reg.N.values; X = reg[["x", "y"]].values; K = len(N)
+dist = np.linalg.norm(X[:, None] - X[None], axis=2)
+def movilidad(fuera):                                                 # gravedad: destino poblado y cercano
+    G = N[None] / np.where(dist > 0, dist, np.inf)**2; return (1 - fuera) * np.eye(K) + fuera * G / G.sum(1, keepdims=True)
+\end{codigo}
+\begin{salida}
+                        N     x    y
+region                              
+Cañada             197387  3047  684
+Costa              594088  3012  465
+Istmo              642979  3246  517
+Mixteca            477700  2951  618
+Papaloapan         477389  3112  683
+Sierra Norte       176343  3139  595
+Sierra Sur         356905  3031  512
+Valles Centrales  1197571  3064  568
+\end{salida}

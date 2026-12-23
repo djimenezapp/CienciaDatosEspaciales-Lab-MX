@@ -1,0 +1,19 @@
+\begin{codigo}
+i = mun.index[(mun.municipio == "Hermosillo")][0]; g = mun.geometry
+vec = [j for j in q.neighbors[i] if g[i].intersection(g[j]).length > 0]
+d = np.array([puntos.geometry[i].distance(puntos.geometry[j]) for j in vec]) / 1000
+beta = np.array([g[i].intersection(g[j]).length for j in vec]); beta = beta / beta.sum()
+peso = beta / d; peso = peso / peso.sum()                     # Cliff y Ord: w = d^-a * beta^b, con a = b = 1
+print(pd.DataFrame({"distancia_km": d.round(0), "frontera": beta.round(2), "igual": round(1 / len(vec), 2), "peso": peso.round(2)},
+                   index=mun.municipio[vec]).sort_values("peso", ascending=False).rename_axis(None).to_string())
+\end{codigo}
+\begin{salida}
+                          distancia_km  frontera  igual  peso
+La Colorada                       98.0      0.20   0.14  0.21
+San Miguel de Horcasitas          75.0      0.14   0.14  0.20
+Pitiquito                        154.0      0.24   0.14  0.16
+Guaymas                          108.0      0.16   0.14  0.15
+Ures                             105.0      0.14   0.14  0.14
+Carbó                             90.0      0.11   0.14  0.13
+Mazatán                           93.0      0.01   0.14  0.01
+\end{salida}

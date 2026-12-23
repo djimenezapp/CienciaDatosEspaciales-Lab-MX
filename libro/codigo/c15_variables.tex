@@ -1,0 +1,10 @@
+\begin{codigo}
+for nombre, v in [("Solo coordenadas", ["x_km", "y_km"]), ("Solo propias", propias), ("Propias y coordenadas", xs)]:
+    r = [1 - recm(y, cross_val_predict(bosque(), mun[v].values, y, cv=cv, groups=g))**2 / y.var() for cv, g in (esquemas["Al azar"], esquemas["Bloques de 300 km"])]
+    print(f"{nombre:22s} R2 al azar {r[0]:6.3f}   R2 por bloques {r[1]:6.3f}")
+\end{codigo}
+\begin{salida}
+Solo coordenadas       R2 al azar  0.546   R2 por bloques  0.238
+Solo propias           R2 al azar  0.533   R2 por bloques  0.426
+Propias y coordenadas  R2 al azar  0.656   R2 por bloques  0.556
+\end{salida}

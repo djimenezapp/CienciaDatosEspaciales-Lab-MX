@@ -1,0 +1,119 @@
+\chapter{Vecindad: la matriz de pesos espaciales}
+\begin{objetivos}
+\item Construir una matriz de pesos a mano y con \texttt{libpysal}.\index{matriz de pesos}
+\item Comparar los criterios de contigüidad, vecinos más cercanos y distancia.\index{contiguidad@contigüidad}
+\item Calcular e interpretar el rezago espacial.\index{rezago espacial}
+\item Detectar islas, componentes separados y asimetrías antes de modelar.
+\end{objetivos}
+Decir que ``lo cercano se parece'' exige definir qué es cercano. Esa definición es la matriz $W$, primer componente de la etapa 3. Casi todos los modelos de este libro la usan, y casi ninguno la estima: la decide quien analiza.
+
+\section{Definición}
+Para $n$ unidades, $W$ es una matriz de $n\times n$ en la que $w_{ij}>0$ si $j$ es vecino de $i$ y $w_{ij}=0$ en otro caso. Por convención, $w_{ii}=0$. La suma de todos los pesos se denota $S_0=\sum_i\sum_j w_{ij}$.
+
+\begin{amano}
+En una malla de $3\times3$ numerada por renglones, con el criterio \emph{torre} (compartir un lado):
+\begin{itemize}
+\item La esquina 1 tiene dos vecinas: 2 y 4.
+\item La celda 2, en la orilla, tiene tres: 1, 3 y 5.
+\item El centro, 5, tiene cuatro: 2, 4, 6 y 8.
+\end{itemize}
+Hay 4 esquinas, 4 orillas y 1 centro: $S_0=4(2)+4(3)+1(4)=24$, es decir, 12 pares contados dos veces. Con el criterio \emph{reina}, que también acepta vértices, $S_0=4(3)+4(5)+8=40$.
+\end{amano}
+
+\cod{03_malla}{La malla de $3\times3$ con criterios torre y reina.}
+
+\section{Estandarización y rezago espacial}
+Es común dividir cada renglón entre su suma, $w^*_{ij}=w_{ij}/\sum_k w_{ik}$. Así, el producto
+\[
+(W^*\vec y)_i=\sum_j w^*_{ij}\,y_j
+\]
+es el \emph{promedio de los vecinos} de $i$ y se llama \emph{rezago espacial}. Es el equivalente territorial del valor de ayer en una serie de tiempo, con una diferencia: el tiempo tiene una dirección y el espacio no.
+
+\cod{03_rezago}{Rezago espacial de los valores 8, 7, 3, 6, 5, 2, 4, 2 y 1.}
+
+La celda 1 vale 8 y el promedio de sus vecinas es $(7+6)/2=6.5$. Al estandarizar, cada unidad reparte el mismo peso total. Eso facilita la interpretación, pero tiene un costo: la influencia de un vecino depende de cuántos otros haya, y $W^*$ deja de ser simétrica.
+
+\section{Criterios de vecindad en los municipios}
+\begin{description}
+\item[Contigüidad.] Vecinos que comparten frontera (torre) o al menos un punto (reina). Natural para límites administrativos.
+\item[$k$ más cercanos.] Todos tienen el mismo número de vecinos, sin importar la distancia. No deja islas.
+\item[Banda de distancia.] Vecinos a menos de cierta distancia. Tiene sentido físico, pero es problemático cuando las unidades varían mucho de tamaño.
+\end{description}
+
+\figura[1]{f03_vecindad}{Tres definiciones de vecindad en los municipios a menos de 45\,km de Oaxaca de Juárez. En rojo, los que quedan sin vecinos dentro de la zona.}
+
+\cod{03_mexico}{Cinco matrices para 2\,456 municipios.}
+
+\begin{interpretacion}Una banda de 30\,km deja sin vecinos a 282 municipios, sobre todo en el norte, donde son extensos, y da hasta 76 a otros. Con 100\,km aún quedan 5 islas y el promedio sube a 127 vecinos. Ninguna distancia única sirve a la vez para Oaxaca y para Chihuahua. La contigüidad y los $k$ vecinos se adaptan mejor al territorio mexicano.\end{interpretacion}
+
+En los mapas administrativos, torre y reina son casi iguales:
+
+\cod{03_reina_torre}{Pares que dependen del criterio.}
+
+Los contornos de nuestra base están simplificados, por lo que algunas fronteras muy cortas pueden aparecer o desaparecer. Para un estudio local conviene repetir el cálculo con el Marco Geoestadístico completo.
+
+\subsection{No todas las fronteras pesan igual}
+Con pesos de cero y uno, la matriz olvida el tamaño y la forma de las unidades: dos mapas muy distintos pueden tener la misma $W$. Cliff y Ord~\cite{clifford81} proponen combinar la distancia $d_{ij}$ entre centros con la proporción $\beta_{ij}$ de la frontera de $i$ que comparte con $j$:
+\[
+w_{ij}=d_{ij}^{-a}\,\beta_{ij}^{\,b},\qquad a,b\ge 0 .
+\]
+Con $a=b=0$ se recupera la contigüidad simple. Los exponentes los elige quien analiza.
+\cod{03_frontera}{Pesos de los vecinos de Hermosillo, Sonora.}
+Con contigüidad, los siete vecinos de Hermosillo pesan 0.14. Al considerar la frontera, Mazatán, que apenas lo toca, baja a 0.01. Como los contornos están simplificados, estas longitudes son aproximadas.
+
+\section{Tres revisiones antes de modelar}
+\subsection{Islas}
+Una unidad sin vecinos tiene un renglón de ceros. Su rezago vale cero, no ``dato faltante'', y puede confundirse con un valor bajo. Las opciones son asignarle su vecino más cercano, cambiar de criterio o excluirla, y en cualquier caso informarlo.
+
+\subsection{Componentes separados}
+La tabla anterior dice que la matriz reina tiene \emph{dos} componentes: hay un grupo de municipios sin conexión con el resto. ¿Cuál es?
+
+\cod{03_componentes}{Efecto de quitar los 13 municipios sin población en la base.}
+
+San Quintín, separado de Ensenada en 2020, es el único paso terrestre entre el resto de Baja California y Baja California Sur. Al dejarlo fuera del análisis, cinco municipios quedan desconectados. En un modelo como el BYM2, donde la información viaja entre vecinos, ese descuido parte el país en dos.\index{bym2@BYM2}
+
+\begin{ideaclave}Quitar un renglón de la tabla también modifica la vecindad de los demás. Después de cada filtro hay que recalcular $W$ y revisar islas y componentes.\end{ideaclave}
+
+\subsection{Simetría}
+Los $k$ vecinos más cercanos no siempre son recíprocos: el vecino más cercano de un municipio aislado puede tener a otros más próximos.
+
+\cod{03_simetria}{Simetría de la matriz de 6 vecinos más cercanos.}
+
+Algunos modelos exigen una matriz simétrica, entre ellos los autorregresivos condicionales. Simetrizar (hacer vecinos a $i$ y $j$ si alguno eligió al otro) lo resuelve, aunque el número de vecinos deja de ser constante.
+
+\section{¿Cuál elegir?}
+No hay una matriz correcta en general. Conviene seguir este orden:
+\begin{enumerate}
+\item Pensar en el mecanismo. Si las personas se mueven por carretera, la contigüidad es una aproximación; si importa el viento, hace falta distancia y dirección.
+\item Elegir una matriz principal \emph{antes} de ver los resultados.
+\item Repetir el análisis con una o dos alternativas e informar si la conclusión cambia.
+\end{enumerate}
+Lo que no debe hacerse es probar muchas y quedarse con la que da el resultado más llamativo.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Ignorar el aviso de islas que muestra la biblioteca.
+\item Usar una banda de distancia única para todo el país.
+\item Ordenar la tabla después de construir $W$: los pesos quedan asignados a otras unidades.
+\item Calcular $k$ vecinos con coordenadas en grados.
+\item No informar el criterio ni la estandarización.
+\end{itemize}
+
+\section{Resumen}
+$W$ convierte la idea de cercanía en números. El rezago espacial es el promedio de los vecinos. En México, la contigüidad y los $k$ vecinos funcionan mejor que una distancia fija. Antes de modelar se revisan islas, componentes y simetría, y se repite el análisis con otra matriz.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Escriba la matriz torre de una malla de $2\times2$ y calcule $S_0$. Con los valores 10, 8, 4 y 2 (por renglones), obtenga el rezago estandarizado. ¿Por qué todos salen iguales?
+\item ¿Cuántos pares de vecinos hay en una malla de $4\times5$ con el criterio torre? ¿Y con reina?
+\item Tres puntos están en las posiciones 0, 1 y 3 de una recta. Escriba la matriz del vecino más cercano ($k=1$). ¿Es simétrica?
+\item Una isla tiene rezago cero en un mapa de tasas estandarizadas. ¿Con qué se puede confundir?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Encuentre la menor distancia con la que ningún municipio queda aislado. ¿Cuántos vecinos en promedio produce?
+\item Identifique el municipio con más vecinos según el criterio reina.
+\item Construya pesos inversos a la distancia, $w_{ij}=1/d_{ij}$, para los municipios de su entidad y compare el rezago con el de contigüidad.
+\end{enumerate}
+\material{03\_vecindad\_la\_matriz\_de\_pesos\_espaciales.ipynb}

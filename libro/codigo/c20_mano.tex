@@ -1,0 +1,15 @@
+\begin{codigo}
+import numpy as np
+def paso(e, N, beta, s, g, mu, dt=1.0):
+    S, E, I, R, D = e; inf = beta * S * I / N
+    return np.array([S - dt * inf, E + dt * (inf - s * E), I + dt * (s * E - g * I), R + dt * (1 - mu) * g * I, D + dt * mu * g * I])
+e = np.array([990., 0, 10, 0, 0]); print("Día 0:", e)
+for k in (1, 2): e = paso(e, 1000, 0.4, 0.2, 0.1, 0.01); print(f"Día {k}:", e.round(2))
+print("R0 =", 0.4 / 0.1)
+\end{codigo}
+\begin{salida}
+Día 0: [990.   0.  10.   0.   0.]
+Día 1: [9.8604e+02 3.9600e+00 9.0000e+00 9.9000e-01 1.0000e-02]
+Día 2: [9.8249e+02 6.7200e+00 8.8900e+00 1.8800e+00 2.0000e-02]
+R0 = 4.0
+\end{salida}

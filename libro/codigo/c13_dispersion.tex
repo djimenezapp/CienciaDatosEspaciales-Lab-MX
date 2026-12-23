@@ -1,0 +1,14 @@
+\begin{codigo}
+from scipy.stats import gamma
+raz = (O - E)**2 / E; print(f"Varianza de Poisson: el cociente medio (O - E)²/E es {raz[E > 5].mean():.1f}; con Poisson valdría cerca de 1")
+v = np.maximum(((O - E)**2 - E).sum() / (E**2).sum(), 0); fr = np.random.default_rng(14); alt = []
+for _ in range(999):                             # riesgos variables pero independientes entre municipios
+    lam = E * fr.gamma(1 / v, v, len(E)); alt.append(barrer(fr.multinomial(N, lam / lam.sum()), E, orden, N, 0.10)[0])
+print(f"Varianza estimada del riesgo entre municipios: {v:.3f}")
+print(f"Con sobredispersión sin estructura espacial, umbral al 5 %: {np.sort(alt)[-50]:.0f}")
+\end{codigo}
+\begin{salida}
+Varianza de Poisson: el cociente medio (O - E)²/E es 34.2; con Poisson valdría cerca de 1
+Varianza estimada del riesgo entre municipios: 0.150
+Con sobredispersión sin estructura espacial, umbral al 5 %: 4872
+\end{salida}

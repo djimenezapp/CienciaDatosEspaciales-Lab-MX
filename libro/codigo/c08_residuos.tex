@@ -1,0 +1,11 @@
+\begin{codigo}
+from esda.moran import Moran
+for k, e in [("MCO", mco.u), ("SAR", sar.u), ("SEM", sem.e_filtered), ("SDM", sdm.u)]:
+    np.random.seed(8); m = Moran(np.asarray(e).ravel(), w, permutations=999); print(f"{k:4s} I de los residuos = {m.I:6.3f}  p = {m.p_sim:.3f}")
+\end{codigo}
+\begin{salida}
+MCO  I de los residuos =  0.480  p = 0.001
+SAR  I de los residuos =  0.020  p = 0.060
+SEM  I de los residuos = -0.055  p = 0.001
+SDM  I de los residuos = -0.053  p = 0.001
+\end{salida}

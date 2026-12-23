@@ -1,0 +1,23 @@
+\begin{codigo}
+from scipy.sparse import identity
+from scipy.sparse.linalg import splu
+rng = np.random.default_rng(7); n = len(mun)
+X = np.column_stack([np.ones(n), mun.marg]); XX = np.linalg.inv(X.T @ X)
+print("lambda   error estándar real / informado   cobertura del IC 95 %")
+for lam in [0, 0.3, 0.6, 0.9]:
+    F = splu((identity(n, format="csc") - lam * w.sparse).tocsc())
+    b, s = [], []
+    for _ in range(1000):
+        yy = 0.5 * X[:, 1] + F.solve(rng.standard_normal(n))           # efecto verdadero: 0.5
+        c = XX @ X.T @ yy; r = yy - X @ c
+        b.append(c[1]); s.append(np.sqrt(r @ r / (n - 2) * XX[1, 1]))
+    b, s = np.array(b), np.array(s)
+    print(f"{lam:6.1f}   {b.std() / s.mean():20.2f}   {np.mean(np.abs(b - 0.5) < 1.96 * s):27.1%}")
+\end{codigo}
+\begin{salida}
+lambda   error estándar real / informado   cobertura del IC 95 %
+   0.0                   0.98                         95.1%
+   0.3                   1.25                         89.3%
+   0.6                   1.84                         73.0%
+   0.9                   3.44                         39.5%
+\end{salida}

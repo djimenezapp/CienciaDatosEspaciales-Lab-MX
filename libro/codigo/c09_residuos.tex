@@ -1,0 +1,9 @@
+\begin{codigo}
+from esda.moran import Moran
+for nombre, m in [("GWR", gwr), ("MGWR", mg)]:
+    np.random.seed(9); I = Moran(m.resid_response.ravel(), w, permutations=999); print(f"{nombre:5s} I de los residuos = {I.I:.3f}")
+\end{codigo}
+\begin{salida}
+GWR   I de los residuos = 0.045
+MGWR  I de los residuos = 0.034
+\end{salida}

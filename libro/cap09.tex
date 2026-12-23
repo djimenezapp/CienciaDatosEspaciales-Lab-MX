@@ -1,0 +1,102 @@
+\chapter{Coeficientes que cambian en el territorio: GWR y MGWR}
+\begin{objetivos}
+\item Explicar cómo una regresión ponderada produce un coeficiente por lugar.
+\item Elegir el ancho de banda y entender lo que implica.\index{ancho de banda}
+\item Distinguir la escala de cada variable con MGWR.\index{escala}\index{mgwr@MGWR}
+\item Comprobar si la variación de los coeficientes es real antes de interpretarla.
+\end{objetivos}
+Los modelos anteriores suponen que la marginación se relaciona con la mortalidad de la misma manera en Sonora y en Chiapas. Este capítulo levanta ese supuesto, y después revisa si había razones para hacerlo.\index{marginacion@marginación}
+
+\section{Una regresión en cada lugar}
+La \emph{regresión geográficamente ponderada} (GWR)~\cite{brunsdon,fotheringham} ajusta una regresión en cada municipio $i$ y da más peso a los cercanos:\index{gwr@GWR}
+\[
+\hat{\bm\beta}_i=(X^\top K_iX)^{-1}X^\top K_i\,\vec y ,
+\]
+donde $K_i$ es una matriz diagonal de pesos. Un núcleo común es el bicuadrado,
+\[
+k_{ij}=\Bigl[1-(d_{ij}/h)^2\Bigr]^2\ \text{ si } d_{ij}<h,\qquad 0\ \text{ en otro caso.}
+\]
+El \emph{ancho de banda} $h$ define el tamaño del vecindario. Puede ser una distancia fija o, como conviene en México, un número de vecinos: la ventana se agranda donde hay pocos municipios y se reduce donde hay muchos.
+
+\begin{amano}
+Seis lugares están en las posiciones 0, 10, 20, 60, 70 y 80. En los tres primeros $y$ crece con $x$; en los últimos, decrece. Con $h=40$ y centro en $u=10$, el peso del lugar en 0 es $[1-(10/40)^2]^2=(0.9375)^2=0.879$, y los que están a 50 o más no cuentan.
+
+La recta global tiene pendiente cero. Las locales, 1 y $-1$. El promedio ocultaba dos relaciones opuestas.
+\end{amano}
+
+\cod{09_mano}{Regresión global y dos regresiones locales.}
+
+\section{El ancho de banda}
+Con un $h$ pequeño los coeficientes varían mucho y son ruidosos (varianza). Con uno grande se acercan a la regresión global (sesgo). Se elige minimizando el AICc, que penaliza el número \emph{efectivo} de parámetros.
+
+\cod{09_gwr}{GWR con ancho de banda óptimo.}
+
+El óptimo son 55 vecinos. El $R^2$ sube de 0.41 a 0.75, a cambio de usar el equivalente a 329 parámetros. El coeficiente de marginación va de $-1.99$ a $0.59$: en algunos lugares hasta cambia de signo. Es tentador escribir una historia sobre eso.
+
+\section{Primer filtro: la significancia}
+Hay miles de coeficientes locales y, por tanto, miles de pruebas. Como en el capítulo 5, hace falta corregir. La biblioteca \texttt{mgwr} ajusta el umbral según el número efectivo de pruebas.
+
+\cod{09_pruebas}{Coeficientes locales significativos después de la corrección.}
+
+Los signos positivos de la marginación desaparecen: ninguno es significativo. La inversión de la relación era ruido.
+
+\section{Segundo filtro: ¿variación real?}
+Queda una duda mayor. Aunque la relación fuera la \emph{misma} en todo el país, cada regresión local usa unos 55 municipios, y sus coeficientes variarían por azar. Con errores autocorrelacionados esa variación, además, se vería \emph{suave en el mapa}, como un patrón regional.
+
+Para saber cuánto varían los coeficientes sin que exista heterogeneidad, simulamos datos con los coeficientes globales, constantes, y errores con la dependencia observada. Luego aplicamos la misma GWR.\index{heterogeneidad espacial}
+
+\cod{09_placebo}{GWR aplicada a datos con coeficientes constantes.}
+
+\begin{interpretacion}El rango intercuartílico observado de la marginación es 0.419. Con coeficientes constantes se obtiene 0.376 en promedio y hasta 0.454. El de las pruebas, 0.290, es incluso menor que lo típico. La variación que muestra el mapa es la que produciría una relación única con errores dependientes. Con esta prueba, $\delta_{\text{het}}=0$.\end{interpretacion}
+
+Esto no demuestra que la relación sea igual en todas partes. Significa que estos datos y estas dos variables no permiten distinguirlo. Es probable que buena parte del mejor ajuste de la GWR venga del intercepto, que absorbe la autocorrelación como lo haría un SEM.\index{sem, modelo@SEM, modelo}
+
+\begin{ideaclave}Un mapa de coeficientes locales siempre muestra variación. La pregunta útil es si muestra \emph{más} de la que aparecería con coeficientes constantes.\end{ideaclave}
+
+\section{MGWR: una escala para cada variable}
+La GWR usa el mismo ancho de banda para todas las variables. La versión multiescala~\cite{mgwr} permite que cada una tenga el suyo: unas relaciones pueden ser locales y otras casi nacionales.
+
+\cod{09_mgwr}{MGWR: ancho de banda por variable.}
+
+\figura[1]{f09_coeficientes}{Coeficientes locales de GWR y MGWR. En gris, los no significativos después de corregir.}
+
+El intercepto es muy local (43 vecinos), las pruebas tienen una escala intermedia (98) y la marginación, la más amplia (267). Con 100 parámetros menos que la GWR, el AICc mejora de 4\,325 a 4\,224. El coeficiente de marginación ya no cambia de signo: va de $-0.64$ a $-0.06$. Es una imagen más estable y coherente con el resultado del placebo.
+
+\cod{09_residuos}{Autocorrelación restante.}
+
+\section{Cuándo usarlas}
+\begin{itemize}
+\item Como \textbf{exploración}: para sugerir dónde falta una variable o dónde el modelo global funciona mal.
+\item Con \textbf{suficientes unidades}: varios cientos, y mejor si son miles.
+\item Con \textbf{pocas explicativas} y poco correlacionadas. En una ventana pequeña, dos variables apenas relacionadas en el país pueden ser casi idénticas.
+\item \textbf{No} como prueba final de que un efecto cambia. Para eso conviene un modelo con regiones definidas de antemano o con coeficientes que varían en un marco bayesiano.
+\end{itemize}
+En cuanto al costo, la GWR nacional toma segundos y la MGWR, varios minutos, porque ajusta los anchos de banda por turnos hasta converger.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Mapear todos los coeficientes sin filtrar por significancia.
+\item Interpretar cambios de signo sin revisar la colinealidad local.
+\item Presentar el aumento de $R^2$ como prueba de heterogeneidad.
+\item Usar una distancia fija cuando la densidad de unidades es muy desigual.
+\item Comparar anchos de banda de MGWR con variables sin estandarizar.
+\end{itemize}
+
+\section{Resumen}
+GWR ajusta una regresión por lugar y MGWR da a cada variable su propia escala. Ambas mejoran el ajuste, pero parte de la variación de los coeficientes aparece aunque no exista. En los municipios de México, una simulación con coeficientes constantes reproduce la variación observada, por lo que no se puede afirmar que la relación cambie entre regiones.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con $h=40$, calcule el peso bicuadrado de lugares a 20, 30 y 45 de distancia.
+\item Una MGWR da un ancho de banda de 2\,455 vecinos, de 2\,456 unidades, para una variable. ¿Qué significa?
+\item Con 2\,456 pruebas locales al 5\,\%, ¿cuántos falsos positivos se esperarían si fueran independientes? ¿Por qué el número efectivo de pruebas es menor?
+\item La GWR tiene $R^2=0.75$ y la regresión global, 0.41. Explique a una autoridad por qué eso no prueba que el efecto cambie.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita el placebo con errores independientes. ¿Cuánto varían ahora los coeficientes?
+\item Simule datos con un coeficiente que de verdad cambie del norte al sur. ¿Lo detecta el placebo?
+\item Ajuste la GWR con 30 y con 300 vecinos y compare los mapas.
+\end{enumerate}
+\material{09\_coeficientes\_que\_cambian\_en\_el\_territorio\_gwr\_y\_mgwr.ipynb}

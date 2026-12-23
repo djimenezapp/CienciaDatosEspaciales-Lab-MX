@@ -1,0 +1,10 @@
+\begin{codigo}
+def dif(a, b):                                                        # la unidad independiente es el mes
+    x = (E_[a]**2).mean(1) - (E_[b]**2).mean(1); g = np.random.default_rng(19); bl = [np.concatenate([x[i:i+3] for i in g.integers(0, len(x) - 2, len(x) // 3)]).mean() for _ in range(5000)]
+    return f"{x.mean():.3f}  IC 95 % [{np.percentile(bl, 2.5):.3f}, {np.percentile(bl, 97.5):.3f}]; mejora en {(x > 0).sum()} de {len(x)} meses"
+print("Ganancia (ECM) por agregar vecinos, lineal:  ", dif("Lineal, solo lo propio", "Lineal, con vecinos")); print("Ganancia (ECM) por agregar vecinos, LightGBM:", dif("LightGBM, solo lo propio", "LightGBM, con vecinos"))
+\end{codigo}
+\begin{salida}
+Ganancia (ECM) por agregar vecinos, lineal:   0.040  IC 95 % [0.024, 0.056]; mejora en 17 de 21 meses
+Ganancia (ECM) por agregar vecinos, LightGBM: 0.034  IC 95 % [-0.049, 0.093]; mejora en 14 de 21 meses
+\end{salida}

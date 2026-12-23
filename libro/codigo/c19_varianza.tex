@@ -1,0 +1,9 @@
+\begin{codigo}
+Yc = Y - Y.mean(); a, b = Yc.mean(1, keepdims=True), Yc.mean(0, keepdims=True); R = Yc - a - b
+for n, v in [("municipio (espacio)", (a**2).mean()), ("mes (tiempo)", (b**2).mean()), ("interacción", (R**2).mean())]: print(f"{n:22s} {v / (Yc**2).mean():.1%}")
+\end{codigo}
+\begin{salida}
+municipio (espacio)    36.4%
+mes (tiempo)           27.9%
+interacción            35.6%
+\end{salida}

@@ -1,0 +1,125 @@
+\chapter{Del modelo al sistema: la arquitectura de SIGES}
+\begin{objetivos}
+\item Distinguir un análisis de un sistema que lo repite.
+\item Validar datos con reglas automáticas antes de calcular.
+\item Preparar geometrías para la web sin alterar los resultados.
+\item Registrar de dónde salió cada cifra.
+\end{objetivos}
+Un análisis responde una vez. Un sistema responde cada vez que llegan datos nuevos, para personas que no escribieron el código. Este capítulo cierra el libro con la etapa 6, la comunicación, y usa como ejemplo SIGES (Sistema de Información Geoespacial en Salud), desarrollado en el doctorado del autor a partir de un trabajo previo sobre servicios de salud de emergencia~\cite{jimenezwitcom}.\index{siges@SIGES}
+
+\section{Cinco capas}
+\figura[1]{f22_siges}{Arquitectura de SIGES, de las fuentes al visor.}
+\begin{description}
+\item[Fuentes.] Datos abiertos de salud, población y territorio, conservados tal como se descargaron.
+\item[Base de datos.] SQL Server guarda las tablas y las geometrías, con claves e índices espaciales.
+\item[Análisis.] QGIS y Python, comunicados por medio de PyQGIS, calculan los modelos de las Partes II a VI.
+\item[Resultados.] Archivos JSON con versión. El visor no calcula: lee.
+\item[Visor.] Una aplicación web con OpenLayers para los mapas y Chart.js para las gráficas, organizada según las etapas del modelo metodológico.\index{modelo metodologico@modelo metodológico}
+\end{description}
+
+La decisión más importante es separar el cálculo de la presentación. Ajustar los modelos toma decenas de minutos, y mostrar un mapa debe tomar segundos. Además, si el visor solo lee archivos, puede funcionar sin servidor, y todas las personas ven exactamente las mismas cifras.
+
+\section{Un contrato para los datos}
+La mayoría de los errores de este libro no estuvieron en los modelos: una coordenada de relleno, municipios sin población, una clave leída como número. Un \emph{contrato de datos} es la lista de condiciones que deben cumplirse antes de calcular.
+
+\cod{22_contrato}{Reglas de validación aplicadas a los datos del libro.}
+
+Tres reglas fallan, y las tres son conocidas: los 13 municipios recientes del capítulo 2, las coordenadas del 14 y seis casos con claves que no existen en el mapa. La función del contrato no es exigir datos perfectos. Es evitar que un problema pase inadvertido: cada excepción se revisa, se documenta y se decide qué hacer con ella.
+
+\section{Consultas espaciales rápidas}
+Preguntar en qué municipio cae un punto exige, en principio, compararlo con todos. Un \emph{índice espacial} guarda el rectángulo que rodea a cada geometría en un árbol y descarta casi todos los candidatos de un vistazo.
+
+\cod{22_indice}{Búsqueda con y sin índice.}
+
+La ganancia supera las cien veces y crece con el número de geometrías. Un hospital de los 200 no cae en ningún municipio: es otra coordenada por revisar.
+
+Las bases de datos espaciales ofrecen lo mismo en SQL. En SQL Server, la distancia de un punto a los hospitales se consulta así:
+
+\def\captxt{Consulta por distancia en SQL Server.}
+\begin{codigo}
+-- T-SQL: hospitales a menos de 30 km (geography mide en metros)
+DECLARE @p geography = geography::Point(17.0608, -96.7253, 4326);
+SELECT TOP 10 clues, nombre, ubicacion.STDistance(@p) / 1000 AS km
+FROM hospitales WHERE ubicacion.STDistance(@p) <= 30000 ORDER BY km;
+\end{codigo}
+
+El archivo GeoPackage que usamos en todo el libro es, por dentro, una base SQLite, y también acepta SQL:
+
+\cod{22_sql}{Consulta directa al GeoPackage.}
+
+\section{Mapas ligeros}
+Una capa de municipios pesa varios megabytes. Se reduce al simplificar los contornos y recortar decimales. Si se simplifica cada polígono por separado, aparecen huecos y traslapes entre vecinos. La solución es simplificar las \emph{fronteras compartidas} una sola vez, con una topología.
+
+\cod{22_web}{Peso de la capa y distorsión según la tolerancia.}
+
+Con una tolerancia de 1\,km, el archivo comprimido baja de 0.65 a 0.35\,MB, y 1.3\,\% del territorio cambia de municipio. Es aceptable para dibujar e inaceptable para calcular.
+
+\begin{ideaclave}Use dos geometrías: la completa para los análisis y la simplificada para la pantalla. Nunca construya $W$, calcule áreas ni asigne puntos con la segunda.\end{ideaclave}
+
+\section{Trazabilidad}
+Alguien ve una cifra en el mapa y pregunta de dónde salió. La respuesta debe existir sin depender de la memoria de nadie. Cada resultado se acompaña de un \emph{manifiesto} con sus insumos, parámetros y versiones. La huella de un archivo (SHA-256) cambia si cambia un solo carácter.
+
+\cod{22_manifiesto}{Manifiesto de un resultado.}
+
+La misma huella evita trabajo: si los insumos de una etapa no cambiaron, se reutiliza el resultado.
+
+\cod{22_incremental}{Dos corridas con los mismos datos.}
+
+\section{Comunicar la incertidumbre}
+Todo lo aprendido se pierde si la pantalla muestra solo colores. Algunas reglas que han aparecido en el libro, reunidas:
+\begin{itemize}
+\item Mostrar tasas o riesgos, no conteos, y decir el periodo y el denominador.
+\item Incluir una categoría visible para ``no concluyente'' y otra para ``sin datos''. No son lo mismo.
+\item Acompañar cada estimación con su intervalo o su probabilidad de excedencia.\index{probabilidad de excedencia}
+\item Usar paletas que distinga una persona con daltonismo, y no depender solo del color.
+\item Escribir junto al mapa lo que \emph{no} permite concluir.
+\item Ofrecer una tabla equivalente para quien no puede ver el mapa.
+\end{itemize}
+
+\section{Privacidad}
+Los datos de salud son sensibles. En México su tratamiento está regulado por la legislación de protección de datos personales, y conviene consultar la versión vigente y al área jurídica de la institución. En lo técnico, publicar solo datos agregados no siempre basta: en un municipio de 81 habitantes, ``dos defunciones, mujeres de 70 a 79 años'' puede identificar a dos personas. Son comunes tres medidas: suprimir las celdas con conteos muy pequeños, agrupar unidades o categorías y registrar quién consulta el detalle. Los mapas de puntos con domicilios no deben publicarse.
+
+\section{Evaluar el sistema}
+Que funcione no significa que ayude. Conviene medir:
+\begin{description}
+\item[Exactitud.] Las cifras de la pantalla coinciden con las del análisis. Se prueba de manera automática.
+\item[Desempeño.] Tiempo de carga y memoria en el equipo real de quien lo usa.
+\item[Uso.] Personas del área de salud resuelven tareas concretas, y se miden aciertos, tiempo y dudas.
+\item[Efecto.] Alguna decisión cambió gracias al sistema.
+\end{description}
+El último punto es el más difícil y el único que justifica los demás.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Calcular en el navegador lo que debería venir calculado y revisado.
+\item Corregir datos a mano sin registrar el cambio.
+\item Usar la geometría simplificada en el análisis.
+\item Publicar un tablero sin fecha de actualización.
+\item Agregar módulos porque se puede y no porque alguien los necesite.
+\end{itemize}
+
+\section{Resumen}
+Un sistema separa datos, análisis, resultados y visor. El contrato de datos detecta problemas antes de calcular, el índice espacial acelera las consultas, la topología aligera los mapas y el manifiesto explica cada cifra. La incertidumbre y la privacidad se diseñan desde el principio.\index{privacidad}
+
+\section{Cierre del libro}
+El libro empezó con dos mapas sin relación que parecían tenerla. En los capítulos siguientes, la misma advertencia volvió con otras formas: focos que eran azar, coeficientes locales que variaban sin motivo, umbrales que declaraban todo significativo, modelos que acertaban porque ya conocían al vecino, curvas que se ajustaban igual con historias opuestas. En cada caso hubo una manera de comprobarlo: simular un mundo sin el efecto y ver si el método lo encontraba de todos modos.
+
+Quedó también un hallazgo sobre los datos. Casi todo lo que supimos de la COVID-19 en los municipios de México pasó por la pregunta de quién pudo hacerse una prueba. Los modelos no eliminaron esa limitación, pero permitieron verla, medirla y decirla.
+
+Eso es, en el fondo, un modelo de ciencia de datos espaciales: una forma ordenada de distinguir lo que el territorio dice de lo que quisiéramos leer en él.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Proponga cuatro reglas de un contrato de datos para un catálogo de estaciones de monitoreo.
+\item Una capa de 4\,MB se abre 500 veces al día. ¿Cuántos gigabytes se ahorran al mes si baja a 0.4\,MB?
+\item Un tablero muestra ``1 caso, hombre, 80 años o más'' en un municipio de 300 habitantes. ¿Qué cambiaría?
+\item Clasifique según la etapa del modelo metodológico: contrato de datos, matriz $W$, manifiesto, validación por bloques.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Construya $W$ con la geometría simplificada a 3\,km. ¿Cuántos pares de vecinos cambian?
+\item Escriba una prueba que compare las tasas de un JSON con las calculadas desde la base.
+\item Publique una página con OpenLayers que muestre el riesgo del BYM2 y la categoría no concluyente.
+\end{enumerate}
+\material{22\_del\_modelo\_al\_sistema\_la\_arquitectura\_de\_siges.ipynb}

@@ -1,0 +1,13 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+a = pd.read_csv(DATOS / "altitudes.csv")
+g_ = gpd.GeoDataFrame(a, geometry=gpd.points_from_xy(a.lon, a.lat), crs=4326).to_crs(6372)
+xy = np.column_stack([g_.geometry.x, g_.geometry.y]) / 1000                     # kilómetros
+z = a.altitud.values; n = len(z)
+print(f"{n} aeródromos; altitud media {z.mean():.0f} m, mínima {z.min():.0f}, máxima {z.max():.0f}, desviación estándar {z.std():.0f}")
+\end{codigo}
+\begin{salida}
+1461 aeródromos; altitud media 677 m, mínima 2, máxima 2760, desviación estándar 725
+\end{salida}

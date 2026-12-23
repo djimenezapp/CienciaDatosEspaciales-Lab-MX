@@ -1,0 +1,24 @@
+\begin{codigo}
+import hashlib, platform
+def huella(f): return hashlib.sha256(open(f, "rb").read()).hexdigest()[:12]
+man = {"resultado": "tasas_entidad.json", "version": "1.0", "insumos": {f: huella(DATOS / f) for f in ["municipios_mx.gpkg", "casos_mes.csv.gz"]}, "parametros": {"periodo": "2020-2022", "denominador": "Censo 2020"}, "bibliotecas": {"geopandas": gpd.__version__, "pandas": pd.__version__}}
+print(json.dumps(man, ensure_ascii=False, indent=1))
+\end{codigo}
+\begin{salida}
+{
+ "resultado": "tasas_entidad.json",
+ "version": "1.0",
+ "insumos": {
+  "municipios_mx.gpkg": "3f77667dcf91",
+  "casos_mes.csv.gz": "7299960abd5a"
+ },
+ "parametros": {
+  "periodo": "2020-2022",
+  "denominador": "Censo 2020"
+ },
+ "bibliotecas": {
+  "geopandas": "1.2.1",
+  "pandas": "3.0.5"
+ }
+}
+\end{salida}

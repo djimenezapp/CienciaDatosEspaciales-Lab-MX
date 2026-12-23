@@ -1,0 +1,98 @@
+\chapter{Árboles y ensambles con variables espaciales}
+\begin{objetivos}
+\item Explicar cómo decide un árbol y por qué se combinan muchos.
+\item Construir variables que lleven el territorio al modelo.
+\item Evitar la fuga de información al usar la respuesta de los vecinos.\index{fuga de informacion@fuga de información}
+\item Interpretar un modelo complejo sin atribuirle más de lo que dice.
+\end{objetivos}
+
+\section{Un árbol, un corte}
+Un árbol de regresión divide los datos con preguntas de sí o no. En cada paso prueba todos los cortes de todas las variables y elige el que más reduce la suma de cuadrados.
+
+\begin{amano}
+Con $x=1,\dots,6$ y $y=2,3,2,7,8,8$, la media es 5 y la suma de cuadrados, $9+4+9+4+9+9=44$. El corte en $x=3.5$ deja dos grupos con medias 2.33 y 7.67 y suma de cuadrados de 0.67 cada uno. La reducción es $44-1.33=42.67$, la mayor posible. El árbol predice 2.33 a la izquierda y 7.67 a la derecha.
+\end{amano}
+\cod{16_mano}{Todos los cortes posibles.}
+
+Un árbol solo es fácil de leer, pero inestable: unos cuantos datos distintos cambian toda su estructura. Los \emph{ensambles} combinan muchos:
+\begin{description}
+\item[Bosque aleatorio.] Promedia cientos de árboles ajustados con muestras y variables distintas~\cite{breiman}. Reduce la varianza.\index{bosque aleatorio}
+\item[Potenciación del gradiente.] Ajusta árboles pequeños en secuencia, cada uno sobre los errores de los anteriores. LightGBM~\cite{lightgbm} y XGBoost son las implementaciones más usadas.\index{lightgbm@LightGBM}
+\end{description}
+Los detalles están en \emph{Machine Learning con Python}~\cite{jimenezml}.
+
+\needspace{16\baselineskip}
+\section{¿Le ganan a la regresión?}
+\cod{16_datos}{Variables propias, promedio de los vecinos y particiones.}
+\cod{16_comparar}{Cuatro modelos con las mismas ocho variables.}
+
+\begin{interpretacion}Al azar, los ensambles superan con claridad a la regresión lineal (0.54 contra 0.45). Por bloques, la ventaja desaparece: 0.39 y 0.36 contra 0.39. Buena parte de lo que aprendieron de más eran detalles de cada región, que no se repiten en otra. Si el modelo va a extrapolar, la regresión rinde lo mismo y se explica en una línea.\end{interpretacion}
+
+No es una regla general. Con más datos, relaciones muy curvas o interacciones fuertes, los ensambles suelen ganar también fuera de la región. Lo que sí es general es la necesidad de comparar contra un modelo sencillo con la partición correcta.
+
+\section{Variables que llevan el territorio}
+Un árbol ve cada renglón por separado y no sabe quién es vecino de quién. Hay que decírselo:
+\begin{itemize}
+\item \textbf{Coordenadas.} Le permiten trazar regiones rectangulares.
+\item \textbf{Promedio de los vecinos} de cada variable explicativa, $WX$, como en el modelo de Durbin.\index{sdm, modelo@SDM, modelo}
+\item \textbf{Distancias} a hospitales, carreteras o costas (capítulo 14).
+\item \textbf{Superficies interpoladas}, como temperatura o altitud (capítulo 12).\index{interpolacion@interpolación}
+\end{itemize}
+
+\cod{16_espaciales}{Aporte de las variables espaciales.}
+
+Las dos opciones ayudan también por bloques, lo que indica información real sobre el entorno. Las coordenadas aportan más de lo que se esperaría después del capítulo 15. Los bloques de prueba suelen tener otros alrededor, y la tendencia nacional de norte a sur sirve entre ellos. Al predecir fuera del rango conocido, en cambio, un árbol repite el valor de la orilla.\index{validacion espacial@validación espacial}
+
+\section{Fuga de información}
+¿Y si se usa la mortalidad de los vecinos como variable? Es legítimo cuando en la práctica se conocerá, y es trampa cuando no.
+
+\cod{16_fuga}{Rezago de la respuesta calculado de dos maneras.}
+
+Por bloques, calcular el rezago con todos los datos da un $R^2$ de 0.55. Es ficticio: los vecinos del municipio de prueba también son de prueba, y el modelo los vio. Con el cálculo honesto queda en 0.33, menos que sin la variable. En un bloque nuevo casi ningún municipio tiene vecinos conocidos, así que el modelo aprendió a confiar en un dato que no tendrá.\index{rezago espacial}
+
+\begin{ideaclave}Antes de crear una variable pregunte: ¿la tendré, calculada igual, en el momento de predecir? Si no, el modelo está viendo el futuro o la respuesta.\end{ideaclave}
+
+\needspace{16\baselineskip}
+\section{Residuos}
+\cod{16_residuos}{Autocorrelación de los residuos fuera de muestra.}
+
+Los residuos siguen agrupados con cualquier modelo ($I\approx0.47$). Un algoritmo flexible no elimina la dependencia espacial, y la conclusión de la Parte III se mantiene: falta medir algo que varía por región. Una salida práctica es combinar el ensamble con un modelo espacial de sus residuos, sea kriging o BYM2.\index{bym2@BYM2}\index{kriging}\index{residuos}
+
+\section{Qué aprendió el modelo}
+Los valores SHAP~\cite{shap} reparten cada predicción entre las variables. Para un municipio, la suma de las contribuciones y el valor base es exactamente la predicción.\index{shap@SHAP}
+
+\cod{16_shap}{Importancia global, una explicación local y permutación por grupos.}
+
+\figura[1]{f16_shap}{Izquierda: importancia media. Derecha: contribución de la marginación y de las pruebas según su valor.}
+
+En Iztapalapa, el número de pruebas es lo que más eleva la mortalidad registrada prevista ($+0.51$). Eso describe al \emph{modelo}: no significa que hacer menos pruebas habría evitado muertes.
+
+La correlación entre explicativas complica la lectura. Marginación, analfabetismo, educación básica e ingreso miden casi lo mismo, con correlaciones de 0.70 a 0.85. SHAP reparte el crédito entre las cuatro y ninguna parece dominante. Al desordenar solo la marginación, el error apenas aumenta 0.08, porque el modelo la recupera de las otras. Al desordenar las cuatro juntas aumenta 0.63. El tema de las carencias es, por mucho, lo más importante, y una tabla variable por variable lo esconde.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Presumir la mejora sobre la regresión con validación al azar.
+\item Calcular el rezago de la respuesta con datos de prueba.
+\item Leer la importancia de variables correlacionadas una por una.
+\item Interpretar SHAP como efecto causal.
+\item Esperar que un árbol extrapole una tendencia: fuera del rango predice una constante.
+\end{itemize}
+
+\section{Resumen}
+Los ensambles aprenden relaciones complejas, pero parte de su ventaja es local y no se traslada. Las variables del entorno ayudan de verdad; el rezago de la respuesta solo si estará disponible. SHAP explica el modelo, no el mundo, y las variables correlacionadas deben interpretarse en grupo.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con $x=1,2,3,4$ y $y=1,1,5,5$, calcule la reducción de los tres cortes.
+\item Un bosque entrenado con altitudes entre 0 y 2\,500\,m recibe un lugar a 3\,800\,m. ¿Qué predice? ¿Y una regresión lineal?
+\item El valor base es 4.80 y las contribuciones de un municipio son $-0.40$, $+0.10$ y $-0.25$. ¿Cuál es la predicción? ¿Y la mortalidad por 100 mil, si la respuesta está en logaritmos?
+\item Quiere predecir hoy la calidad del aire en colonias sin monitor. ¿Es legítimo usar como variable la medición de hoy de los monitores vecinos?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Ajuste los hiperparámetros de LightGBM con validación por bloques anidada. ¿Supera a la regresión?
+\item Agregue la distancia al hospital más cercano del capítulo 14.
+\item Aplique a los residuos del LightGBM un promedio de los vecinos conocidos y mida la mejora al azar y por bloques.
+\end{enumerate}
+\material{16\_arboles\_y\_ensambles\_con\_variables\_espaciales.ipynb}

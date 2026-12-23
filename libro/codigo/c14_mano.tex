@@ -1,0 +1,11 @@
+\begin{codigo}
+import numpy as np
+d = np.array([[5, 40], [20, 25], [50, 10.]])                 # km de tres municipios a dos hospitales
+camas = np.array([60, 30]); pob = np.array([40, 20, 10.])    # miles de habitantes
+A = d <= 30; R = camas / (A.T @ pob)                         # paso 1: camas por mil habitantes en su radio
+print("Paso 1:", R.round(3)); print("Paso 2:", (A @ R).round(3))
+\end{codigo}
+\begin{salida}
+Paso 1: [1. 1.]
+Paso 2: [1. 2. 1.]
+\end{salida}

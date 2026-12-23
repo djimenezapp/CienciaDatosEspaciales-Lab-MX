@@ -1,0 +1,20 @@
+\begin{codigo}
+R = 30; cubre = np.linalg.norm(M[:, None] - M[None], axis=2) <= R; falta = mun.dist.values > R; ini = P[falta].sum()
+print(f"Población a más de {R} km: {ini / 1e6:.2f} millones")
+for k in range(1, 11):
+    gana = cubre @ (P * falta); i = gana.argmax(); falta = falta & ~cubre[i]
+    print(f"{k:2d}. {mun.municipio[i]}, {mun.entidad[i]}: +{gana[i] / 1e3:.0f} mil; quedan {P[falta].sum() / 1e6:.2f} millones")
+\end{codigo}
+\begin{salida}
+Población a más de 30 km: 3.09 millones
+ 1. Abasolo, Nuevo León: +103 mil; quedan 2.98 millones
+ 2. Santa María del Río, San Luis Potosí: +101 mil; quedan 2.88 millones
+ 3. Arandas, Jalisco: +81 mil; quedan 2.80 millones
+ 4. Tecoanapa, Guerrero: +76 mil; quedan 2.73 millones
+ 5. Kinchil, Yucatán: +57 mil; quedan 2.67 millones
+ 6. Nicolás Flores, Hidalgo: +49 mil; quedan 2.62 millones
+ 7. Tulum, Quintana Roo: +47 mil; quedan 2.57 millones
+ 8. Akil, Yucatán: +45 mil; quedan 2.53 millones
+ 9. Lagunillas, San Luis Potosí: +43 mil; quedan 2.49 millones
+10. Cantamayec, Yucatán: +43 mil; quedan 2.44 millones
+\end{salida}

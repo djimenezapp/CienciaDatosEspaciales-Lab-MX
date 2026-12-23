@@ -1,0 +1,22 @@
+\begin{codigo}
+from scipy.spatial.distance import pdist, squareform
+D = squareform(pdist(np.column_stack([pts.geometry.x, pts.geometry.y]))) / 1000
+z = (mun.lmort - mun.lmort.mean()).values
+cortes = [0, 25, 50, 100, 200, 300, 400, 600, 800, 1200]
+print("  distancia (km)     pares      I")
+for a, b in zip(cortes[:-1], cortes[1:]):
+    B = (D > a) & (D <= b)
+    print(f"  {a:5d} a {b:5d}  {B.sum() // 2:9,d}  {len(z) / B.sum() * (z @ B @ z) / (z @ z):6.3f}")
+\end{codigo}
+\begin{salida}
+  distancia (km)     pares      I
+      0 a    25     13,043   0.478
+     25 a    50     32,364   0.335
+     50 a   100    109,999   0.186
+    100 a   200    323,110   0.074
+    200 a   300    347,219   0.021
+    300 a   400    310,620   0.022
+    400 a   600    510,930   0.069
+    600 a   800    404,176  -0.070
+    800 a  1200    546,834  -0.069
+\end{salida}

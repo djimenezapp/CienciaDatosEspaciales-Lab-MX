@@ -1,0 +1,16 @@
+\begin{codigo}
+import numpy as np
+pos = np.array([0, 10, 20, 60, 70, 80.]); x = np.array([1, 2, 3, 1, 2, 3.]); y = np.array([1, 2, 3, 3, 2, 1.])
+X = np.column_stack([np.ones(6), x])
+def local(u, h):
+    d = np.abs(pos - u); k = np.where(d < h, (1 - (d / h)**2)**2, 0)       # núcleo bicuadrado
+    return k, np.linalg.solve(X.T @ (k[:, None] * X), X.T @ (k * y))
+print("Global:", np.linalg.lstsq(X, y, rcond=None)[0].round(3))
+for u in [10, 70]:
+    k, b = local(u, 40); print(f"En u = {u}: pesos {k.round(3)}  intercepto {b[0]:.2f}, pendiente {b[1]:.2f}")
+\end{codigo}
+\begin{salida}
+Global: [ 2. -0.]
+En u = 10: pesos [0.879 1.    0.879 0.    0.    0.   ]  intercepto 0.00, pendiente 1.00
+En u = 70: pesos [0.    0.    0.    0.879 1.    0.879]  intercepto 4.00, pendiente -1.00
+\end{salida}

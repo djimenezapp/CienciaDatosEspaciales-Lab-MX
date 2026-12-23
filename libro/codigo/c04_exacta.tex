@@ -1,0 +1,11 @@
+\begin{codigo}
+P = np.array(list(permutations(y - y.mean())))          # las 9! = 362 880 asignaciones
+num = np.einsum("ki,ij,kj->k", P, W, P, optimize=True)
+z = y - y.mean(); obs = z @ W @ z
+print(f"Asignaciones con I >= observado: {np.sum(num >= obs - 1e-9)} de {len(P)}")
+print(f"p exacto = {np.mean(num >= obs - 1e-9):.5f}")
+\end{codigo}
+\begin{salida}
+Asignaciones con I >= observado: 224 de 362880
+p exacto = 0.00062
+\end{salida}

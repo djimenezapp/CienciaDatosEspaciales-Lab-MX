@@ -1,0 +1,29 @@
+\begin{codigo}
+import shap
+m = h().fit(mun[propias], y); S = shap.TreeExplainer(m).shap_values(mun[propias])
+imp = pd.Series(np.abs(S).mean(0), propias).sort_values(ascending=False); print("Importancia media |SHAP|\n" + imp.round(3).to_string())
+i = mun.index[mun.cvegeo == "09007"][0]; print(f"Iztapalapa: predicción {m.predict(mun.loc[[i], propias])[0]:.2f} = base {m.predict(mun[propias]).mean():.2f} + " + " ".join(f"{v} {S[i, k]:+.2f}" for k, v in enumerate(propias)))
+print("Correlaciones entre explicativas:", mun[["marg", "analfabetismo", "sin_basica", "ingreso_bajo"]].corr().iloc[0, 1:].round(2).to_dict())
+grupo = ["marg", "analfabetismo", "sin_basica", "ingreso_bajo"]; ent = GroupKFold(10); rng = np.random.default_rng(16)
+def permutar(cols):
+    d = []
+    for tr, te in BLOQ:
+        mo = h().fit(mun.loc[tr, propias], y[tr]); X = mun.loc[te, propias].copy(); e0 = np.mean((y[te] - mo.predict(X))**2)
+        q = rng.permutation(len(te)); X[cols] = X[cols].values[q]; d.append((np.mean((y[te] - mo.predict(X))**2) - e0) * len(te))
+    return sum(d) / len(y)
+print("Aumento del ECM fuera de muestra al permutar:", {"marg sola": round(float(permutar(["marg"])), 3), "las 4 de carencias": round(float(permutar(grupo)), 3), "prueba": round(float(permutar(["prueba"])), 3)})
+\end{codigo}
+\begin{salida}
+Importancia media |SHAP|
+marg             0.249
+prueba           0.165
+lpob             0.127
+ingreso_bajo     0.120
+sin_basica       0.101
+analfabetismo    0.086
+ldens            0.084
+rural            0.027
+Iztapalapa: predicción 6.17 = base 4.80 + marg +0.33 ldens +0.04 lpob -0.03 rural +0.10 prueba +0.51 analfabetismo +0.10 sin_basica +0.20 ingreso_bajo +0.13
+Correlaciones entre explicativas: {'analfabetismo': 0.85, 'sin_basica': 0.77, 'ingreso_bajo': 0.7}
+Aumento del ECM fuera de muestra al permutar: {'marg sola': 0.08, 'las 4 de carencias': 0.626, 'prueba': 0.098}
+\end{salida}

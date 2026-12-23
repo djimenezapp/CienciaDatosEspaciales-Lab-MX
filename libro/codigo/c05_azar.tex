@@ -1,0 +1,15 @@
+\begin{codigo}
+rng = np.random.default_rng(5); cuenta = []
+for r in range(100):
+    s = Moran_Local(rng.permutation(mun.lmort.values), w, permutations=9999, seed=r, n_jobs=1).p_sim
+    q = np.minimum(2 * s, 1); cuenta.append([(s < 0.05).sum(), (q < 0.05).sum(), (q <= fdr(q)).sum()])
+c = np.array(cuenta)
+print(f"Municipios 'significativos' por mapa al azar, de {len(mun)}:")
+print(f"  p_sim < 0.05 sin duplicar: {c[:,0].mean():.0f}   |   dos colas: {c[:,1].mean():.0f}   |   FDR: {c[:,2].mean():.2f}")
+print("Mapas al azar con al menos un falso foco tras FDR:", (c[:,2] > 0).sum(), "de 100")
+\end{codigo}
+\begin{salida}
+Municipios 'significativos' por mapa al azar, de 2456:
+  p_sim < 0.05 sin duplicar: 244   |   dos colas: 122   |   FDR: 0.00
+Mapas al azar con al menos un falso foco tras FDR: 0 de 100
+\end{salida}

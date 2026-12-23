@@ -1,0 +1,24 @@
+\begin{codigo}
+import numpy as np
+from libpysal.weights import lat2W
+
+y = np.array([8, 7, 3, 6, 5, 2, 4, 2, 1], float)
+torre, reina = lat2W(3, 3, rook=True), lat2W(3, 3, rook=False)
+W = torre.full()[0].astype(int)
+print(W)
+print("Vecinos (torre):", W.sum(1), " S0 =", W.sum())
+print("Vecinos (reina):", reina.full()[0].astype(int).sum(1), " S0 =", int(reina.s0))
+\end{codigo}
+\begin{salida}
+[[0 1 0 1 0 0 0 0 0]
+ [1 0 1 0 1 0 0 0 0]
+ [0 1 0 0 0 1 0 0 0]
+ [1 0 0 0 1 0 1 0 0]
+ [0 1 0 1 0 1 0 1 0]
+ [0 0 1 0 1 0 0 0 1]
+ [0 0 0 1 0 0 0 1 0]
+ [0 0 0 0 1 0 1 0 1]
+ [0 0 0 0 0 1 0 1 0]]
+Vecinos (torre): [2 3 2 3 4 3 2 3 2]  S0 = 24
+Vecinos (reina): [3 5 3 5 8 5 3 5 3]  S0 = 40
+\end{salida}

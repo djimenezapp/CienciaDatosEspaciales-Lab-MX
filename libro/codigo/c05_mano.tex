@@ -1,0 +1,22 @@
+\begin{codigo}
+import numpy as np
+from libpysal.weights import lat2W
+y = np.array([8, 7, 3, 6, 5, 2, 4, 2, 1], float)
+W = lat2W(3, 3, rook=True).full()[0]; Wf = W / W.sum(1, keepdims=True)
+z = (y - y.mean()) / y.std()
+rez = Wf @ z; Ii = z * rez
+cuad = np.where(z > 0, np.where(rez > 0, "AA", "AB"), np.where(rez > 0, "BA", "BB"))
+print("I_i:\n", Ii.reshape(3, 3).round(2)); print("Cuadrante:\n", cuad.reshape(3, 3))
+print(f"Promedio de los I_i = {Ii.mean():.4f}")
+\end{codigo}
+\begin{salida}
+I_i:
+ [[ 1.63  0.58 -0.06]
+ [ 0.49  0.    0.51]
+ [ 0.01  0.37  1.36]]
+Cuadrante:
+ [['AA' 'AA' 'BA']
+ ['AA' 'AA' 'BB']
+ ['BB' 'BB' 'BB']]
+Promedio de los I_i = 0.5434
+\end{salida}

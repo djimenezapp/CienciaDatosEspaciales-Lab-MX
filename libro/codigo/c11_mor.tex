@@ -1,0 +1,13 @@
+\begin{codigo}
+from scipy.stats import norm
+mor = lambda s: np.exp(np.sqrt(2) * s * norm.ppf(.75)); cpv = lambda s: s**2 / (s**2 + np.pi**2 / 3)
+s0, s1 = vec(nulo, "sigma"), vec(completo, "sigma")
+for nombre, s in [("Sin variables municipales", s0), ("Con marginación y pruebas", s1)]:
+    print(f"{nombre}: sigma {s.mean():.3f}, MOR {q(s, mor)}, CPV {np.median(cpv(s)):.1%}")
+print(f"Varianza entre municipios explicada: {1 - np.mean(s1**2) / np.mean(s0**2):.0%}")
+\end{codigo}
+\begin{salida}
+Sin variables municipales: sigma 0.641, MOR 1.84 [1.80, 1.89], CPV 11.1%
+Con marginación y pruebas: sigma 0.490, MOR 1.60 [1.56, 1.63], CPV 6.8%
+Varianza entre municipios explicada: 41%
+\end{salida}

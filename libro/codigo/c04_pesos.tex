@@ -1,0 +1,14 @@
+\begin{codigo}
+pts = mun.set_geometry(mun.representative_point())
+for nombre, wk in [("Reina", w)] + [(f"KNN k = {k}", KNN.from_dataframe(pts, k=k, silence_warnings=True)) for k in (4, 8, 16, 32)]:
+    wk.transform = "r"; np.random.seed(4)
+    m = Moran(mun.lmort, wk, permutations=999)
+    print(f"{nombre:12s} I = {m.I:.3f}   p = {m.p_sim:.3f}")
+\end{codigo}
+\begin{salida}
+Reina        I = 0.608   p = 0.001
+KNN k = 4    I = 0.641   p = 0.001
+KNN k = 8    I = 0.611   p = 0.001
+KNN k = 16   I = 0.563   p = 0.001
+KNN k = 32   I = 0.503   p = 0.001
+\end{salida}

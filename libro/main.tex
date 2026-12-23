@@ -1,0 +1,59 @@
+\documentclass[11pt,twoside,openright]{book}
+\input{preambulo}
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\setlength{\parindent}{0pt}\newgeometry{left=0.85in,right=0.85in,top=0.8in,bottom=0.8in}
+{\small\color{acero}\textsc{Colección Ciencia de Datos}}\par\vspace{18pt}
+{\color{azul}\rule{\linewidth}{1pt}}\par\vspace{30pt}
+{\fontsize{32}{38}\selectfont\bfseries\color{azul}Modelos de Ciencia\\ de Datos Espaciales\par}\vspace{14pt}
+{\large Detectar, explicar y predecir en el territorio, con Python y datos de México\par}\vspace{30pt}
+\begin{center}\includegraphics[width=\linewidth]{figuras/portada}\end{center}
+\vfill
+{\large\bfseries Daniel Jiménez Alcantar}\par\vspace{6pt}
+{\small\color{acero}Proyecto editorial \textbullet{} Versión 1.3 \textbullet{} Diciembre de 2026}
+\restoregeometry
+\end{titlepage}
+\cleardoublepage
+\input{prefacio}
+\tableofcontents
+\input{notacion}
+\mainmatter
+\part{Fundamentos}
+\input{cap01}
+\input{cap02}
+\input{cap03}
+\part{Detectar: patrones y riesgo}
+\input{cap04}
+\input{cap05}
+\input{cap06}
+\part{Explicar: regresión espacial}
+\input{cap07}
+\input{cap08}
+\input{cap09}
+\input{cap10}
+\input{cap11}
+\part{Superficies, puntos y redes}
+\input{cap12}
+\input{cap13}
+\input{cap14}
+\part{Predecir y agrupar: aprendizaje automático espacial}
+\input{cap15}
+\input{cap16}
+\input{cap17}
+\input{cap18}
+\part{Espacio, tiempo y sistemas}
+\input{cap19}
+\input{cap20}
+\input{cap21}
+\input{cap22}
+\appendix
+\input{respuestas}
+\input{entorno}
+\input{glosario}
+\backmatter
+\input{referencias}
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{Índice alfabético}
+\renewcommand{\indexname}{Índice alfabético}
+\printindex
+\end{document}

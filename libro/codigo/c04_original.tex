@@ -1,0 +1,17 @@
+\begin{codigo}
+m = n = 3; N = m * n; pares = 2 * m * n - m - n           # pares de celdas contiguas en una malla de m x n
+I50 = (z @ W @ z / 2) / (z @ z)                           # Moran (1950): cada par se cuenta una vez
+E1 = -pares / (N * (N - 1))
+E2 = (2*m**3*n**3 - m**3*n**2 - m**2*n**3 - 4*m**2*n**2 + 2*m**2*n + 2*m*n**2 - 2*m*n + 3*m**2 + 3*n**2) / (m**2 * n**2 * (N - 1) * (N + 1))
+f = N / pares                                             # factor que lo lleva a la escala actual
+print(f"I de 1950 = {I50:.4f}   por {N}/{pares} = {f * I50:.4f}")
+print(f"Media: {f * E1:.3f}   varianza con normalidad: {f**2 * (E2 - E1**2):.4f}   exacta por permutación: {(N / W.sum() * num / (z @ z)).var():.4f}")
+s = (f * I50 - f * E1) / (f * np.sqrt(E2 - E1**2))
+from scipy.stats import norm
+print(f"z = {s:.2f}   p con la normal = {norm.sf(s):.4f}   p exacto = {np.mean(num >= obs - 1e-9):.4f}")
+\end{codigo}
+\begin{salida}
+I de 1950 = 0.6526   por 9/12 = 0.4895
+Media: -0.125   varianza con normalidad: 0.0531   exacta por permutación: 0.0602
+z = 2.67   p con la normal = 0.0038   p exacto = 0.0006
+\end{salida}

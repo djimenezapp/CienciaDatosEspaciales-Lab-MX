@@ -1,0 +1,14 @@
+\begin{codigo}
+def limites(W):
+    """Menor y mayor valor posible de I con la matriz W."""
+    n = len(W); M = np.eye(n) - 1 / n; v = np.linalg.eigvalsh(M @ (W + W.T) / 2 @ M) * n / W.sum()
+    return v[0], v[-1]
+for nombre, V in [("Malla 3x3", W), ("Malla 10x10", lat2W(10, 10).full()[0]), ("Malla 10x10, reina", lat2W(10, 10, rook=False).full()[0])]:
+    Vf = V / V.sum(1, keepdims=True); a, b = limites(V), limites(Vf)
+    print(f"{nombre:20s} binaria: {a[0]:.2f} a {a[1]:.2f}    por filas: {b[0]:.2f} a {b[1]:.2f}")
+\end{codigo}
+\begin{salida}
+Malla 3x3            binaria: -1.06 a 0.53    por filas: -1.01 a 0.59
+Malla 10x10          binaria: -1.07 a 1.00    por filas: -1.00 a 0.98
+Malla 10x10, reina   binaria: -0.54 a 1.00    por filas: -0.52 a 0.97
+\end{salida}

@@ -1,0 +1,29 @@
+\begin{codigo}
+def phi(q, tau, dep=0, het=0):
+    """Familia de métodos según la pregunta q, el tipo de dato tau y el diagnóstico (0 o 1)."""
+    if q == "describir":
+        return {"área": "Moran, LISA y Gi*", "puntos": "intensidad y función K",
+                "continuo": "semivariograma"}[tau]
+    if q == "agrupar":
+        return "regionalización con contigüidad" if tau == "área" else "k-prototipos, DBSCAN"
+    if q == "explicar":
+        if het: return "GWR o MGWR"
+        return "SAR, SEM o SDM" if dep else "regresión lineal o de Poisson"
+    if q == "estimar riesgo":
+        return "BYM2" if dep else "Poisson-gamma (Bayes empírico)"
+    if q == "predecir":
+        return "kriging" if tau == "continuo" else "aprendizaje automático con validación por bloques"
+    raise ValueError(q)
+
+for caso in [("describir", "área"), ("explicar", "área", 0, 0), ("explicar", "área", 1, 0),
+             ("explicar", "área", 1, 1), ("estimar riesgo", "área", 1), ("predecir", "continuo", 1)]:
+    print(f"{str(caso):38s} -> {phi(*caso)}")
+\end{codigo}
+\begin{salida}
+('describir', 'área')                  -> Moran, LISA y Gi*
+('explicar', 'área', 0, 0)             -> regresión lineal o de Poisson
+('explicar', 'área', 1, 0)             -> SAR, SEM o SDM
+('explicar', 'área', 1, 1)             -> GWR o MGWR
+('estimar riesgo', 'área', 1)          -> BYM2
+('predecir', 'continuo', 1)            -> kriging
+\end{salida}

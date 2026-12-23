@@ -1,0 +1,8 @@
+\begin{codigo}
+m = d.groupby("cvegeo")[["confirmados", "defunciones"]].sum().join(mun.set_index("cvegeo")[["marg", "prueba"]])
+cfr = m.defunciones / m.confirmados
+print("Letalidad municipal: percentiles 5, 50 y 95 =", (100 * np.percentile(cfr, [5, 50, 95])).round(1), "%")
+\end{codigo}
+\begin{salida}
+Letalidad municipal: percentiles 5, 50 y 95 = [ 0.   8.3 30. ] %
+\end{salida}

@@ -1,0 +1,19 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+a = pd.read_csv(DATOS / "metro_afluencia.csv.gz", parse_dates=["fecha"]); a["id"] = a.linea.str.replace("linea ", "L") + " " + a.estacion
+M = a.pivot_table(index="fecha", columns="id", values="afluencia", aggfunc="sum").asfreq("D"); M = M.where(M > 0)
+M = M.loc[:, M.notna().mean() > .8]; L = np.log(M); print(f"{M.shape[1]} estaciones por línea, {M.shape[0]} días, de {M.index[0]:%Y-%m-%d} a {M.index[-1]:%Y-%m-%d}")
+def residuo(L, ventana=9):                                            # contra la mediana de las semanas anteriores, mismo día
+    return L.groupby(L.index.dayofweek, group_keys=False).apply(lambda s: s - s.shift(1).rolling(ventana, min_periods=5).median()).sort_index()
+R = residuo(L); mad = 1.4826 * R.abs().median(); Z = R / mad; crit = Z.abs() > 6
+print(f"Observaciones atípicas: {crit.sum().sum():,} de {R.notna().sum().sum():,} ({crit.sum().sum() / R.notna().sum().sum():.1%})")
+porc = (crit.sum(1) / R.notna().sum(1)).dropna().sort_values(ascending=False); cons = crit.sum(1).sort_values(ascending=False); k = int(.05 * len(cons))
+print(f"El 5 % de los días concentra {cons.iloc[:k].sum() / cons.sum():.0%} de los atípicos"); print("Días con más estaciones atípicas:", ", ".join(f"{d:%Y-%m-%d} ({v:.0%})" for d, v in porc.head(6).items()))
+\end{codigo}
+\begin{salida}
+156 estaciones por línea, 1734 días, de 2022-01-01 a 2026-09-30
+Observaciones atípicas: 6,189 de 263,093 (2.4%)
+El 5 % de los días concentra 80% de los atípicos
+Días con más estaciones atípicas: 2025-12-25 (96%), 2024-12-25 (96%), 2025-01-01 (96%), 2026-01-01 (95%), 2024-01-01 (93%), 2023-12-25 (91%)
+\end{salida}

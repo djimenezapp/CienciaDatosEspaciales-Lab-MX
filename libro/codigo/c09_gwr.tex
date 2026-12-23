@@ -1,0 +1,32 @@
+\begin{codigo}
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from libpysal.weights import Queen
+
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"]).reset_index(drop=True)
+mun["y"] = np.log(1e5 * (mun.defunciones + 0.5) / mun.poblacion)
+def z(v): return (v - v.mean()) / v.std()
+mun["marg"] = z(-mun.im_2020)                                          # mayor = más marginado
+mun["prueba"] = z(np.log(1e5 * (mun.negativos + 1) / mun.poblacion))   # pruebas negativas por 100 mil
+w = Queen.from_dataframe(mun, use_index=False, silence_warnings=True); w.transform = "r"
+from mgwr.gwr import GWR, MGWR
+from mgwr.sel_bw import Sel_BW
+p = mun.representative_point(); coords = np.column_stack([p.x, p.y])
+Y = z(mun.y).values[:, None]; X = mun[["marg", "prueba"]].values
+bw = Sel_BW(coords, Y, X).search(); gwr = GWR(coords, Y, X, bw).fit()
+b = np.linalg.lstsq(np.column_stack([np.ones(len(Y)), X]), Y, rcond=None)[0].ravel()
+r = Y.ravel() - b[0] - X @ b[1:]; print(f"Global: marg {b[1]:.3f}, prueba {b[2]:.3f}, R2 = {1 - r @ r / (Y.ravel() @ Y.ravel()):.3f}")
+print(f"GWR: ancho de banda = {bw:.0f} vecinos, R2 = {gwr.R2:.3f}, AICc = {gwr.aicc:.0f}, parámetros efectivos = {gwr.tr_S:.0f}")
+print(pd.DataFrame(gwr.params, columns=["constante", "marg", "prueba"]).describe().loc[["min", "25%", "50%", "75%", "max"]].round(2).to_string())
+\end{codigo}
+\begin{salida}
+Global: marg -0.453, prueba 0.270, R2 = 0.412
+GWR: ancho de banda = 55 vecinos, R2 = 0.750, AICc = 4325, parámetros efectivos = 329
+     constante  marg  prueba
+min      -2.18 -1.99   -0.40
+25%      -0.12 -0.60    0.16
+50%       0.13 -0.36    0.30
+75%       0.36 -0.18    0.45
+max       0.95  0.59    1.17
+\end{salida}

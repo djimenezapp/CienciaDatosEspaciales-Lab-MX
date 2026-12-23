@@ -1,0 +1,1333 @@
+semana,serie,casos,defunciones
+2020-03-01,Estado,1,0
+2020-03-08,Estado,0,0
+2020-03-15,Estado,5,0
+2020-03-22,Estado,8,1
+2020-03-29,Estado,19,1
+2020-04-05,Estado,19,0
+2020-04-12,Estado,27,2
+2020-04-19,Estado,50,4
+2020-04-26,Estado,80,10
+2020-05-03,Estado,147,12
+2020-05-10,Estado,300,28
+2020-05-17,Estado,507,43
+2020-05-24,Estado,696,64
+2020-05-31,Estado,804,97
+2020-06-07,Estado,1234,94
+2020-06-14,Estado,1129,144
+2020-06-21,Estado,1152,118
+2020-06-28,Estado,1130,111
+2020-07-05,Estado,1392,93
+2020-07-12,Estado,1100,108
+2020-07-19,Estado,1057,124
+2020-07-26,Estado,983,102
+2020-08-02,Estado,876,92
+2020-08-09,Estado,730,99
+2020-08-16,Estado,690,91
+2020-08-23,Estado,696,63
+2020-08-30,Estado,597,53
+2020-09-06,Estado,750,52
+2020-09-13,Estado,895,58
+2020-09-20,Estado,841,61
+2020-09-27,Estado,747,47
+2020-10-04,Estado,880,51
+2020-10-11,Estado,843,51
+2020-10-18,Estado,746,56
+2020-10-25,Estado,720,48
+2020-11-01,Estado,553,36
+2020-11-08,Estado,736,38
+2020-11-15,Estado,662,52
+2020-11-22,Estado,644,46
+2020-11-29,Estado,744,43
+2020-12-06,Estado,902,42
+2020-12-13,Estado,958,53
+2020-12-20,Estado,1361,58
+2020-12-27,Estado,1340,61
+2021-01-03,Estado,1759,89
+2021-01-10,Estado,2028,107
+2021-01-17,Estado,1590,123
+2021-01-24,Estado,1441,142
+2021-01-31,Estado,1238,126
+2021-02-07,Estado,1197,132
+2021-02-14,Estado,987,117
+2021-02-21,Estado,1066,115
+2021-02-28,Estado,1062,104
+2021-03-07,Estado,863,91
+2021-03-14,Estado,668,93
+2021-03-21,Estado,727,89
+2021-03-28,Estado,493,62
+2021-04-04,Estado,461,56
+2021-04-11,Estado,411,44
+2021-04-18,Estado,330,37
+2021-04-25,Estado,346,43
+2021-05-02,Estado,267,31
+2021-05-09,Estado,295,31
+2021-05-16,Estado,247,18
+2021-05-23,Estado,222,21
+2021-05-30,Estado,185,16
+2021-06-06,Estado,220,8
+2021-06-13,Estado,221,16
+2021-06-20,Estado,367,13
+2021-06-27,Estado,596,16
+2021-07-04,Estado,1016,22
+2021-07-11,Estado,1677,26
+2021-07-18,Estado,2408,35
+2021-07-25,Estado,3310,68
+2021-08-01,Estado,3456,99
+2021-08-08,Estado,3536,111
+2021-08-15,Estado,3139,150
+2021-08-22,Estado,2894,175
+2021-08-29,Estado,2149,151
+2021-09-05,Estado,2126,119
+2021-09-12,Estado,1720,121
+2021-09-19,Estado,1404,96
+2021-09-26,Estado,1109,86
+2021-10-03,Estado,855,74
+2021-10-10,Estado,701,62
+2021-10-17,Estado,563,58
+2021-10-24,Estado,491,37
+2021-10-31,Estado,304,27
+2021-11-07,Estado,422,26
+2021-11-14,Estado,311,28
+2021-11-21,Estado,275,17
+2021-11-28,Estado,267,16
+2021-12-05,Estado,205,13
+2021-12-12,Estado,123,8
+2021-12-19,Estado,162,9
+2021-12-26,Estado,269,11
+2022-01-02,Estado,1236,7
+2022-01-09,Estado,3629,10
+2022-01-16,Estado,6166,10
+2022-01-23,Estado,7558,31
+2022-01-30,Estado,6587,60
+2022-02-06,Estado,3958,69
+2022-02-13,Estado,2825,79
+2022-02-20,Estado,1571,60
+2022-02-27,Estado,906,44
+2022-03-06,Estado,585,25
+2022-03-13,Estado,359,14
+2022-03-20,Estado,219,17
+2022-03-27,Estado,182,6
+2022-04-03,Estado,138,3
+2022-04-10,Estado,133,2
+2022-04-17,Estado,93,3
+2022-04-24,Estado,153,3
+2022-05-01,Estado,135,2
+2022-05-08,Estado,108,3
+2022-05-15,Estado,141,1
+2022-05-22,Estado,231,3
+2022-05-29,Estado,295,0
+2022-06-05,Estado,587,0
+2022-06-12,Estado,1169,2
+2022-06-19,Estado,1430,1
+2022-06-26,Estado,2302,4
+2022-07-03,Estado,2777,5
+2022-07-10,Estado,3916,5
+2022-07-17,Estado,4453,10
+2022-07-24,Estado,3560,12
+2022-07-31,Estado,2843,12
+2022-08-07,Estado,2200,16
+2022-08-14,Estado,1378,11
+2022-08-21,Estado,734,6
+2022-08-28,Estado,365,8
+2022-09-04,Estado,254,7
+2022-09-11,Estado,163,6
+2022-09-18,Estado,96,2
+2022-09-25,Estado,105,2
+2022-10-02,Estado,89,1
+2022-10-09,Estado,69,2
+2022-10-16,Estado,45,2
+2022-10-23,Estado,51,1
+2022-10-30,Estado,36,0
+2022-11-06,Estado,55,2
+2022-11-13,Estado,59,0
+2022-11-20,Estado,60,2
+2022-11-27,Estado,117,1
+2022-12-04,Estado,164,2
+2022-12-11,Estado,247,1
+2022-12-18,Estado,472,1
+2022-12-25,Estado,665,7
+2020-03-01,Cañada,0,0
+2020-03-08,Cañada,0,0
+2020-03-15,Cañada,0,0
+2020-03-22,Cañada,0,0
+2020-03-29,Cañada,0,0
+2020-04-05,Cañada,0,0
+2020-04-12,Cañada,1,0
+2020-04-19,Cañada,2,0
+2020-04-26,Cañada,0,1
+2020-05-03,Cañada,4,0
+2020-05-10,Cañada,4,2
+2020-05-17,Cañada,3,1
+2020-05-24,Cañada,4,0
+2020-05-31,Cañada,14,1
+2020-06-07,Cañada,17,1
+2020-06-14,Cañada,14,0
+2020-06-21,Cañada,5,0
+2020-06-28,Cañada,10,1
+2020-07-05,Cañada,15,2
+2020-07-12,Cañada,12,1
+2020-07-19,Cañada,15,3
+2020-07-26,Cañada,8,1
+2020-08-02,Cañada,3,2
+2020-08-09,Cañada,7,1
+2020-08-16,Cañada,5,0
+2020-08-23,Cañada,8,1
+2020-08-30,Cañada,5,0
+2020-09-06,Cañada,6,5
+2020-09-13,Cañada,5,0
+2020-09-20,Cañada,1,0
+2020-09-27,Cañada,4,0
+2020-10-04,Cañada,1,0
+2020-10-11,Cañada,2,1
+2020-10-18,Cañada,0,0
+2020-10-25,Cañada,3,1
+2020-11-01,Cañada,9,1
+2020-11-08,Cañada,3,0
+2020-11-15,Cañada,3,1
+2020-11-22,Cañada,2,0
+2020-11-29,Cañada,0,0
+2020-12-06,Cañada,2,0
+2020-12-13,Cañada,4,0
+2020-12-20,Cañada,4,0
+2020-12-27,Cañada,3,1
+2021-01-03,Cañada,12,0
+2021-01-10,Cañada,28,2
+2021-01-17,Cañada,14,2
+2021-01-24,Cañada,20,3
+2021-01-31,Cañada,12,5
+2021-02-07,Cañada,13,1
+2021-02-14,Cañada,10,2
+2021-02-21,Cañada,7,2
+2021-02-28,Cañada,2,1
+2021-03-07,Cañada,8,1
+2021-03-14,Cañada,7,1
+2021-03-21,Cañada,4,2
+2021-03-28,Cañada,13,3
+2021-04-04,Cañada,7,1
+2021-04-11,Cañada,0,0
+2021-04-18,Cañada,0,1
+2021-04-25,Cañada,1,1
+2021-05-02,Cañada,0,1
+2021-05-09,Cañada,1,0
+2021-05-16,Cañada,0,0
+2021-05-23,Cañada,2,0
+2021-05-30,Cañada,0,0
+2021-06-06,Cañada,0,0
+2021-06-13,Cañada,1,0
+2021-06-20,Cañada,3,0
+2021-06-27,Cañada,0,0
+2021-07-04,Cañada,9,0
+2021-07-11,Cañada,35,0
+2021-07-18,Cañada,75,0
+2021-07-25,Cañada,49,0
+2021-08-01,Cañada,74,0
+2021-08-08,Cañada,47,2
+2021-08-15,Cañada,35,3
+2021-08-22,Cañada,27,2
+2021-08-29,Cañada,11,3
+2021-09-05,Cañada,15,4
+2021-09-12,Cañada,15,0
+2021-09-19,Cañada,11,1
+2021-09-26,Cañada,12,2
+2021-10-03,Cañada,7,0
+2021-10-10,Cañada,10,1
+2021-10-17,Cañada,7,1
+2021-10-24,Cañada,12,0
+2021-10-31,Cañada,4,0
+2021-11-07,Cañada,16,0
+2021-11-14,Cañada,6,1
+2021-11-21,Cañada,10,0
+2021-11-28,Cañada,5,1
+2021-12-05,Cañada,7,0
+2021-12-12,Cañada,1,0
+2021-12-19,Cañada,2,0
+2021-12-26,Cañada,1,0
+2022-01-02,Cañada,11,0
+2022-01-09,Cañada,31,1
+2022-01-16,Cañada,42,0
+2022-01-23,Cañada,92,1
+2022-01-30,Cañada,44,0
+2022-02-06,Cañada,33,0
+2022-02-13,Cañada,25,1
+2022-02-20,Cañada,17,0
+2022-02-27,Cañada,4,3
+2022-03-06,Cañada,5,0
+2022-03-13,Cañada,5,2
+2022-03-20,Cañada,1,0
+2022-03-27,Cañada,0,0
+2022-04-03,Cañada,0,0
+2022-04-10,Cañada,0,0
+2022-04-17,Cañada,0,0
+2022-04-24,Cañada,0,0
+2022-05-01,Cañada,1,0
+2022-05-08,Cañada,0,0
+2022-05-15,Cañada,0,0
+2022-05-22,Cañada,0,0
+2022-05-29,Cañada,1,0
+2022-06-05,Cañada,6,0
+2022-06-12,Cañada,6,0
+2022-06-19,Cañada,4,0
+2022-06-26,Cañada,22,0
+2022-07-03,Cañada,56,0
+2022-07-10,Cañada,66,0
+2022-07-17,Cañada,66,0
+2022-07-24,Cañada,48,0
+2022-07-31,Cañada,21,0
+2022-08-07,Cañada,8,0
+2022-08-14,Cañada,3,1
+2022-08-21,Cañada,5,0
+2022-08-28,Cañada,2,0
+2022-09-04,Cañada,1,0
+2022-09-11,Cañada,1,0
+2022-09-18,Cañada,0,0
+2022-09-25,Cañada,0,0
+2022-10-02,Cañada,3,0
+2022-10-09,Cañada,0,0
+2022-10-16,Cañada,1,0
+2022-10-23,Cañada,2,0
+2022-10-30,Cañada,1,0
+2022-11-06,Cañada,4,0
+2022-11-13,Cañada,1,0
+2022-11-20,Cañada,0,0
+2022-11-27,Cañada,0,0
+2022-12-04,Cañada,0,0
+2022-12-11,Cañada,0,0
+2022-12-18,Cañada,0,0
+2022-12-25,Cañada,4,0
+2020-03-01,Costa,0,0
+2020-03-08,Costa,0,0
+2020-03-15,Costa,0,0
+2020-03-22,Costa,0,0
+2020-03-29,Costa,2,0
+2020-04-05,Costa,0,0
+2020-04-12,Costa,4,1
+2020-04-19,Costa,3,0
+2020-04-26,Costa,0,1
+2020-05-03,Costa,8,0
+2020-05-10,Costa,18,3
+2020-05-17,Costa,16,1
+2020-05-24,Costa,19,2
+2020-05-31,Costa,26,0
+2020-06-07,Costa,47,3
+2020-06-14,Costa,31,8
+2020-06-21,Costa,43,4
+2020-06-28,Costa,54,5
+2020-07-05,Costa,61,4
+2020-07-12,Costa,42,7
+2020-07-19,Costa,45,6
+2020-07-26,Costa,62,7
+2020-08-02,Costa,70,8
+2020-08-09,Costa,60,10
+2020-08-16,Costa,64,7
+2020-08-23,Costa,48,9
+2020-08-30,Costa,39,10
+2020-09-06,Costa,58,2
+2020-09-13,Costa,41,5
+2020-09-20,Costa,59,5
+2020-09-27,Costa,39,6
+2020-10-04,Costa,51,4
+2020-10-11,Costa,64,4
+2020-10-18,Costa,43,5
+2020-10-25,Costa,46,9
+2020-11-01,Costa,33,7
+2020-11-08,Costa,25,1
+2020-11-15,Costa,33,3
+2020-11-22,Costa,42,4
+2020-11-29,Costa,31,5
+2020-12-06,Costa,40,4
+2020-12-13,Costa,54,6
+2020-12-20,Costa,49,8
+2020-12-27,Costa,44,1
+2021-01-03,Costa,64,9
+2021-01-10,Costa,77,13
+2021-01-17,Costa,77,8
+2021-01-24,Costa,88,7
+2021-01-31,Costa,77,7
+2021-02-07,Costa,88,13
+2021-02-14,Costa,39,12
+2021-02-21,Costa,52,10
+2021-02-28,Costa,52,4
+2021-03-07,Costa,29,5
+2021-03-14,Costa,32,8
+2021-03-21,Costa,26,6
+2021-03-28,Costa,43,6
+2021-04-04,Costa,37,5
+2021-04-11,Costa,37,4
+2021-04-18,Costa,32,0
+2021-04-25,Costa,28,3
+2021-05-02,Costa,31,6
+2021-05-09,Costa,32,6
+2021-05-16,Costa,23,1
+2021-05-23,Costa,25,3
+2021-05-30,Costa,20,3
+2021-06-06,Costa,22,2
+2021-06-13,Costa,20,3
+2021-06-20,Costa,27,1
+2021-06-27,Costa,49,2
+2021-07-04,Costa,125,2
+2021-07-11,Costa,251,4
+2021-07-18,Costa,409,6
+2021-07-25,Costa,503,15
+2021-08-01,Costa,425,18
+2021-08-08,Costa,352,16
+2021-08-15,Costa,280,15
+2021-08-22,Costa,198,22
+2021-08-29,Costa,145,16
+2021-09-05,Costa,129,10
+2021-09-12,Costa,118,9
+2021-09-19,Costa,59,8
+2021-09-26,Costa,57,10
+2021-10-03,Costa,24,3
+2021-10-10,Costa,39,4
+2021-10-17,Costa,24,1
+2021-10-24,Costa,26,2
+2021-10-31,Costa,17,1
+2021-11-07,Costa,26,0
+2021-11-14,Costa,16,3
+2021-11-21,Costa,23,1
+2021-11-28,Costa,17,2
+2021-12-05,Costa,14,0
+2021-12-12,Costa,8,0
+2021-12-19,Costa,8,0
+2021-12-26,Costa,27,1
+2022-01-02,Costa,108,0
+2022-01-09,Costa,281,0
+2022-01-16,Costa,410,2
+2022-01-23,Costa,490,3
+2022-01-30,Costa,408,3
+2022-02-06,Costa,257,11
+2022-02-13,Costa,209,7
+2022-02-20,Costa,76,2
+2022-02-27,Costa,64,4
+2022-03-06,Costa,47,0
+2022-03-13,Costa,26,0
+2022-03-20,Costa,17,2
+2022-03-27,Costa,15,2
+2022-04-03,Costa,13,0
+2022-04-10,Costa,12,0
+2022-04-17,Costa,12,2
+2022-04-24,Costa,2,0
+2022-05-01,Costa,4,0
+2022-05-08,Costa,3,0
+2022-05-15,Costa,12,0
+2022-05-22,Costa,31,0
+2022-05-29,Costa,10,0
+2022-06-05,Costa,61,0
+2022-06-12,Costa,124,0
+2022-06-19,Costa,89,1
+2022-06-26,Costa,162,1
+2022-07-03,Costa,234,0
+2022-07-10,Costa,280,0
+2022-07-17,Costa,234,0
+2022-07-24,Costa,144,1
+2022-07-31,Costa,71,2
+2022-08-07,Costa,70,3
+2022-08-14,Costa,21,1
+2022-08-21,Costa,17,0
+2022-08-28,Costa,9,0
+2022-09-04,Costa,12,0
+2022-09-11,Costa,7,1
+2022-09-18,Costa,3,0
+2022-09-25,Costa,8,0
+2022-10-02,Costa,1,0
+2022-10-09,Costa,2,0
+2022-10-16,Costa,3,0
+2022-10-23,Costa,2,0
+2022-10-30,Costa,1,0
+2022-11-06,Costa,0,0
+2022-11-13,Costa,1,0
+2022-11-20,Costa,1,0
+2022-11-27,Costa,12,0
+2022-12-04,Costa,14,0
+2022-12-11,Costa,20,0
+2022-12-18,Costa,39,0
+2022-12-25,Costa,62,3
+2020-03-01,Istmo,0,0
+2020-03-08,Istmo,0,0
+2020-03-15,Istmo,0,0
+2020-03-22,Istmo,0,0
+2020-03-29,Istmo,2,0
+2020-04-05,Istmo,0,0
+2020-04-12,Istmo,1,0
+2020-04-19,Istmo,4,1
+2020-04-26,Istmo,12,0
+2020-05-03,Istmo,17,1
+2020-05-10,Istmo,27,4
+2020-05-17,Istmo,23,7
+2020-05-24,Istmo,24,4
+2020-05-31,Istmo,45,4
+2020-06-07,Istmo,74,2
+2020-06-14,Istmo,100,11
+2020-06-21,Istmo,178,11
+2020-06-28,Istmo,192,28
+2020-07-05,Istmo,213,22
+2020-07-12,Istmo,228,28
+2020-07-19,Istmo,184,44
+2020-07-26,Istmo,140,37
+2020-08-02,Istmo,155,33
+2020-08-09,Istmo,119,37
+2020-08-16,Istmo,83,31
+2020-08-23,Istmo,58,18
+2020-08-30,Istmo,62,12
+2020-09-06,Istmo,58,12
+2020-09-13,Istmo,51,10
+2020-09-20,Istmo,43,9
+2020-09-27,Istmo,30,5
+2020-10-04,Istmo,41,1
+2020-10-11,Istmo,40,8
+2020-10-18,Istmo,38,7
+2020-10-25,Istmo,30,2
+2020-11-01,Istmo,18,3
+2020-11-08,Istmo,25,4
+2020-11-15,Istmo,27,8
+2020-11-22,Istmo,16,5
+2020-11-29,Istmo,32,5
+2020-12-06,Istmo,35,3
+2020-12-13,Istmo,49,4
+2020-12-20,Istmo,50,4
+2020-12-27,Istmo,61,9
+2021-01-03,Istmo,107,8
+2021-01-10,Istmo,129,13
+2021-01-17,Istmo,127,23
+2021-01-24,Istmo,143,28
+2021-01-31,Istmo,115,24
+2021-02-07,Istmo,89,28
+2021-02-14,Istmo,95,15
+2021-02-21,Istmo,83,16
+2021-02-28,Istmo,76,30
+2021-03-07,Istmo,63,24
+2021-03-14,Istmo,67,15
+2021-03-21,Istmo,50,14
+2021-03-28,Istmo,32,13
+2021-04-04,Istmo,59,12
+2021-04-11,Istmo,57,12
+2021-04-18,Istmo,55,10
+2021-04-25,Istmo,46,10
+2021-05-02,Istmo,43,14
+2021-05-09,Istmo,50,10
+2021-05-16,Istmo,61,7
+2021-05-23,Istmo,38,9
+2021-05-30,Istmo,55,6
+2021-06-06,Istmo,75,2
+2021-06-13,Istmo,66,7
+2021-06-20,Istmo,148,7
+2021-06-27,Istmo,268,8
+2021-07-04,Istmo,352,17
+2021-07-11,Istmo,476,14
+2021-07-18,Istmo,490,18
+2021-07-25,Istmo,558,28
+2021-08-01,Istmo,487,38
+2021-08-08,Istmo,452,22
+2021-08-15,Istmo,589,41
+2021-08-22,Istmo,590,31
+2021-08-29,Istmo,462,33
+2021-09-05,Istmo,572,24
+2021-09-12,Istmo,488,35
+2021-09-19,Istmo,429,27
+2021-09-26,Istmo,326,24
+2021-10-03,Istmo,231,23
+2021-10-10,Istmo,153,18
+2021-10-17,Istmo,87,22
+2021-10-24,Istmo,62,9
+2021-10-31,Istmo,29,6
+2021-11-07,Istmo,41,4
+2021-11-14,Istmo,30,5
+2021-11-21,Istmo,9,4
+2021-11-28,Istmo,14,2
+2021-12-05,Istmo,11,0
+2021-12-12,Istmo,12,0
+2021-12-19,Istmo,11,1
+2021-12-26,Istmo,16,2
+2022-01-02,Istmo,139,0
+2022-01-09,Istmo,532,3
+2022-01-16,Istmo,755,0
+2022-01-23,Istmo,950,6
+2022-01-30,Istmo,837,17
+2022-02-06,Istmo,516,16
+2022-02-13,Istmo,356,18
+2022-02-20,Istmo,240,20
+2022-02-27,Istmo,173,8
+2022-03-06,Istmo,107,4
+2022-03-13,Istmo,89,2
+2022-03-20,Istmo,72,5
+2022-03-27,Istmo,46,1
+2022-04-03,Istmo,15,1
+2022-04-10,Istmo,15,0
+2022-04-17,Istmo,14,0
+2022-04-24,Istmo,34,1
+2022-05-01,Istmo,28,0
+2022-05-08,Istmo,34,1
+2022-05-15,Istmo,44,0
+2022-05-22,Istmo,93,0
+2022-05-29,Istmo,137,0
+2022-06-05,Istmo,269,0
+2022-06-12,Istmo,606,1
+2022-06-19,Istmo,710,0
+2022-06-26,Istmo,788,1
+2022-07-03,Istmo,592,1
+2022-07-10,Istmo,424,1
+2022-07-17,Istmo,312,2
+2022-07-24,Istmo,278,0
+2022-07-31,Istmo,255,0
+2022-08-07,Istmo,193,2
+2022-08-14,Istmo,162,1
+2022-08-21,Istmo,109,1
+2022-08-28,Istmo,51,3
+2022-09-04,Istmo,53,1
+2022-09-11,Istmo,26,1
+2022-09-18,Istmo,18,0
+2022-09-25,Istmo,27,1
+2022-10-02,Istmo,22,0
+2022-10-09,Istmo,14,0
+2022-10-16,Istmo,4,0
+2022-10-23,Istmo,10,1
+2022-10-30,Istmo,3,0
+2022-11-06,Istmo,4,1
+2022-11-13,Istmo,7,0
+2022-11-20,Istmo,3,0
+2022-11-27,Istmo,11,1
+2022-12-04,Istmo,26,0
+2022-12-11,Istmo,52,0
+2022-12-18,Istmo,136,0
+2022-12-25,Istmo,152,1
+2020-03-01,Mixteca,1,0
+2020-03-08,Mixteca,0,0
+2020-03-15,Mixteca,0,0
+2020-03-22,Mixteca,0,0
+2020-03-29,Mixteca,2,0
+2020-04-05,Mixteca,2,0
+2020-04-12,Mixteca,4,0
+2020-04-19,Mixteca,10,2
+2020-04-26,Mixteca,9,0
+2020-05-03,Mixteca,9,5
+2020-05-10,Mixteca,9,1
+2020-05-17,Mixteca,23,4
+2020-05-24,Mixteca,21,2
+2020-05-31,Mixteca,31,3
+2020-06-07,Mixteca,43,3
+2020-06-14,Mixteca,50,7
+2020-06-21,Mixteca,61,4
+2020-06-28,Mixteca,48,3
+2020-07-05,Mixteca,73,5
+2020-07-12,Mixteca,56,10
+2020-07-19,Mixteca,73,8
+2020-07-26,Mixteca,53,6
+2020-08-02,Mixteca,71,3
+2020-08-09,Mixteca,50,8
+2020-08-16,Mixteca,63,10
+2020-08-23,Mixteca,58,5
+2020-08-30,Mixteca,56,3
+2020-09-06,Mixteca,53,6
+2020-09-13,Mixteca,57,9
+2020-09-20,Mixteca,79,7
+2020-09-27,Mixteca,95,5
+2020-10-04,Mixteca,68,4
+2020-10-11,Mixteca,60,8
+2020-10-18,Mixteca,56,4
+2020-10-25,Mixteca,86,9
+2020-11-01,Mixteca,65,5
+2020-11-08,Mixteca,61,13
+2020-11-15,Mixteca,41,9
+2020-11-22,Mixteca,35,6
+2020-11-29,Mixteca,40,4
+2020-12-06,Mixteca,58,2
+2020-12-13,Mixteca,75,7
+2020-12-20,Mixteca,77,7
+2020-12-27,Mixteca,70,7
+2021-01-03,Mixteca,174,8
+2021-01-10,Mixteca,176,8
+2021-01-17,Mixteca,181,13
+2021-01-24,Mixteca,181,13
+2021-01-31,Mixteca,156,18
+2021-02-07,Mixteca,107,11
+2021-02-14,Mixteca,78,19
+2021-02-21,Mixteca,101,9
+2021-02-28,Mixteca,109,9
+2021-03-07,Mixteca,101,8
+2021-03-14,Mixteca,69,7
+2021-03-21,Mixteca,63,5
+2021-03-28,Mixteca,35,6
+2021-04-04,Mixteca,46,8
+2021-04-11,Mixteca,42,6
+2021-04-18,Mixteca,24,4
+2021-04-25,Mixteca,23,7
+2021-05-02,Mixteca,17,2
+2021-05-09,Mixteca,16,2
+2021-05-16,Mixteca,14,1
+2021-05-23,Mixteca,10,2
+2021-05-30,Mixteca,10,3
+2021-06-06,Mixteca,11,1
+2021-06-13,Mixteca,8,1
+2021-06-20,Mixteca,15,1
+2021-06-27,Mixteca,9,1
+2021-07-04,Mixteca,33,0
+2021-07-11,Mixteca,39,2
+2021-07-18,Mixteca,100,2
+2021-07-25,Mixteca,211,7
+2021-08-01,Mixteca,294,5
+2021-08-08,Mixteca,286,10
+2021-08-15,Mixteca,212,12
+2021-08-22,Mixteca,146,13
+2021-08-29,Mixteca,143,12
+2021-09-05,Mixteca,113,14
+2021-09-12,Mixteca,86,13
+2021-09-19,Mixteca,52,8
+2021-09-26,Mixteca,56,5
+2021-10-03,Mixteca,47,9
+2021-10-10,Mixteca,49,5
+2021-10-17,Mixteca,63,5
+2021-10-24,Mixteca,50,4
+2021-10-31,Mixteca,29,1
+2021-11-07,Mixteca,40,1
+2021-11-14,Mixteca,18,3
+2021-11-21,Mixteca,15,1
+2021-11-28,Mixteca,23,1
+2021-12-05,Mixteca,17,1
+2021-12-12,Mixteca,13,2
+2021-12-19,Mixteca,9,0
+2021-12-26,Mixteca,17,3
+2022-01-02,Mixteca,100,2
+2022-01-09,Mixteca,361,0
+2022-01-16,Mixteca,492,0
+2022-01-23,Mixteca,451,5
+2022-01-30,Mixteca,314,7
+2022-02-06,Mixteca,178,5
+2022-02-13,Mixteca,115,7
+2022-02-20,Mixteca,48,4
+2022-02-27,Mixteca,20,4
+2022-03-06,Mixteca,18,5
+2022-03-13,Mixteca,6,1
+2022-03-20,Mixteca,7,0
+2022-03-27,Mixteca,4,1
+2022-04-03,Mixteca,2,1
+2022-04-10,Mixteca,3,1
+2022-04-17,Mixteca,3,0
+2022-04-24,Mixteca,3,0
+2022-05-01,Mixteca,1,0
+2022-05-08,Mixteca,1,0
+2022-05-15,Mixteca,0,0
+2022-05-22,Mixteca,6,0
+2022-05-29,Mixteca,0,0
+2022-06-05,Mixteca,7,0
+2022-06-12,Mixteca,6,0
+2022-06-19,Mixteca,10,0
+2022-06-26,Mixteca,29,0
+2022-07-03,Mixteca,87,1
+2022-07-10,Mixteca,187,0
+2022-07-17,Mixteca,255,0
+2022-07-24,Mixteca,224,0
+2022-07-31,Mixteca,177,0
+2022-08-07,Mixteca,96,3
+2022-08-14,Mixteca,51,0
+2022-08-21,Mixteca,30,0
+2022-08-28,Mixteca,12,0
+2022-09-04,Mixteca,6,1
+2022-09-11,Mixteca,9,0
+2022-09-18,Mixteca,4,0
+2022-09-25,Mixteca,3,0
+2022-10-02,Mixteca,3,0
+2022-10-09,Mixteca,7,0
+2022-10-16,Mixteca,2,0
+2022-10-23,Mixteca,1,0
+2022-10-30,Mixteca,1,0
+2022-11-06,Mixteca,4,0
+2022-11-13,Mixteca,1,0
+2022-11-20,Mixteca,0,0
+2022-11-27,Mixteca,2,0
+2022-12-04,Mixteca,2,1
+2022-12-11,Mixteca,1,1
+2022-12-18,Mixteca,11,0
+2022-12-25,Mixteca,11,0
+2020-03-01,Papaloapan,0,0
+2020-03-08,Papaloapan,0,0
+2020-03-15,Papaloapan,1,0
+2020-03-22,Papaloapan,0,0
+2020-03-29,Papaloapan,1,0
+2020-04-05,Papaloapan,1,0
+2020-04-12,Papaloapan,3,0
+2020-04-19,Papaloapan,8,0
+2020-04-26,Papaloapan,8,4
+2020-05-03,Papaloapan,15,2
+2020-05-10,Papaloapan,26,5
+2020-05-17,Papaloapan,53,6
+2020-05-24,Papaloapan,67,7
+2020-05-31,Papaloapan,97,15
+2020-06-07,Papaloapan,140,22
+2020-06-14,Papaloapan,148,25
+2020-06-21,Papaloapan,214,32
+2020-06-28,Papaloapan,196,23
+2020-07-05,Papaloapan,202,21
+2020-07-12,Papaloapan,159,25
+2020-07-19,Papaloapan,128,30
+2020-07-26,Papaloapan,77,20
+2020-08-02,Papaloapan,62,16
+2020-08-09,Papaloapan,41,6
+2020-08-16,Papaloapan,28,7
+2020-08-23,Papaloapan,7,1
+2020-08-30,Papaloapan,20,3
+2020-09-06,Papaloapan,16,2
+2020-09-13,Papaloapan,27,3
+2020-09-20,Papaloapan,23,5
+2020-09-27,Papaloapan,33,1
+2020-10-04,Papaloapan,24,3
+2020-10-11,Papaloapan,16,0
+2020-10-18,Papaloapan,3,0
+2020-10-25,Papaloapan,3,3
+2020-11-01,Papaloapan,13,0
+2020-11-08,Papaloapan,10,0
+2020-11-15,Papaloapan,6,1
+2020-11-22,Papaloapan,3,0
+2020-11-29,Papaloapan,15,0
+2020-12-06,Papaloapan,22,0
+2020-12-13,Papaloapan,21,1
+2020-12-20,Papaloapan,20,1
+2020-12-27,Papaloapan,46,1
+2021-01-03,Papaloapan,87,2
+2021-01-10,Papaloapan,71,2
+2021-01-17,Papaloapan,53,6
+2021-01-24,Papaloapan,56,3
+2021-01-31,Papaloapan,48,6
+2021-02-07,Papaloapan,56,4
+2021-02-14,Papaloapan,53,7
+2021-02-21,Papaloapan,123,8
+2021-02-28,Papaloapan,63,8
+2021-03-07,Papaloapan,88,8
+2021-03-14,Papaloapan,44,5
+2021-03-21,Papaloapan,80,7
+2021-03-28,Papaloapan,23,4
+2021-04-04,Papaloapan,16,5
+2021-04-11,Papaloapan,12,0
+2021-04-18,Papaloapan,7,3
+2021-04-25,Papaloapan,3,2
+2021-05-02,Papaloapan,8,1
+2021-05-09,Papaloapan,8,1
+2021-05-16,Papaloapan,7,0
+2021-05-23,Papaloapan,22,2
+2021-05-30,Papaloapan,5,1
+2021-06-06,Papaloapan,16,1
+2021-06-13,Papaloapan,16,1
+2021-06-20,Papaloapan,17,0
+2021-06-27,Papaloapan,25,1
+2021-07-04,Papaloapan,48,0
+2021-07-11,Papaloapan,91,2
+2021-07-18,Papaloapan,136,1
+2021-07-25,Papaloapan,255,4
+2021-08-01,Papaloapan,285,9
+2021-08-08,Papaloapan,367,12
+2021-08-15,Papaloapan,315,18
+2021-08-22,Papaloapan,224,30
+2021-08-29,Papaloapan,150,23
+2021-09-05,Papaloapan,130,19
+2021-09-12,Papaloapan,87,13
+2021-09-19,Papaloapan,82,7
+2021-09-26,Papaloapan,77,8
+2021-10-03,Papaloapan,43,12
+2021-10-10,Papaloapan,64,10
+2021-10-17,Papaloapan,59,3
+2021-10-24,Papaloapan,32,6
+2021-10-31,Papaloapan,36,7
+2021-11-07,Papaloapan,83,6
+2021-11-14,Papaloapan,64,3
+2021-11-21,Papaloapan,54,0
+2021-11-28,Papaloapan,58,1
+2021-12-05,Papaloapan,26,1
+2021-12-12,Papaloapan,4,0
+2021-12-19,Papaloapan,3,0
+2021-12-26,Papaloapan,7,1
+2022-01-02,Papaloapan,164,1
+2022-01-09,Papaloapan,422,1
+2022-01-16,Papaloapan,616,4
+2022-01-23,Papaloapan,609,6
+2022-01-30,Papaloapan,539,4
+2022-02-06,Papaloapan,293,11
+2022-02-13,Papaloapan,242,10
+2022-02-20,Papaloapan,118,7
+2022-02-27,Papaloapan,73,8
+2022-03-06,Papaloapan,49,5
+2022-03-13,Papaloapan,26,3
+2022-03-20,Papaloapan,16,2
+2022-03-27,Papaloapan,54,0
+2022-04-03,Papaloapan,56,0
+2022-04-10,Papaloapan,58,0
+2022-04-17,Papaloapan,27,1
+2022-04-24,Papaloapan,66,2
+2022-05-01,Papaloapan,58,0
+2022-05-08,Papaloapan,13,1
+2022-05-15,Papaloapan,9,0
+2022-05-22,Papaloapan,12,1
+2022-05-29,Papaloapan,23,0
+2022-06-05,Papaloapan,31,0
+2022-06-12,Papaloapan,61,0
+2022-06-19,Papaloapan,54,0
+2022-06-26,Papaloapan,211,0
+2022-07-03,Papaloapan,280,1
+2022-07-10,Papaloapan,517,2
+2022-07-17,Papaloapan,465,4
+2022-07-24,Papaloapan,264,0
+2022-07-31,Papaloapan,123,0
+2022-08-07,Papaloapan,62,2
+2022-08-14,Papaloapan,40,2
+2022-08-21,Papaloapan,8,0
+2022-08-28,Papaloapan,11,1
+2022-09-04,Papaloapan,5,0
+2022-09-11,Papaloapan,3,0
+2022-09-18,Papaloapan,4,0
+2022-09-25,Papaloapan,4,1
+2022-10-02,Papaloapan,5,0
+2022-10-09,Papaloapan,8,0
+2022-10-16,Papaloapan,4,1
+2022-10-23,Papaloapan,1,0
+2022-10-30,Papaloapan,4,0
+2022-11-06,Papaloapan,2,0
+2022-11-13,Papaloapan,2,0
+2022-11-20,Papaloapan,3,0
+2022-11-27,Papaloapan,1,0
+2022-12-04,Papaloapan,9,0
+2022-12-11,Papaloapan,11,0
+2022-12-18,Papaloapan,24,0
+2022-12-25,Papaloapan,25,0
+2020-03-01,Sierra Norte,0,0
+2020-03-08,Sierra Norte,0,0
+2020-03-15,Sierra Norte,0,0
+2020-03-22,Sierra Norte,0,0
+2020-03-29,Sierra Norte,0,0
+2020-04-05,Sierra Norte,0,0
+2020-04-12,Sierra Norte,0,0
+2020-04-19,Sierra Norte,0,0
+2020-04-26,Sierra Norte,1,0
+2020-05-03,Sierra Norte,4,0
+2020-05-10,Sierra Norte,5,0
+2020-05-17,Sierra Norte,4,1
+2020-05-24,Sierra Norte,4,0
+2020-05-31,Sierra Norte,7,1
+2020-06-07,Sierra Norte,4,2
+2020-06-14,Sierra Norte,6,0
+2020-06-21,Sierra Norte,14,2
+2020-06-28,Sierra Norte,4,3
+2020-07-05,Sierra Norte,2,0
+2020-07-12,Sierra Norte,6,1
+2020-07-19,Sierra Norte,3,1
+2020-07-26,Sierra Norte,0,0
+2020-08-02,Sierra Norte,8,0
+2020-08-09,Sierra Norte,6,2
+2020-08-16,Sierra Norte,3,1
+2020-08-23,Sierra Norte,10,0
+2020-08-30,Sierra Norte,2,1
+2020-09-06,Sierra Norte,5,0
+2020-09-13,Sierra Norte,3,1
+2020-09-20,Sierra Norte,5,2
+2020-09-27,Sierra Norte,9,1
+2020-10-04,Sierra Norte,10,0
+2020-10-11,Sierra Norte,4,2
+2020-10-18,Sierra Norte,3,1
+2020-10-25,Sierra Norte,6,2
+2020-11-01,Sierra Norte,3,0
+2020-11-08,Sierra Norte,4,0
+2020-11-15,Sierra Norte,5,0
+2020-11-22,Sierra Norte,13,1
+2020-11-29,Sierra Norte,12,0
+2020-12-06,Sierra Norte,8,0
+2020-12-13,Sierra Norte,7,2
+2020-12-20,Sierra Norte,13,1
+2020-12-27,Sierra Norte,12,1
+2021-01-03,Sierra Norte,20,0
+2021-01-10,Sierra Norte,27,3
+2021-01-17,Sierra Norte,27,2
+2021-01-24,Sierra Norte,16,2
+2021-01-31,Sierra Norte,11,1
+2021-02-07,Sierra Norte,5,3
+2021-02-14,Sierra Norte,6,3
+2021-02-21,Sierra Norte,9,2
+2021-02-28,Sierra Norte,5,2
+2021-03-07,Sierra Norte,7,2
+2021-03-14,Sierra Norte,1,1
+2021-03-21,Sierra Norte,4,3
+2021-03-28,Sierra Norte,7,0
+2021-04-04,Sierra Norte,7,1
+2021-04-11,Sierra Norte,1,2
+2021-04-18,Sierra Norte,1,1
+2021-04-25,Sierra Norte,6,0
+2021-05-02,Sierra Norte,9,0
+2021-05-09,Sierra Norte,1,0
+2021-05-16,Sierra Norte,2,1
+2021-05-23,Sierra Norte,7,0
+2021-05-30,Sierra Norte,4,0
+2021-06-06,Sierra Norte,2,0
+2021-06-13,Sierra Norte,1,0
+2021-06-20,Sierra Norte,3,1
+2021-06-27,Sierra Norte,3,0
+2021-07-04,Sierra Norte,7,0
+2021-07-11,Sierra Norte,10,1
+2021-07-18,Sierra Norte,7,0
+2021-07-25,Sierra Norte,29,0
+2021-08-01,Sierra Norte,25,3
+2021-08-08,Sierra Norte,31,2
+2021-08-15,Sierra Norte,25,5
+2021-08-22,Sierra Norte,43,7
+2021-08-29,Sierra Norte,20,3
+2021-09-05,Sierra Norte,31,3
+2021-09-12,Sierra Norte,46,0
+2021-09-19,Sierra Norte,24,2
+2021-09-26,Sierra Norte,14,2
+2021-10-03,Sierra Norte,12,1
+2021-10-10,Sierra Norte,10,3
+2021-10-17,Sierra Norte,4,1
+2021-10-24,Sierra Norte,5,0
+2021-10-31,Sierra Norte,2,0
+2021-11-07,Sierra Norte,5,1
+2021-11-14,Sierra Norte,11,1
+2021-11-21,Sierra Norte,5,1
+2021-11-28,Sierra Norte,1,1
+2021-12-05,Sierra Norte,2,0
+2021-12-12,Sierra Norte,1,0
+2021-12-19,Sierra Norte,1,0
+2021-12-26,Sierra Norte,0,0
+2022-01-02,Sierra Norte,8,0
+2022-01-09,Sierra Norte,41,0
+2022-01-16,Sierra Norte,62,0
+2022-01-23,Sierra Norte,63,0
+2022-01-30,Sierra Norte,79,1
+2022-02-06,Sierra Norte,47,4
+2022-02-13,Sierra Norte,48,0
+2022-02-20,Sierra Norte,14,1
+2022-02-27,Sierra Norte,12,0
+2022-03-06,Sierra Norte,6,1
+2022-03-13,Sierra Norte,6,1
+2022-03-20,Sierra Norte,1,0
+2022-03-27,Sierra Norte,3,0
+2022-04-03,Sierra Norte,0,0
+2022-04-10,Sierra Norte,2,0
+2022-04-17,Sierra Norte,1,0
+2022-04-24,Sierra Norte,1,0
+2022-05-01,Sierra Norte,1,1
+2022-05-08,Sierra Norte,0,0
+2022-05-15,Sierra Norte,0,1
+2022-05-22,Sierra Norte,0,0
+2022-05-29,Sierra Norte,1,0
+2022-06-05,Sierra Norte,6,0
+2022-06-12,Sierra Norte,12,0
+2022-06-19,Sierra Norte,4,0
+2022-06-26,Sierra Norte,5,0
+2022-07-03,Sierra Norte,12,0
+2022-07-10,Sierra Norte,32,1
+2022-07-17,Sierra Norte,40,0
+2022-07-24,Sierra Norte,33,0
+2022-07-31,Sierra Norte,29,1
+2022-08-07,Sierra Norte,22,0
+2022-08-14,Sierra Norte,13,0
+2022-08-21,Sierra Norte,10,0
+2022-08-28,Sierra Norte,3,0
+2022-09-04,Sierra Norte,1,0
+2022-09-11,Sierra Norte,2,0
+2022-09-18,Sierra Norte,0,0
+2022-09-25,Sierra Norte,2,0
+2022-10-02,Sierra Norte,1,0
+2022-10-09,Sierra Norte,0,0
+2022-10-16,Sierra Norte,0,0
+2022-10-23,Sierra Norte,1,0
+2022-10-30,Sierra Norte,0,0
+2022-11-06,Sierra Norte,1,0
+2022-11-13,Sierra Norte,0,0
+2022-11-20,Sierra Norte,1,0
+2022-11-27,Sierra Norte,1,0
+2022-12-04,Sierra Norte,0,0
+2022-12-11,Sierra Norte,0,0
+2022-12-18,Sierra Norte,2,0
+2022-12-25,Sierra Norte,2,0
+2020-03-01,Sierra Sur,0,0
+2020-03-08,Sierra Sur,0,0
+2020-03-15,Sierra Sur,0,0
+2020-03-22,Sierra Sur,1,0
+2020-03-29,Sierra Sur,0,0
+2020-04-05,Sierra Sur,2,0
+2020-04-12,Sierra Sur,1,0
+2020-04-19,Sierra Sur,3,0
+2020-04-26,Sierra Sur,0,0
+2020-05-03,Sierra Sur,0,0
+2020-05-10,Sierra Sur,3,0
+2020-05-17,Sierra Sur,3,0
+2020-05-24,Sierra Sur,7,0
+2020-05-31,Sierra Sur,10,4
+2020-06-07,Sierra Sur,19,1
+2020-06-14,Sierra Sur,37,1
+2020-06-21,Sierra Sur,28,6
+2020-06-28,Sierra Sur,23,2
+2020-07-05,Sierra Sur,32,1
+2020-07-12,Sierra Sur,18,2
+2020-07-19,Sierra Sur,30,3
+2020-07-26,Sierra Sur,31,3
+2020-08-02,Sierra Sur,13,0
+2020-08-09,Sierra Sur,24,3
+2020-08-16,Sierra Sur,21,1
+2020-08-23,Sierra Sur,13,1
+2020-08-30,Sierra Sur,13,1
+2020-09-06,Sierra Sur,24,1
+2020-09-13,Sierra Sur,13,4
+2020-09-20,Sierra Sur,33,4
+2020-09-27,Sierra Sur,24,5
+2020-10-04,Sierra Sur,27,3
+2020-10-11,Sierra Sur,41,3
+2020-10-18,Sierra Sur,20,2
+2020-10-25,Sierra Sur,42,1
+2020-11-01,Sierra Sur,23,3
+2020-11-08,Sierra Sur,17,2
+2020-11-15,Sierra Sur,22,0
+2020-11-22,Sierra Sur,18,3
+2020-11-29,Sierra Sur,27,2
+2020-12-06,Sierra Sur,31,0
+2020-12-13,Sierra Sur,22,2
+2020-12-20,Sierra Sur,33,0
+2020-12-27,Sierra Sur,32,2
+2021-01-03,Sierra Sur,36,2
+2021-01-10,Sierra Sur,58,2
+2021-01-17,Sierra Sur,56,7
+2021-01-24,Sierra Sur,54,10
+2021-01-31,Sierra Sur,34,4
+2021-02-07,Sierra Sur,45,8
+2021-02-14,Sierra Sur,35,5
+2021-02-21,Sierra Sur,33,6
+2021-02-28,Sierra Sur,33,7
+2021-03-07,Sierra Sur,26,5
+2021-03-14,Sierra Sur,22,5
+2021-03-21,Sierra Sur,14,4
+2021-03-28,Sierra Sur,19,3
+2021-04-04,Sierra Sur,19,3
+2021-04-11,Sierra Sur,11,1
+2021-04-18,Sierra Sur,8,1
+2021-04-25,Sierra Sur,7,0
+2021-05-02,Sierra Sur,2,1
+2021-05-09,Sierra Sur,8,1
+2021-05-16,Sierra Sur,3,1
+2021-05-23,Sierra Sur,4,0
+2021-05-30,Sierra Sur,3,0
+2021-06-06,Sierra Sur,2,0
+2021-06-13,Sierra Sur,3,1
+2021-06-20,Sierra Sur,7,0
+2021-06-27,Sierra Sur,2,1
+2021-07-04,Sierra Sur,15,0
+2021-07-11,Sierra Sur,35,0
+2021-07-18,Sierra Sur,61,1
+2021-07-25,Sierra Sur,119,0
+2021-08-01,Sierra Sur,135,3
+2021-08-08,Sierra Sur,167,9
+2021-08-15,Sierra Sur,141,9
+2021-08-22,Sierra Sur,108,13
+2021-08-29,Sierra Sur,75,10
+2021-09-05,Sierra Sur,76,3
+2021-09-12,Sierra Sur,45,6
+2021-09-19,Sierra Sur,22,5
+2021-09-26,Sierra Sur,26,4
+2021-10-03,Sierra Sur,35,3
+2021-10-10,Sierra Sur,21,2
+2021-10-17,Sierra Sur,34,4
+2021-10-24,Sierra Sur,11,1
+2021-10-31,Sierra Sur,6,4
+2021-11-07,Sierra Sur,9,1
+2021-11-14,Sierra Sur,7,3
+2021-11-21,Sierra Sur,8,1
+2021-11-28,Sierra Sur,8,2
+2021-12-05,Sierra Sur,5,0
+2021-12-12,Sierra Sur,6,0
+2021-12-19,Sierra Sur,2,0
+2021-12-26,Sierra Sur,2,1
+2022-01-02,Sierra Sur,7,0
+2022-01-09,Sierra Sur,55,1
+2022-01-16,Sierra Sur,141,0
+2022-01-23,Sierra Sur,125,2
+2022-01-30,Sierra Sur,132,2
+2022-02-06,Sierra Sur,87,1
+2022-02-13,Sierra Sur,70,6
+2022-02-20,Sierra Sur,36,3
+2022-02-27,Sierra Sur,18,3
+2022-03-06,Sierra Sur,15,4
+2022-03-13,Sierra Sur,17,0
+2022-03-20,Sierra Sur,3,1
+2022-03-27,Sierra Sur,1,0
+2022-04-03,Sierra Sur,5,0
+2022-04-10,Sierra Sur,2,0
+2022-04-17,Sierra Sur,2,0
+2022-04-24,Sierra Sur,3,0
+2022-05-01,Sierra Sur,1,0
+2022-05-08,Sierra Sur,3,0
+2022-05-15,Sierra Sur,4,0
+2022-05-22,Sierra Sur,2,0
+2022-05-29,Sierra Sur,1,0
+2022-06-05,Sierra Sur,3,0
+2022-06-12,Sierra Sur,3,0
+2022-06-19,Sierra Sur,7,0
+2022-06-26,Sierra Sur,14,2
+2022-07-03,Sierra Sur,28,0
+2022-07-10,Sierra Sur,44,0
+2022-07-17,Sierra Sur,53,1
+2022-07-24,Sierra Sur,76,0
+2022-07-31,Sierra Sur,75,1
+2022-08-07,Sierra Sur,67,2
+2022-08-14,Sierra Sur,46,0
+2022-08-21,Sierra Sur,26,2
+2022-08-28,Sierra Sur,14,0
+2022-09-04,Sierra Sur,7,0
+2022-09-11,Sierra Sur,6,1
+2022-09-18,Sierra Sur,2,1
+2022-09-25,Sierra Sur,5,0
+2022-10-02,Sierra Sur,3,0
+2022-10-09,Sierra Sur,3,0
+2022-10-16,Sierra Sur,2,0
+2022-10-23,Sierra Sur,2,0
+2022-10-30,Sierra Sur,2,0
+2022-11-06,Sierra Sur,3,0
+2022-11-13,Sierra Sur,3,0
+2022-11-20,Sierra Sur,2,1
+2022-11-27,Sierra Sur,4,0
+2022-12-04,Sierra Sur,1,0
+2022-12-11,Sierra Sur,2,0
+2022-12-18,Sierra Sur,7,1
+2022-12-25,Sierra Sur,10,1
+2020-03-01,Valles Centrales,0,0
+2020-03-08,Valles Centrales,0,0
+2020-03-15,Valles Centrales,4,0
+2020-03-22,Valles Centrales,7,1
+2020-03-29,Valles Centrales,12,1
+2020-04-05,Valles Centrales,14,0
+2020-04-12,Valles Centrales,13,1
+2020-04-19,Valles Centrales,20,1
+2020-04-26,Valles Centrales,50,4
+2020-05-03,Valles Centrales,90,4
+2020-05-10,Valles Centrales,208,13
+2020-05-17,Valles Centrales,382,23
+2020-05-24,Valles Centrales,550,49
+2020-05-31,Valles Centrales,574,69
+2020-06-07,Valles Centrales,890,60
+2020-06-14,Valles Centrales,743,92
+2020-06-21,Valles Centrales,609,59
+2020-06-28,Valles Centrales,603,46
+2020-07-05,Valles Centrales,794,38
+2020-07-12,Valles Centrales,579,34
+2020-07-19,Valles Centrales,579,29
+2020-07-26,Valles Centrales,612,28
+2020-08-02,Valles Centrales,494,30
+2020-08-09,Valles Centrales,423,32
+2020-08-16,Valles Centrales,423,34
+2020-08-23,Valles Centrales,494,28
+2020-08-30,Valles Centrales,400,23
+2020-09-06,Valles Centrales,530,24
+2020-09-13,Valles Centrales,698,26
+2020-09-20,Valles Centrales,598,29
+2020-09-27,Valles Centrales,513,24
+2020-10-04,Valles Centrales,658,36
+2020-10-11,Valles Centrales,616,25
+2020-10-18,Valles Centrales,583,37
+2020-10-25,Valles Centrales,504,21
+2020-11-01,Valles Centrales,389,17
+2020-11-08,Valles Centrales,591,18
+2020-11-15,Valles Centrales,525,30
+2020-11-22,Valles Centrales,515,27
+2020-11-29,Valles Centrales,587,27
+2020-12-06,Valles Centrales,706,33
+2020-12-13,Valles Centrales,726,31
+2020-12-20,Valles Centrales,1115,37
+2020-12-27,Valles Centrales,1072,39
+2021-01-03,Valles Centrales,1259,60
+2021-01-10,Valles Centrales,1462,64
+2021-01-17,Valles Centrales,1055,62
+2021-01-24,Valles Centrales,883,76
+2021-01-31,Valles Centrales,785,61
+2021-02-07,Valles Centrales,794,64
+2021-02-14,Valles Centrales,671,54
+2021-02-21,Valles Centrales,658,62
+2021-02-28,Valles Centrales,722,43
+2021-03-07,Valles Centrales,541,38
+2021-03-14,Valles Centrales,426,51
+2021-03-21,Valles Centrales,486,48
+2021-03-28,Valles Centrales,321,27
+2021-04-04,Valles Centrales,270,21
+2021-04-11,Valles Centrales,251,19
+2021-04-18,Valles Centrales,203,17
+2021-04-25,Valles Centrales,232,20
+2021-05-02,Valles Centrales,157,6
+2021-05-09,Valles Centrales,179,11
+2021-05-16,Valles Centrales,137,7
+2021-05-23,Valles Centrales,114,5
+2021-05-30,Valles Centrales,88,3
+2021-06-06,Valles Centrales,92,2
+2021-06-13,Valles Centrales,106,3
+2021-06-20,Valles Centrales,147,3
+2021-06-27,Valles Centrales,240,3
+2021-07-04,Valles Centrales,427,3
+2021-07-11,Valles Centrales,740,3
+2021-07-18,Valles Centrales,1130,7
+2021-07-25,Valles Centrales,1586,14
+2021-08-01,Valles Centrales,1731,23
+2021-08-08,Valles Centrales,1834,38
+2021-08-15,Valles Centrales,1542,47
+2021-08-22,Valles Centrales,1558,57
+2021-08-29,Valles Centrales,1143,51
+2021-09-05,Valles Centrales,1060,42
+2021-09-12,Valles Centrales,835,45
+2021-09-19,Valles Centrales,725,38
+2021-09-26,Valles Centrales,541,31
+2021-10-03,Valles Centrales,456,23
+2021-10-10,Valles Centrales,355,19
+2021-10-17,Valles Centrales,285,21
+2021-10-24,Valles Centrales,293,15
+2021-10-31,Valles Centrales,181,8
+2021-11-07,Valles Centrales,202,13
+2021-11-14,Valles Centrales,159,9
+2021-11-21,Valles Centrales,151,9
+2021-11-28,Valles Centrales,141,6
+2021-12-05,Valles Centrales,123,11
+2021-12-12,Valles Centrales,78,6
+2021-12-19,Valles Centrales,126,8
+2021-12-26,Valles Centrales,199,3
+2022-01-02,Valles Centrales,699,4
+2022-01-09,Valles Centrales,1906,4
+2022-01-16,Valles Centrales,3648,4
+2022-01-23,Valles Centrales,4778,8
+2022-01-30,Valles Centrales,4234,26
+2022-02-06,Valles Centrales,2547,21
+2022-02-13,Valles Centrales,1760,30
+2022-02-20,Valles Centrales,1022,23
+2022-02-27,Valles Centrales,542,14
+2022-03-06,Valles Centrales,338,6
+2022-03-13,Valles Centrales,184,5
+2022-03-20,Valles Centrales,102,7
+2022-03-27,Valles Centrales,59,2
+2022-04-03,Valles Centrales,47,1
+2022-04-10,Valles Centrales,41,1
+2022-04-17,Valles Centrales,34,0
+2022-04-24,Valles Centrales,44,0
+2022-05-01,Valles Centrales,41,1
+2022-05-08,Valles Centrales,54,1
+2022-05-15,Valles Centrales,72,0
+2022-05-22,Valles Centrales,87,2
+2022-05-29,Valles Centrales,122,0
+2022-06-05,Valles Centrales,204,0
+2022-06-12,Valles Centrales,351,1
+2022-06-19,Valles Centrales,552,0
+2022-06-26,Valles Centrales,1071,0
+2022-07-03,Valles Centrales,1488,2
+2022-07-10,Valles Centrales,2366,1
+2022-07-17,Valles Centrales,3028,3
+2022-07-24,Valles Centrales,2493,11
+2022-07-31,Valles Centrales,2092,8
+2022-08-07,Valles Centrales,1682,4
+2022-08-14,Valles Centrales,1042,6
+2022-08-21,Valles Centrales,529,3
+2022-08-28,Valles Centrales,263,4
+2022-09-04,Valles Centrales,169,5
+2022-09-11,Valles Centrales,109,3
+2022-09-18,Valles Centrales,65,1
+2022-09-25,Valles Centrales,56,0
+2022-10-02,Valles Centrales,51,1
+2022-10-09,Valles Centrales,35,2
+2022-10-16,Valles Centrales,29,1
+2022-10-23,Valles Centrales,32,0
+2022-10-30,Valles Centrales,24,0
+2022-11-06,Valles Centrales,37,1
+2022-11-13,Valles Centrales,44,0
+2022-11-20,Valles Centrales,50,1
+2022-11-27,Valles Centrales,86,0
+2022-12-04,Valles Centrales,112,1
+2022-12-11,Valles Centrales,161,0
+2022-12-18,Valles Centrales,253,0
+2022-12-25,Valles Centrales,399,2

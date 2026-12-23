@@ -1,0 +1,38 @@
+\begin{codigo}
+from numba import njit
+mun = gpd.read_file(DATOS / "municipios_mx.gpkg").dropna(subset=["poblacion"])
+d = pd.read_csv(DATOS / "casos_edad.csv.gz", dtype={"cvegeo": str}); d = d[(d.confirmados > 0) & d.cvegeo.isin(mun.cvegeo)]
+tasa = d.groupby(["grupo_edad", "anio"])[["defunciones", "confirmados"]].transform("sum"); d["E"] = d.confirmados * tasa.defunciones / tasa.confirmados
+m = mun.merge(d.groupby("cvegeo")[["defunciones", "E"]].sum().rename(columns={"defunciones": "O"}), on="cvegeo").reset_index(drop=True)
+O, E = m.O.values.astype(np.int64), m.E.values; N = O.sum(); c = m.representative_point()
+C = np.column_stack([c.x, c.y]) / 1000; orden = np.argsort(np.linalg.norm(C[:, None] - C[None], axis=2), axis=1).astype(np.int32)
+
+@njit(cache=False)
+def barrer(O, E, orden, N, tope):                # mejor círculo: máximo de la razón de verosimilitudes
+    mejor, bi, bk = 0.0, 0, 0
+    for i in range(len(O)):
+        o, e = 0, 0.0
+        for k in range(len(O)):
+            j = orden[i, k]; o += O[j]; e += E[j]
+            if e > tope * N: break
+            if o > e:
+                v = o * np.log(o / e) + ((N - o) * np.log((N - o) / (N - e)) if o < N else 0)
+                if v > mejor: mejor, bi, bk = v, i, k
+    return mejor, bi, bk
+nulo = np.array([barrer(rng.multinomial(N, E / E.sum()), E, orden, N, 0.10)[0] for _ in range(999)])
+umbral = np.sort(nulo)[-50]; print(f"{len(m)} municipios; umbral de la log razón al 5 %: {umbral:.1f}")
+Or, res = O.copy(), []; libre = np.ones(len(m), bool); m["foco"] = 0
+for f in range(1, 6):                            # focos sucesivos sin traslape
+    v, i, k = barrer(np.where(libre, O, 0), np.where(libre, E, 1e-9), orden, N, 0.10)
+    q = orden[i, :k + 1]; q = q[libre[q]]; libre[q] = False; m.loc[q, "foco"] = f
+    r = np.linalg.norm(C[q] - C[i], axis=1).max(); ent = m.entidad[q].value_counts()
+    print(f"Foco {f}: centro en {m.municipio[i]} ({m.entidad[i]}), radio {r:.0f} km, {len(q)} municipios, O = {O[q].sum()}, E = {E[q].sum():.0f}, razón {O[q].sum() / E[q].sum():.2f}, LLR {v:.0f}; sobre todo {ent.index[0]} ({ent.iloc[0]})")
+\end{codigo}
+\begin{salida}
+2437 municipios; umbral de la log razón al 5 %: 10.2
+Foco 1: centro en Tlaxco (Puebla), radio 148 km, 349 municipios, O = 41376, E = 28059, razón 1.47, LLR 3049; sobre todo Puebla (93)
+Foco 2: centro en Ursulo Galván (Veracruz de Ignacio de la Llave), radio 261 km, 476 municipios, O = 28466, E = 21266, razón 1.34, LLR 1185; sobre todo Oaxaca (222)
+Foco 3: centro en Mexicali (Baja California), radio 162 km, 5 municipios, O = 13078, E = 8509, razón 1.54, LLR 1084; sobre todo Baja California (4)
+Foco 4: centro en Susupuato (Michoacán de Ocampo), radio 110 km, 107 municipios, O = 13632, E = 9112, razón 1.50, LLR 1003; sobre todo México (61)
+Foco 5: centro en Cojumatlán de Régules (Michoacán de Ocampo), radio 134 km, 137 municipios, O = 20997, E = 15808, razón 1.33, LLR 814; sobre todo Jalisco (82)
+\end{salida}

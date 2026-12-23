@@ -1,0 +1,16 @@
+\begin{codigo}
+t = (z - est) / des
+print(f"Error estandarizado: media {t.mean():.2f}, desviación estándar {t.std():.2f}")
+print(f"Cobertura del intervalo de 95 %: {np.mean(np.abs(t) < 1.96):.1%}; del de 50 %: {np.mean(np.abs(t) < 0.674):.1%}")
+raro = a.assign(vecinos=est.round(0), t=t.round(1)).iloc[np.argsort(-np.abs(t))[:4]]
+print(raro[["nombre", "altitud", "vecinos", "t"]].to_string(index=False))
+\end{codigo}
+\begin{salida}
+Error estandarizado: media 0.01, desviación estándar 1.05
+Cobertura del intervalo de 95 %: 94.0%; del de 50 %: 78.8%
+                        nombre  altitud  vecinos    t
+           El Igualamo Airport   1800.1    491.0  8.3
+El Limon Las Coloradas Airport   1770.9    632.0  7.4
+              San Jose Airport    449.9   1356.0 -7.0
+           Bastantita Airstrip   2254.9    988.0  6.5
+\end{salida}

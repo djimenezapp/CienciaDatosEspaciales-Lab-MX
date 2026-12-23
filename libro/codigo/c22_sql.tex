@@ -1,0 +1,13 @@
+\begin{codigo}
+import sqlite3                                                       # un GeoPackage es una base SQLite
+con = sqlite3.connect(DATOS / "municipios_mx.gpkg")
+print(pd.read_sql("""SELECT entidad, COUNT(*) AS municipios, SUM(defunciones) AS defunciones, ROUND(1e5 * SUM(defunciones) / SUM(poblacion), 1) AS por_100mil
+                     FROM municipios WHERE poblacion IS NOT NULL GROUP BY entidad ORDER BY por_100mil DESC LIMIT 4""", con).to_string(index=False))
+\end{codigo}
+\begin{salida}
+            entidad  municipios  defunciones  por_100mil
+   Ciudad de México          16        43862       476.2
+             Sonora          72        10332       350.9
+Baja California Sur           5         2774       347.4
+    Baja California           5        12481       341.8
+\end{salida}

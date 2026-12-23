@@ -1,0 +1,8 @@
+\begin{codigo}
+def por_bloque(p): return np.array([recm(p, pr & (b == k)) for k in u[:q]])
+dif = por_bloque(R["LightGBM, píxel y promedios"]) - por_bloque(R["Red convolucional"]); bo = np.array([rng.choice(dif, len(dif)).mean() for _ in range(5000)])
+print(f"Ventaja media de la red por bloque: {dif.mean():.2f} °C, IC 95 % [{np.percentile(bo, 2.5):.2f}, {np.percentile(bo, 97.5):.2f}]; gana en {(dif > 0).sum()} de {q} bloques")
+\end{codigo}
+\begin{salida}
+Ventaja media de la red por bloque: 0.90 °C, IC 95 % [0.45, 1.38]; gana en 14 de 16 bloques
+\end{salida}

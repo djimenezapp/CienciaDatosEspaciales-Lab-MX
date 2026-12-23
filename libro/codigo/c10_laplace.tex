@@ -1,0 +1,21 @@
+\begin{codigo}
+from scipy.linalg import cholesky, cho_solve
+from scipy.special import gammaln, logsumexp
+X = np.column_stack([np.ones(n), mun.marg, mun.prueba]); V = np.diag([100, 6.25, 6.25])   # previas de los coeficientes
+
+def laplace(X, sigma, phi, f):
+    """Moda del log-riesgo f, verosimilitud marginal aproximada y piezas para las varianzas."""
+    K = sigma**2 * ((1 - phi) * np.eye(n) + phi * R) + X @ V[:X.shape[1], :X.shape[1]] @ X.T
+    prev = -np.inf
+    for _ in range(50):
+        mu = E * np.exp(f); r = np.sqrt(mu)
+        L = cholesky(np.eye(n) + r[:, None] * K * r, lower=True, check_finite=False)
+        c = mu * f + O - mu; a = c - r * cho_solve((L, True), r * (K @ c)); f = K @ a
+        obj = -a @ f / 2 + (O * f - E * np.exp(f)).sum()
+        if abs(obj - prev) < 1e-6: break
+        prev = obj
+    return obj - np.log(np.diag(L)).sum() + (O * np.log(E) - gammaln(O + 1)).sum(), f, a, K, mu
+
+def previa(sigma, phi):                      # sigma ~ Exp con P(sigma > 1) = 0.01; phi ~ Beta(1/2, 1/2)
+    return -4.605 * sigma + np.log(sigma) + (0.5 * np.log(phi * (1 - phi)) if phi > 0 else 0)
+\end{codigo}
