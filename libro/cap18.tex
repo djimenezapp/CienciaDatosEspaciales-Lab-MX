@@ -33,7 +33,7 @@ La correlación entre píxeles es débil, $-0.29$. Los bloques se reparten en en
 \needspace{16\baselineskip}
 \section{Primero, lo sencillo}
 \cod{18_referencias}{Modelos de referencia con y sin contexto.}
-La función de referencia más completa recibe el píxel y tres promedios de su entorno, de 150\,m a 1.35\,km. Es una forma manual de dar contexto.
+La función de referencia más completa recibe el píxel y tres promedios de su entorno, de 150\,m a 1.35\,km. Es una forma manual de dar contexto. Una segunda versión agrega la posición del píxel en la imagen.
 
 \section{Una red convolucional}
 La red es una versión pequeña de U-Net~\cite{unet}. Una primera mitad reduce la imagen paso a paso y resume zonas cada vez mayores; la segunda recupera la resolución. Los atajos entre ambas conservan el detalle fino. La pérdida solo cuenta los píxeles de los bloques de entrenamiento.
@@ -42,17 +42,21 @@ La red es una versión pequeña de U-Net~\cite{unet}. Una primera mitad reduce l
 
 \figura[1]{f18_leon}{Temperatura superficial observada, estimación de la red y reparto de los bloques.}
 
-\begin{interpretacion}Con un solo píxel, la humedad no predice nada en bloques nuevos: el $R^2$ es $-0.01$, igual que usar la media. Con promedios del entorno sube a 0.28, y con la red, a 0.60. El error baja de 4.2 a 2.65\,°C. La información no estaba en el píxel, sino en el \emph{patrón}: la textura de una zona urbana, de una parcela o de una ladera.\end{interpretacion}
+\begin{interpretacion}Con un solo píxel, la humedad no predice nada en bloques nuevos: el $R^2$ es $-0.01$, igual que usar la media. Con promedios del entorno sube a 0.28, y con la red, a 0.60. Buena parte de la información no estaba en el píxel, sino en el \emph{patrón}: la textura de una zona urbana, de una parcela o de una ladera.
 
-¿Podría ser suerte de los bloques? Comparamos el error bloque por bloque, porque la unidad independiente es el bloque y no el píxel.
+Hasta aquí parece un triunfo de la red. Pero falta una referencia: al LightGBM le basta recibir también la fila y la columna del píxel para llegar a 0.66. Si la red recibe las mismas coordenadas, empata con 0.65.\end{interpretacion}
 
-\cod{18_bloques}{Ventaja de la red por bloque.}
+¿Podrían ser suerte de los bloques estas diferencias? Comparamos el error bloque por bloque, porque la unidad independiente es el bloque y no el píxel.
 
-La red gana en 14 de 16 bloques, con una ventaja media de 0.90\,°C y un intervalo que no incluye el cero. Una prueba con cientos de miles de píxeles habría dado un valor $p$ ridículamente pequeño y sin sentido.
+\cod{18_bloques}{Tres comparaciones por bloque.}
+
+Contra los árboles sin coordenadas, la red gana en 14 de 16 bloques y el intervalo no incluye el cero. Contra los que sí las tienen, gana en 7 de 16 y el intervalo incluye el cero, con y sin coordenadas en la red. Una prueba con cientos de miles de píxeles habría dado valores $p$ ridículamente pequeños en los tres casos.
+
+¿Por qué ayudan las coordenadas? Los bloques de prueba están rodeados de bloques conocidos, y la temperatura tiene zonas cálidas y frescas de varios kilómetros. Con la posición, los árboles aprenden ese mapa general e interpolan. Es legítimo si el uso es completar huecos de una misma escena. En otra ciudad, la fila y la columna no significan nada.
 
 \cod{18_oeste}{Una prueba más dura.}
 
-El modelo de árboles entrenado en el oeste tiene en el este un error de 4.56\,°C, peor que en los bloques intercalados. Estos resultados valen para esta escena, esta estación del año y este sensor. Nada garantiza que la red funcione en Mérida o en agosto. Para afirmarlo habría que probarla ahí.
+Entrenados en el oeste y probados en el este, los dos modelos de árboles empeoran: de 3.58 a 4.58\,°C sin coordenadas y de 2.47 a 3.62 con ellas. Estos resultados valen para esta escena, esta estación del año y este sensor. Nada garantiza que funcionen en Mérida o en agosto. Para afirmarlo habría que probarlos ahí.
 
 \section{Una red de grafos para los municipios}
 Los municipios no forman una cuadrícula, pero sí un grafo. GraphSAGE~\cite{sage} une en cada capa lo propio con el promedio de los vecinos:
@@ -77,7 +81,7 @@ El grafo mejora el resultado por bloques de 0.37 a 0.44. Es la mejor cifra de la
 
 \section{Cuándo vale la pena}
 \begin{itemize}
-\item \textbf{Sí}, con imágenes: el contexto espacial es rico y difícil de resumir a mano. En León la red redujo el error una cuarta parte frente a la mejor alternativa.
+\item \textbf{Con frecuencia}, con imágenes: el contexto espacial es rico y difícil de resumir a mano, sobre todo si el modelo debe servir en otros lugares. Aun así, en León unos promedios con coordenadas empataron con la red.
 \item \textbf{Quizá}, con grafos grandes: redes viales, transporte o millones de nodos.
 \item \textbf{Rara vez}, con tablas de unos miles de renglones.
 \end{itemize}
@@ -96,10 +100,10 @@ La red de este capítulo tiene 112 mil parámetros y se entrena en unos minutos 
 \end{itemize}
 
 \section{Cierre de la Parte V}
-Los cuatro capítulos dejan el mismo consejo. La partición decide qué significa el error; una referencia sencilla decide si el modelo complejo valió la pena, y los grupos o patrones deben compararse con lo que produce el azar. Con tablas municipales, los modelos simples resistieron bien. Con imágenes, la red profunda ganó con claridad.
+Los cuatro capítulos dejan el mismo consejo. La partición decide qué significa el error; una referencia sencilla decide si el modelo complejo valió la pena, y los grupos o patrones deben compararse con lo que produce el azar. Con tablas municipales, los modelos simples resistieron bien. Con una imagen, la red profunda superó a una referencia débil y empató con una mejor. Si hubiéramos omitido la segunda, la conclusión habría sido otra.
 
 \section{Resumen}
-Las redes convolucionales y las de grafos aprenden a combinar vecinos. En la escena de León, el contexto llevó el $R^2$ de cero a 0.60 en bloques no vistos. En los municipios, el grafo dio una mejora pequeña. El aprendizaje profundo no exime de validar en el espacio: lo hace más necesario, porque memoriza mejor.
+Las redes convolucionales y las de grafos aprenden a combinar vecinos. En la escena de León, el contexto llevó el $R^2$ de cero a 0.60 en bloques no vistos, y unos árboles con promedios y coordenadas llegaron a 0.66. En los municipios, el grafo dio una mejora pequeña. El aprendizaje profundo no exime de validar en el espacio: lo hace más necesario, porque memoriza mejor.
 
 \section{Ejercicios}
 \subsection*{A mano}
@@ -111,7 +115,7 @@ Las redes convolucionales y las de grafos aprenden a combinar vecinos. En la esc
 \end{enumerate}
 \subsection*{Con código}
 \begin{enumerate}
-\item Reparta los píxeles al azar y evalúe LightGBM con promedios. ¿Cuánto mejora de manera aparente?
+\item Reparta los píxeles al azar y evalúe LightGBM con y sin coordenadas. ¿Cuánto mejora de manera aparente en cada caso?
 \item Entrene la red con la mitad oeste y pruébela en la este.
 \item Agregue una tercera capa a la red de grafos. ¿Mejora o se suaviza de más?
 \end{enumerate}

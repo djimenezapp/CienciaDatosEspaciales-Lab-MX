@@ -3,7 +3,7 @@ torch.manual_seed(18); torch.set_num_threads(2)
 class Red(nn.Module):                                      # codificador-decodificador pequeño, tipo U-Net
     def __init__(s, c=16):
         super().__init__(); cv = lambda a, b: nn.Sequential(nn.Conv2d(a, b, 3, padding=1), nn.BatchNorm2d(b), nn.ReLU())
-        s.e1, s.e2, s.e3, s.e4 = cv(2, c), cv(c, 2 * c), cv(2 * c, 4 * c), cv(4 * c, 4 * c); s.d3, s.d2, s.d1 = cv(8 * c, 2 * c), cv(4 * c, c), cv(2 * c, c); s.sal = nn.Conv2d(c, 1, 1)
+        s.e1, s.e2, s.e3, s.e4 = cv(len(ent), c), cv(c, 2 * c), cv(2 * c, 4 * c), cv(4 * c, 4 * c); s.d3, s.d2, s.d1 = cv(8 * c, 2 * c), cv(4 * c, c), cv(2 * c, c); s.sal = nn.Conv2d(c, 1, 1)
         s.b, s.u = nn.MaxPool2d(2), nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
     def forward(s, x):
         a = s.e1(x); b = s.e2(s.b(a)); c = s.e3(s.b(b)); z = s.e4(s.b(c))
@@ -28,16 +28,20 @@ def fijar(red, pasos=1200, lote=8, t=128):
             if e < mejor: mejor, copia = e, {k: v.clone() for k, v in red.state_dict().items()}
     red.load_state_dict(copia); return red
 red = fijar(Red()); R["Red convolucional"] = predecir(red); print(f"Parámetros: {sum(p.numel() for p in red.parameters()):,}")
+solo = ent; xy = np.stack([(a - a.mean()) / a.std() for a in (fil, col)]).astype("float32"); ent = torch.cat([solo, torch.tensor(xy)])      # ahora con coordenadas
+torch.manual_seed(18); R["Red convolucional y coordenadas"] = predecir(fijar(Red())); ent = solo
 pr = prueba & (fil < H) & (col < G); sd = float(T[pr].std())
-print("Error en bloques de prueba (RECM, °C)          R2")
-for n in ["Media de entrenamiento", "Lineal, un píxel", "LightGBM, un píxel", "LightGBM, píxel y promedios", "Red convolucional"]: print(f"   {n:30s} {recm(R[n], pr):6.2f} {1 - (recm(R[n], pr) / sd)**2:10.2f}")
+print("Error en bloques de prueba (RECM, °C)              R2")
+for n in ["Media de entrenamiento", "Lineal, un píxel", "LightGBM, un píxel", "LightGBM, píxel y promedios", "Red convolucional", "LightGBM, promedios y coordenadas", "Red convolucional y coordenadas"]: print(f"   {n:34s} {recm(R[n], pr):6.2f} {1 - (recm(R[n], pr) / sd)**2:10.2f}")
 \end{codigo}
 \begin{salida}
 Parámetros: 111,617
-Error en bloques de prueba (RECM, °C)          R2
-   Media de entrenamiento           4.22      -0.00
-   Lineal, un píxel                 4.23      -0.01
-   LightGBM, un píxel               4.23      -0.01
-   LightGBM, píxel y promedios      3.58       0.28
-   Red convolucional                2.65       0.60
+Error en bloques de prueba (RECM, °C)              R2
+   Media de entrenamiento               4.22      -0.00
+   Lineal, un píxel                     4.23      -0.01
+   LightGBM, un píxel                   4.23      -0.01
+   LightGBM, píxel y promedios          3.58       0.28
+   Red convolucional                    2.65       0.60
+   LightGBM, promedios y coordenadas    2.47       0.66
+   Red convolucional y coordenadas      2.50       0.65
 \end{salida}

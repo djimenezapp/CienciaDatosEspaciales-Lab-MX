@@ -1,8 +1,15 @@
 \begin{codigo}
 def por_bloque(p): return np.array([recm(p, pr & (b == k)) for k in u[:q]])
-dif = por_bloque(R["LightGBM, píxel y promedios"]) - por_bloque(R["Red convolucional"]); bo = np.array([rng.choice(dif, len(dif)).mean() for _ in range(5000)])
-print(f"Ventaja media de la red por bloque: {dif.mean():.2f} °C, IC 95 % [{np.percentile(bo, 2.5):.2f}, {np.percentile(bo, 97.5):.2f}]; gana en {(dif > 0).sum()} de {q} bloques")
+def ventaja(a, b):                                          # positivo: b tiene menos error que a
+    d = por_bloque(R[a]) - por_bloque(R[b]); bo = np.array([rng.choice(d, len(d)).mean() for _ in range(5000)])
+    print(f"{b}, contra {a}:\n   {d.mean():.2f} °C, IC 95 % [{np.percentile(bo, 2.5):.2f}, {np.percentile(bo, 97.5):.2f}]; gana en {(d > 0).sum()} de {q} bloques")
+ventaja("LightGBM, píxel y promedios", "Red convolucional"); ventaja("LightGBM, promedios y coordenadas", "Red convolucional"); ventaja("LightGBM, promedios y coordenadas", "Red convolucional y coordenadas")
 \end{codigo}
 \begin{salida}
-Ventaja media de la red por bloque: 0.90 °C, IC 95 % [0.45, 1.38]; gana en 14 de 16 bloques
+Red convolucional, contra LightGBM, píxel y promedios:
+   0.90 °C, IC 95 % [0.45, 1.38]; gana en 14 de 16 bloques
+Red convolucional, contra LightGBM, promedios y coordenadas:
+   -0.28 °C, IC 95 % [-0.64, 0.07]; gana en 7 de 16 bloques
+Red convolucional y coordenadas, contra LightGBM, promedios y coordenadas:
+   -0.07 °C, IC 95 % [-0.30, 0.16]; gana en 7 de 16 bloques
 \end{salida}

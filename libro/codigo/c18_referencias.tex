@@ -4,10 +4,10 @@ from lightgbm import LGBMRegressor
 relleno, peso = np.where(val, V, 0), val.astype("float32")
 def media(a, r): return cv2.blur(relleno if a else peso, (r, r))
 capas = [V] + [media(1, r) / np.maximum(media(0, r), 1e-6) for r in (5, 15, 45)]                # píxel y promedios de 150, 450 y 1350 m
-F = np.stack(capas, -1); idx = rng.choice(np.flatnonzero(entrena), 200_000, replace=False); Y = T.ravel(); Fv = F.reshape(-1, 4)
+F = np.stack(capas + [fil.astype("float32"), col.astype("float32")], -1); idx = rng.choice(np.flatnonzero(entrena), 200_000, replace=False); Y = T.ravel(); Fv = F.reshape(-1, 6)
 recm = lambda p, m: float(np.sqrt(np.mean((p[m] - T[m])**2))); R = {}
 B = np.polyfit(V[entrena], T[entrena], 1); R["Lineal, un píxel"] = B[0] * V + B[1]
-for n, c in [("LightGBM, un píxel", [0]), ("LightGBM, píxel y promedios", [0, 1, 2, 3])]:
+for n, c in [("LightGBM, un píxel", [0]), ("LightGBM, píxel y promedios", [0, 1, 2, 3]), ("LightGBM, promedios y coordenadas", [0, 1, 2, 3, 4, 5])]:
     m = LGBMRegressor(n_estimators=300, learning_rate=.05, num_leaves=31, n_jobs=2, verbose=-1, random_state=0).fit(Fv[idx][:, c], Y[idx]); o = np.full(Y.shape, np.nan, "float32"); s = val.ravel(); o[s] = m.predict(Fv[s][:, c]); R[n] = o.reshape(T.shape)
 R["Media de entrenamiento"] = np.full(T.shape, T[entrena].mean())
 \end{codigo}

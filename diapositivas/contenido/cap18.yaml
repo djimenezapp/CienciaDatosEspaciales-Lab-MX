@@ -8,7 +8,7 @@ etapa:
 diapositivas:
   - t: portada
     d: |
-      PROFESOR: GeoAI es el uso de inteligencia artificial, sobre todo aprendizaje profundo, con datos geográficos. Hoy vemos un caso donde gana con claridad y otro donde casi no aporta.
+      PROFESOR: GeoAI es el uso de inteligencia artificial, sobre todo aprendizaje profundo, con datos geográficos. Hoy vemos qué aporta y, sobre todo, contra qué hay que compararlo.
   - t: objetivos
     d: |
       PROFESOR: No vamos a volvernos expertos en redes en una clase. Vamos a entender qué hacen con los vecinos y cómo evaluarlas.
@@ -56,25 +56,41 @@ diapositivas:
     cod: 18_cnn
     puntos:
       - "Con **un píxel**, la humedad no predice nada en bloques nuevos"
-      - "Con promedios del entorno, R² de **0.28**"
-      - "Con la red convolucional, **0.60**, y el error baja de 4.2 a 2.65 °C"
+      - "Con promedios del entorno, R² de **0.28**; con la red convolucional, **0.60**"
+      - "Pero los árboles **con coordenadas** llegan a **0.66**"
+      - Con la misma información, la red **empata**
     min: 6
     d: |
-      PROFESOR: Fíjense en el orden de la tabla: primero la media, luego lo lineal, luego árboles con contexto hecho a mano, al final la red. Cada escalón se justifica contra el anterior.
+      PROFESOR: Tapen los dos últimos renglones. Quien se detenga ahí publica que la red duplica a los árboles.
 
-      PROFESOR: Lo que la red aprendió es textura: cómo se ve una zona urbana, una parcela o una ladera.
+      PROFESOR: Ahora destápenlos. A los árboles les bastó saber la fila y la columna del píxel. La red con esas coordenadas empata.
+
+      PREGUNTA AL GRUPO: ¿Por qué ayudan las coordenadas?
+
+      RESPUESTA ESPERADA: Los bloques de prueba están rodeados de bloques conocidos, y hay zonas cálidas y frescas de varios kilómetros. El modelo interpola.
   - t: salida
     titulo: ¿Podría ser suerte?
     cod: 18_bloques
     puntos:
       - "La unidad independiente es el **bloque**, no el píxel"
-      - "Gana en **14 de 16** bloques y el intervalo excluye el cero"
-      - Una prueba con cientos de miles de píxeles daría un p ridículo **y sin sentido**
-      - "Entrenado en el oeste, el modelo de árboles falla más en el este: **4.56 °C**"
+      - "Contra la referencia débil, la red gana en **14 de 16**"
+      - "Contra la buena, en **7 de 16**, y el intervalo incluye el cero"
     d: |
       PROFESOR: Es la lección del capítulo 1 a otra escala: un millón de píxeles no son un millón de observaciones.
 
-      PROFESOR: Y nada garantiza que funcione en Mérida o en agosto. Para afirmarlo hay que probarlo ahí.
+      PROFESOR: Y la otra lección es la elección del rival. Comparar una red ajustada con cuidado contra una referencia descuidada es uno de los errores frecuentes del capítulo.
+  - t: salida
+    titulo: "Una prueba más dura: de oeste a este"
+    cod: 18_oeste
+    puntos:
+      - "Sin coordenadas, el error sube de 3.58 a **4.58 °C**"
+      - "Con ellas, de 2.47 a **3.62**"
+      - En otra ciudad, la fila y la columna **no significan nada**
+    min: 4
+    d: |
+      PROFESOR: Rellenar huecos de una escena y predecir en otra zona son usos distintos. Es el capítulo 15 otra vez.
+
+      PROFESOR: Nada garantiza que esto funcione en Mérida o en agosto. Para afirmarlo hay que probarlo ahí.
   - t: tabla
     titulo: Una red de grafos para los municipios
     tabla:
@@ -89,9 +105,9 @@ diapositivas:
   - t: tarjetas
     titulo: Cuándo vale la pena
     items:
-      - cab: Sí
+      - cab: Con frecuencia
         n: "✓"
-        txt: Con **imágenes**. El contexto es rico y difícil de resumir a mano.
+        txt: Con **imágenes**. El contexto es rico, sobre todo si hay que predecir en otros lugares.
       - cab: Quizá
         n: "~"
         txt: Con **grafos grandes**, como redes viales, transporte o millones de nodos.
@@ -120,7 +136,7 @@ diapositivas:
   - t: cierre
     puntos:
       - Convolución y mensajes son **promedios de vecinos aprendidos**
-      - "Con imágenes, la red ganó: R² de **0.60** contra 0.28"
+      - "Con la imagen de León, la red **empató** con una buena referencia"
       - Con tablas municipales, la ventaja es **modesta**
       - La unidad es el **bloque**, no el píxel
       - Primero la referencia sencilla, **después** la red

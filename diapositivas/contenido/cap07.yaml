@@ -76,7 +76,7 @@ diapositivas:
       - Los coeficientes siguen siendo **correctos en promedio**
       - Lo que falla es la medida de su **precisión**
       - "Con dependencia de 0.6, un intervalo de 95 % acierta **73 %** de las veces"
-      - "Con 0.9, menos de **40 %**"
+      - "Con 0.9, cerca de **40 %**"
     d: |
       PROFESOR: Es una simulación: conocemos el valor verdadero y contamos cuántas veces el intervalo lo contiene. Debería ser 95 de cada 100.
 

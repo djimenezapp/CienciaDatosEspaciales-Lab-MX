@@ -1,7 +1,11 @@
 \begin{codigo}
 oe = val & (col < np.median(col[val])); es = val & ~oe; mm = LGBMRegressor(n_estimators=300, learning_rate=.05, num_leaves=31, n_jobs=2, verbose=-1, random_state=0); i2 = rng.choice(np.flatnonzero(oe), 200_000, replace=False)
-mm.fit(Fv[i2], Y[i2]); o = np.full(Y.shape, np.nan, "float32"); s = es.ravel(); o[s] = mm.predict(Fv[s]); print(f"LightGBM entrenado en la mitad oeste y probado en la este: RECM {recm(o.reshape(T.shape), es):.2f} °C")
+s = es.ravel(); print("Entrenados en la mitad oeste y probados en la este (RECM, °C):")
+for n, c in [("LightGBM, píxel y promedios", [0, 1, 2, 3]), ("LightGBM, promedios y coordenadas", [0, 1, 2, 3, 4, 5])]:
+    o = np.full(Y.shape, np.nan, "float32"); o[s] = mm.fit(Fv[i2][:, c], Y[i2]).predict(Fv[s][:, c]); print(f"   {n:34s} {recm(o.reshape(T.shape), es):.2f}")
 \end{codigo}
 \begin{salida}
-LightGBM entrenado en la mitad oeste y probado en la este: RECM 4.56 °C
+Entrenados en la mitad oeste y probados en la este (RECM, °C):
+   LightGBM, píxel y promedios        4.58
+   LightGBM, promedios y coordenadas  3.62
 \end{salida}

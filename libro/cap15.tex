@@ -27,7 +27,7 @@ Usaremos un bosque aleatorio que predice el logaritmo de la mortalidad registrad
 
 \figura[1]{f15_validacion}{Izquierda: bloques de 300\,km. Derecha: error estimado por dos validaciones y error real en dos usos distintos.}
 
-El $R^2$ va de 0.66 a 0.32 sin que cambien ni los datos ni el algoritmo. Conforme los municipios de prueba quedan más lejos de los de entrenamiento, el error crece.
+El $R^2$ va de 0.66 a 0.32 sin que cambien ni los datos ni el algoritmo. Conforme los municipios de prueba quedan más lejos de los de entrenamiento, el error crece. El valor por bloques depende además de dónde empieza la cuadrícula: con diez orígenes distintos para los bloques de 300\,km, el $R^2$ va de 0.43 a 0.58, con media de 0.50. El de la tabla es uno de los más altos, así que conviene repetir e informar el intervalo.
 
 Hay una excepción instructiva. Con entidades completas la distancia mediana es menor que con bloques de 300\,km y, aun así, el error es mayor. Los municipios de una entidad comparten más que cercanía: el mismo sistema estatal de salud, los mismos criterios para hacer pruebas y registrar. Al apartar la entidad se pierde esa información.
 

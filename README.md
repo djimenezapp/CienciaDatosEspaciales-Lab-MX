@@ -2,7 +2,7 @@
 
 **Detectar, explicar y predecir en el territorio, con Python y datos de México**
 
-Daniel Jiménez Alcantar · Versión 1.3 · Diciembre de 2026
+Daniel Jiménez Alcantar · Versión 1.4 · Diciembre de 2026
 
 Libro completo: [PDF](pdf/Modelos_de_Ciencia_de_Datos_Espaciales.pdf) · Respuestas de los ejercicios: [PDF](pdf/Respuestas_ejercicios.pdf)
 

@@ -8,18 +8,7 @@ from nbclient import NotebookClient
 from celda_colab import agregar
 root = pathlib.Path(__file__).resolve().parent.parent   # raíz del repositorio
 src = root/'codigo'/'capitulos'
-def parse(path):
-    cells, cur = [], None
-    for line in path.read_text().splitlines():
-        m = re.match(r'# %%\s*(.*)$', line)
-        if m:
-            if cur: cells.append(cur)
-            cur = {'tag': m.group(1).strip(), 'lines': []}
-        elif cur is not None:
-            cur['lines'].append(line)
-    if cur: cells.append(cur)
-    for c in cells: c['src'] = '\n'.join(c['lines']).strip('\n')
-    return cells
+from build_nb_parse import parse
 def tex_escape_out(s):  # salida dentro de verbatim-like listing: no escapes needed
     return s
 (root/'codigo'/'ejecutados').mkdir(exist_ok=True)

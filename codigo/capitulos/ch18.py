@@ -27,10 +27,10 @@ from lightgbm import LGBMRegressor
 relleno, peso = np.where(val, V, 0), val.astype("float32")
 def media(a, r): return cv2.blur(relleno if a else peso, (r, r))
 capas = [V] + [media(1, r) / np.maximum(media(0, r), 1e-6) for r in (5, 15, 45)]                # píxel y promedios de 150, 450 y 1350 m
-F = np.stack(capas, -1); idx = rng.choice(np.flatnonzero(entrena), 200_000, replace=False); Y = T.ravel(); Fv = F.reshape(-1, 4)
+F = np.stack(capas + [fil.astype("float32"), col.astype("float32")], -1); idx = rng.choice(np.flatnonzero(entrena), 200_000, replace=False); Y = T.ravel(); Fv = F.reshape(-1, 6)
 recm = lambda p, m: float(np.sqrt(np.mean((p[m] - T[m])**2))); R = {}
 B = np.polyfit(V[entrena], T[entrena], 1); R["Lineal, un píxel"] = B[0] * V + B[1]
-for n, c in [("LightGBM, un píxel", [0]), ("LightGBM, píxel y promedios", [0, 1, 2, 3])]:
+for n, c in [("LightGBM, un píxel", [0]), ("LightGBM, píxel y promedios", [0, 1, 2, 3]), ("LightGBM, promedios y coordenadas", [0, 1, 2, 3, 4, 5])]:
     m = LGBMRegressor(n_estimators=300, learning_rate=.05, num_leaves=31, n_jobs=2, verbose=-1, random_state=0).fit(Fv[idx][:, c], Y[idx]); o = np.full(Y.shape, np.nan, "float32"); s = val.ravel(); o[s] = m.predict(Fv[s][:, c]); R[n] = o.reshape(T.shape)
 R["Media de entrenamiento"] = np.full(T.shape, T[entrena].mean())
 # %% cnn
@@ -38,7 +38,7 @@ torch.manual_seed(18); torch.set_num_threads(2)
 class Red(nn.Module):                                      # codificador-decodificador pequeño, tipo U-Net
     def __init__(s, c=16):
         super().__init__(); cv = lambda a, b: nn.Sequential(nn.Conv2d(a, b, 3, padding=1), nn.BatchNorm2d(b), nn.ReLU())
-        s.e1, s.e2, s.e3, s.e4 = cv(2, c), cv(c, 2 * c), cv(2 * c, 4 * c), cv(4 * c, 4 * c); s.d3, s.d2, s.d1 = cv(8 * c, 2 * c), cv(4 * c, c), cv(2 * c, c); s.sal = nn.Conv2d(c, 1, 1)
+        s.e1, s.e2, s.e3, s.e4 = cv(len(ent), c), cv(c, 2 * c), cv(2 * c, 4 * c), cv(4 * c, 4 * c); s.d3, s.d2, s.d1 = cv(8 * c, 2 * c), cv(4 * c, c), cv(2 * c, c); s.sal = nn.Conv2d(c, 1, 1)
         s.b, s.u = nn.MaxPool2d(2), nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
     def forward(s, x):
         a = s.e1(x); b = s.e2(s.b(a)); c = s.e3(s.b(b)); z = s.e4(s.b(c))
@@ -63,16 +63,22 @@ def fijar(red, pasos=1200, lote=8, t=128):
             if e < mejor: mejor, copia = e, {k: v.clone() for k, v in red.state_dict().items()}
     red.load_state_dict(copia); return red
 red = fijar(Red()); R["Red convolucional"] = predecir(red); print(f"Parámetros: {sum(p.numel() for p in red.parameters()):,}")
+solo = ent; xy = np.stack([(a - a.mean()) / a.std() for a in (fil, col)]).astype("float32"); ent = torch.cat([solo, torch.tensor(xy)])      # ahora con coordenadas
+torch.manual_seed(18); R["Red convolucional y coordenadas"] = predecir(fijar(Red())); ent = solo
 pr = prueba & (fil < H) & (col < G); sd = float(T[pr].std())
-print("Error en bloques de prueba (RECM, °C)          R2")
-for n in ["Media de entrenamiento", "Lineal, un píxel", "LightGBM, un píxel", "LightGBM, píxel y promedios", "Red convolucional"]: print(f"   {n:30s} {recm(R[n], pr):6.2f} {1 - (recm(R[n], pr) / sd)**2:10.2f}")
+print("Error en bloques de prueba (RECM, °C)              R2")
+for n in ["Media de entrenamiento", "Lineal, un píxel", "LightGBM, un píxel", "LightGBM, píxel y promedios", "Red convolucional", "LightGBM, promedios y coordenadas", "Red convolucional y coordenadas"]: print(f"   {n:34s} {recm(R[n], pr):6.2f} {1 - (recm(R[n], pr) / sd)**2:10.2f}")
 # %% bloques
 def por_bloque(p): return np.array([recm(p, pr & (b == k)) for k in u[:q]])
-dif = por_bloque(R["LightGBM, píxel y promedios"]) - por_bloque(R["Red convolucional"]); bo = np.array([rng.choice(dif, len(dif)).mean() for _ in range(5000)])
-print(f"Ventaja media de la red por bloque: {dif.mean():.2f} °C, IC 95 % [{np.percentile(bo, 2.5):.2f}, {np.percentile(bo, 97.5):.2f}]; gana en {(dif > 0).sum()} de {q} bloques")
+def ventaja(a, b):                                          # positivo: b tiene menos error que a
+    d = por_bloque(R[a]) - por_bloque(R[b]); bo = np.array([rng.choice(d, len(d)).mean() for _ in range(5000)])
+    print(f"{b}, contra {a}:\n   {d.mean():.2f} °C, IC 95 % [{np.percentile(bo, 2.5):.2f}, {np.percentile(bo, 97.5):.2f}]; gana en {(d > 0).sum()} de {q} bloques")
+ventaja("LightGBM, píxel y promedios", "Red convolucional"); ventaja("LightGBM, promedios y coordenadas", "Red convolucional"); ventaja("LightGBM, promedios y coordenadas", "Red convolucional y coordenadas")
 # %% oeste
 oe = val & (col < np.median(col[val])); es = val & ~oe; mm = LGBMRegressor(n_estimators=300, learning_rate=.05, num_leaves=31, n_jobs=2, verbose=-1, random_state=0); i2 = rng.choice(np.flatnonzero(oe), 200_000, replace=False)
-mm.fit(Fv[i2], Y[i2]); o = np.full(Y.shape, np.nan, "float32"); s = es.ravel(); o[s] = mm.predict(Fv[s]); print(f"LightGBM entrenado en la mitad oeste y probado en la este: RECM {recm(o.reshape(T.shape), es):.2f} °C")
+s = es.ravel(); print("Entrenados en la mitad oeste y probados en la este (RECM, °C):")
+for n, c in [("LightGBM, píxel y promedios", [0, 1, 2, 3]), ("LightGBM, promedios y coordenadas", [0, 1, 2, 3, 4, 5])]:
+    o = np.full(Y.shape, np.nan, "float32"); o[s] = mm.fit(Fv[i2][:, c], Y[i2]).predict(Fv[s][:, c]); print(f"   {n:34s} {recm(o.reshape(T.shape), es):.2f}")
 # %% [md] ## 3. Una red de grafos para los municipios
 # %% grafo
 import geopandas as gpd
