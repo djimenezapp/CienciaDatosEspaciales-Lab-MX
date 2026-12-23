@@ -23,11 +23,23 @@ diapositivas:
         - ["2026-B125", Afluencia del Metro, Describir, Red y tiempo]
         - ["2026-B104", Modelos epidemiológicos, Predecir, Área y tiempo]
     d: |
-      PROFESOR: Codirigidos con los doctores Ventura Molina, Zagal Flores y Escalante Notario, y con la doctora Herrera Delgado.
-
       PREGUNTA AL GRUPO: Con la tabla del capítulo 1, ¿qué familia de métodos le toca a cada uno?
 
       RESPUESTA ESPERADA: Kriging; riesgo por área; modelos espaciales de precio; análisis de red; modelos temporales con territorio.
+  - t: tabla
+    titulo: Quiénes los hicieron
+    min: 2
+    tabla:
+      encab: [TT, Estudiantes, Codirección]
+      colW: [1.6, 6.7, 3.6]
+      filas:
+        - ["2026-A119", "Rafael Díaz Contreras Núñez, Sergio Uriel Iturbide Serrano y Alejandro Ramírez Montiel", "Elías Jesús Ventura Molina"]
+        - ["2026-B131", "Alicia Amayranit Cuenca García, Luis Fernando Oliva González y Edgar Alejandro Zúñiga Cedillo", "Roberto Eswart Zagal Flores"]
+        - ["2026-A082", "Kevin Jesús González Sosa y José Manuel Torres Gutiérrez", "Lizbeth Berenice Herrera Delgado"]
+        - ["2026-B125", "Luis Rogelio Pérez Hurtado, Evelyn Abril Escudero Gutiérrez y Juan Carlos Mendiola Gómez", "Roberto Eswart Zagal Flores"]
+        - ["2026-B104", "Jonathan Yael Aguilar Cruz y Paola Guzmán Martínez", "Enrique Escalante Notario"]
+    d: |
+      PROFESOR: Los autores son ellos. Cuando usen una cifra de estos trabajos, cítenlos por su nombre; en la bibliografía del libro está cada referencia.
   - t: texto
     titulo: "Islas de calor: ¿cuántos datos hay en realidad?"
     puntos:
