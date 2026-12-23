@@ -1,0 +1,141 @@
+titulo: "Del modelo al sistema: la arquitectura de SIGES"
+corto: SIGES
+archivo: Arquitectura_de_SIGES
+subtitulo: Que el resultado se pueda repetir, explicar y usar
+parte: "Parte VI · Espacio, tiempo y sistemas"
+etapa:
+  - "Etapa 6 | Comunicación: del análisis al sistema"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Un análisis responde una vez. Un sistema responde cada vez que llegan datos nuevos, para personas que no escribieron el código. Con eso cerramos el curso.
+  - t: objetivos
+    d: |
+      PROFESOR: Usamos como ejemplo SIGES, el Sistema de Información Geoespacial en Salud que desarrollé en el doctorado.
+  - t: pregunta
+    pregunta: Alguien ve una cifra en su mapa y pregunta **«¿de dónde salió?»**. ¿Podrían contestar dentro de un año?
+    d: |
+      ACTIVIDAD (2 min): Pidan que levanten la mano quienes sí podrían.
+
+      RESPUESTA ESPERADA: Casi nadie.
+
+      PROFESOR: La respuesta debe existir sin depender de la memoria de nadie. Todo lo de hoy apunta a eso.
+  - t: figura
+    titulo: Cinco capas
+    fig: f22_siges
+    min: 6
+    d: |
+      PROFESOR: Fuentes, base de datos, análisis, resultados y visor. SQL Server guarda las tablas y las geometrías; QGIS y Python calculan; los resultados se guardan en archivos JSON con versión; y una aplicación web con OpenLayers y Chart.js los muestra.
+
+      PROFESOR: La decisión más importante es separar el cálculo de la presentación. Ajustar los modelos toma decenas de minutos y mostrar un mapa debe tomar segundos. El visor no calcula: lee.
+  - t: salida
+    titulo: Un contrato para los datos
+    cod: 22_contrato
+    puntos:
+      - Condiciones que deben cumplirse **antes de calcular**
+      - "Tres reglas fallan, y las tres son **conocidas**"
+      - No exige datos perfectos; evita que un problema **pase inadvertido**
+    d: |
+      PROFESOR: La mayoría de los errores del libro no estuvieron en los modelos: una coordenada de relleno, municipios sin población, una clave leída como número.
+
+      PREGUNTA AL GRUPO: ¿Qué regla agregarían para un catálogo de estaciones?
+
+      RESPUESTA ESPERADA: Clave única, coordenadas dentro del municipio declarado, fechas en el periodo, valores físicamente posibles.
+  - t: codigo
+    titulo: "Consultas espaciales rápidas"
+    wc: 7.6
+    fsc: 15
+    lenguaje: SQL
+    codigo: |
+      -- T-SQL: hospitales a menos de 30 km
+      DECLARE @p geography =
+        geography::Point(17.0608, -96.7253, 4326);
+
+      SELECT TOP 10 clues, nombre,
+        ubicacion.STDistance(@p) / 1000 AS km
+      FROM hospitales
+      WHERE ubicacion.STDistance(@p) <= 30000
+      ORDER BY km;
+    puntos:
+      - Un **índice espacial** descarta casi todo de un vistazo
+      - En nuestra prueba, **más de 100 veces** más rápido
+      - "200 hospitales contra 2 469 municipios son 493 800 comparaciones **sin** índice"
+      - El tipo geography mide en **metros**
+    d: |
+      PROFESOR: El índice guarda el rectángulo de cada geometría en un árbol. Primero pregunta qué rectángulos contienen el punto, y solo a esos les hace la prueba completa.
+
+      PROFESOR: El GeoPackage del libro también acepta SQL, porque por dentro es una base SQLite.
+  - t: salida
+    titulo: Mapas ligeros
+    cod: 22_web
+    puntos:
+      - "Con 1 km de tolerancia, de 0.65 a **0.35 MB**"
+      - "Y **1.3 %** del territorio cambia de municipio"
+      - Se simplifican las **fronteras compartidas**, no cada polígono
+      - "**Dos geometrías:** la completa para calcular, la ligera para dibujar"
+    d: |
+      PROFESOR: Si simplifican cada polígono por separado aparecen huecos entre vecinos. Y nunca construyan W, calculen áreas ni asignen puntos con la versión ligera.
+  - t: salida
+    titulo: "Trazabilidad: el manifiesto"
+    cod: 22_manifiesto
+    fs: 16
+    puntos:
+      - Cada resultado viaja con sus **insumos, parámetros y versiones**
+      - La **huella** cambia si cambia un solo carácter
+      - Si los insumos no cambiaron, **se reutiliza** el resultado
+      - Así se contesta la pregunta del inicio
+    d: |
+      PROFESOR: Son veinte renglones y resuelven el "¿de dónde salió?". La huella SHA-256 permite comprobar que el archivo es exactamente el mismo.
+  - t: texto
+    titulo: Comunicar la incertidumbre
+    puntos:
+      - Tasas o riesgos, **no conteos**, con periodo y denominador
+      - "Una categoría para **no concluyente** y otra para **sin datos**"
+      - Cada estimación con su **intervalo** o probabilidad
+      - Paletas que funcionen con **daltonismo**
+      - Escribir junto al mapa lo que **no** permite concluir
+      - Una **tabla equivalente** para quien no puede ver el mapa
+    fs: 18
+    d: |
+      PROFESOR: Es el resumen de todo el curso, en una lista de revisión. Péguenla junto a su monitor.
+  - t: pregunta
+    etiqueta: PRIVACIDAD
+    pregunta: "Un tablero muestra: «2 defunciones, mujeres, 70 a 79 años» en un municipio de **81 habitantes**. ¿Está bien, si no hay nombres?"
+    d: |
+      RESPUESTA ESPERADA: No. Cualquiera del lugar sabe quiénes son.
+
+      PROFESOR: Agregar no siempre anonimiza. Tres medidas comunes: suprimir celdas muy pequeñas, agrupar unidades o categorías y registrar quién consulta el detalle. Los mapas con domicilios no se publican. Y consulten la legislación vigente con el área jurídica de su institución.
+  - t: tarjetas
+    titulo: "Evaluar el sistema: que funcione no basta"
+    items:
+      - cab: Exactitud
+        txt: La pantalla coincide con el análisis. Se prueba **automáticamente**.
+      - cab: Desempeño
+        txt: Tiempo de carga en el **equipo real** de quien lo usa.
+      - cab: Uso
+        txt: Personas del área resuelven **tareas concretas**; se miden aciertos y dudas.
+      - cab: Efecto
+        txt: **Alguna decisión cambió** gracias al sistema.
+    d: |
+      PROFESOR: El último es el más difícil de medir y el único que justifica los otros tres.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: "Usar la geometría **simplificada** para calcular. Es la que está a la mano en el visor, y mueve 1.3 % del territorio sin avisar."
+    d: |
+      PROFESOR: Pasa cuando alguien toma el archivo de la página web y lo usa como base de otro análisis.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (10 min): El 4 cierra el círculo: ubicar cada pieza en su etapa del modelo metodológico.
+  - t: cierre
+    titulo: Ideas clave del curso
+    puntos:
+      - Los datos con ubicación **dependen** de sus vecinos
+      - Un patrón **localiza**; no explica por sí solo
+      - La validación imita el **uso** del modelo
+      - Todo resultado viaja con su **incertidumbre** y su origen
+      - "Pregunte siempre **qué se midió** y a quién se dejó de medir"
+    siguiente: "Presentación de proyectos: una pregunta de su territorio, con las seis etapas."
+    d: |
+      PROFESOR: Volvemos a donde empezamos. Un mapa convence con facilidad, y nuestra tarea es saber cuándo tiene razón.
+
+      PROFESOR: Para el cierre, traigan su proyecto con las seis etapas. No importa que el modelo sea sencillo. Importa que la pregunta sea clara, la validación honesta y que otra persona pueda repetirlo. Gracias.

@@ -1,0 +1,123 @@
+titulo: Modelos espacio-temporales
+corto: Espacio y tiempo
+archivo: Modelos_espacio_temporales
+subtitulo: Focos con historia y pronósticos con vecinos
+parte: "Parte VI · Espacio, tiempo y sistemas"
+etapa:
+  - "Etapas 3 a 5 | Diagnóstico, modelo y validación en el tiempo"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: La epidemia llegó antes a unos lugares y las olas fueron distintas. Sumar tres años en una sola cifra por municipio esconde todo eso.
+  - t: objetivos
+    d: |
+      PROFESOR: Tres preguntas: cuánto de la variación es del lugar, del momento o de los dos; qué focos siguen vivos; y si los vecinos ayudan a pronosticar.
+  - t: eq
+    titulo: Un cubo de datos
+    eqs:
+      - y_{it}=\mu+a_i+b_t+\delta_{it}
+    puntos:
+      - "**a**: el municipio, siempre alto o siempre bajo"
+      - "**b**: el mes; las olas nacionales"
+      - "**δ**: la **interacción**, el calendario propio de cada lugar"
+      - 2 456 municipios por 33 meses
+    d: |
+      PROFESOR: Imaginen una tabla con municipios en los renglones y meses en las columnas. Cada celda se explica con un promedio, algo del renglón, algo de la columna y un resto.
+  - t: ejemplo
+    titulo: "Ejemplo: dos municipios, dos meses"
+    enunciado: "Con **A = (2, 4)** y **B = (4, 10)**, calcule los efectos de municipio y de mes, y la interacción de A."
+    pasos:
+      - "Media general: 20 / 4 = **5**"
+      - "Municipios: promedios 3 y 7, así que a = (**−2, 2**)"
+      - "Meses: promedios 3 y 7, así que b = (**−2, 2**)"
+      - "A en el mes 1: se espera 5 − 2 − 2 = 1 y se observa 2. δ = **1**"
+      - "A en el mes 2: se espera 5 − 2 + 2 = 5 y se observa 4. δ = **−1**"
+    resultado: B creció más que A. Eso es la interacción.
+    d: |
+      PROFESOR: Que calculen la interacción de B: menos uno y uno. Los signos se compensan.
+  - t: salida
+    titulo: ¿Dónde está la variación?
+    cod: 19_varianza
+    puntos:
+      - "La interacción pesa **36 %**, tanto como las diferencias entre municipios"
+      - No es ruido; se parece a la de los **vecinos** (I = 0.37) y a la del **mes anterior** (0.39)
+      - Cada lugar siguió **su propio calendario**
+    d: |
+      PROFESOR: No basta decir "este municipio tiene más casos" y "enero de 2022 fue el pico". Más de un tercio de lo que pasó no cabe en esas dos frases.
+  - t: figura
+    titulo: El agrupamiento cambia mes a mes
+    fig: f19_tiempo
+    min: 7
+    d: |
+      PROFESOR: Las barras son los casos; la línea, el índice de Moran de cada mes. Fíjense en noviembre de 2020 y diciembre de 2021: el índice sube antes que los casos. Su correlación con los casos del mes siguiente es 0.67; con los del mismo mes, 0.32.
+
+      PREGUNTA AL GRUPO: ¿Por qué podría adelantarse?
+
+      RESPUESTA ESPERADA: Porque una ola empieza concentrada en algunas regiones, y cuando llega a todas el contraste disminuye.
+
+      PROFESOR: Es una hipótesis. Son 33 meses y unas cuantas olas; no es una alerta temprana.
+  - t: tabla
+    titulo: Focos con historia
+    tabla:
+      encab: [Tipo, Definición, Municipios, Qué sugiere]
+      filas:
+        - [Constante, Foco en todos los trimestres, "24", Causas estructurales]
+        - [Persistente, En al menos 80 % de ellos, "25", Seguimiento]
+        - [Intermitente, Lo es ahora y lo fue algunas veces, "111", Revisar el calendario]
+        - [Nuevo, Por primera vez en el último, "30", Investigar qué cambió]
+        - [Apagado, Lo fue en al menos la mitad y ya no, "46", Quizá no requiera intervención]
+    d: |
+      PROFESOR: Esto es mucho más útil para decidir que un solo mapa de tres años. No se atiende igual un foco constante que uno que apareció el trimestre pasado.
+
+      PROFESOR: Los umbrales son una convención, así que hay que informarlos.
+  - t: salida
+    titulo: ¿Ayudan los vecinos a pronosticar?
+    cod: 19_pronostico
+    puntos:
+      - "**Origen móvil:** se entrena solo con el pasado"
+      - "Los vecinos bajan el error de 1.183 a **1.166**; ayudan **poco**"
+      - Lo que más mejora es usar un modelo en lugar de **repetir el mes anterior**
+    d: |
+      PROFESOR: Si la epidemia se mueve entre lugares, lo que pasa hoy al lado debería anunciar lo que pasará aquí. Y sí, pero poco. La mayor parte del error viene de las olas nacionales, que ningún rezago anticipa.
+  - t: salida
+    titulo: "¿Es real la mejora?"
+    cod: 19_comparar
+    fs: 16
+    puntos:
+      - Hay 51 mil pronósticos, pero solo **21 meses**
+      - En un mismo mes **todos comparten la ola**
+      - "En el modelo lineal la ganancia es consistente: **17 de 21** meses"
+      - En LightGBM el intervalo **incluye el cero**
+    d: |
+      PROFESOR: ¿Cuál es la unidad independiente? No son los 51 mil pronósticos, son los meses. Con 51 mil, cualquier diferencia minúscula sale significativa.
+  - t: tarjetas
+    titulo: Otros caminos
+    items:
+      - cab: Bayesianos
+        txt: Un BYM2 con efecto **temporal** y de interacción. Ideal con datos escasos.
+      - cab: Barrido con cilindros
+        txt: El círculo del capítulo 13, con el **tiempo** como altura. Para vigilancia.
+      - cab: Kriging con tiempo
+        txt: Para **sensores** que miden de forma continua.
+      - cab: Mecanicistas
+        txt: Describen **cómo** se propaga. Capítulo siguiente.
+    d: |
+      PROFESOR: Cada uno extiende algo que ya vieron. Elijan por la pregunta, no por la novedad.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Partir al azar una tabla de lugares por meses. El modelo **ve el futuro** de su propio municipio y el error sale demasiado bueno.
+    d: |
+      PROFESOR: Es la versión temporal del vecino que sopla. El futuro nunca debe estar en el entrenamiento.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): En el 1 la interacción da cero; discutan qué significa. El 3 repasa las comparaciones múltiples.
+  - t: cierre
+    puntos:
+      - Lugar, tiempo e **interacción** pesan casi lo mismo
+      - El agrupamiento **se adelanta** a los casos; es una hipótesis
+      - Un foco necesita **historia** para orientar la acción
+      - Los vecinos ayudan **poco**, pero de forma consistente
+      - La unidad independiente es el **mes**
+    siguiente: "Capítulo 20 · Modelos SEIRD con territorio y movilidad."
+    d: |
+      PROFESOR: Hasta aquí describimos patrones. La próxima clase proponemos el mecanismo que los produce.

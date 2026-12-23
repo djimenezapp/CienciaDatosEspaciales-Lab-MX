@@ -1,0 +1,117 @@
+titulo: Validación espacial
+corto: Validación espacial
+archivo: Validacion_espacial
+subtitulo: ¿Qué tan bien predice el modelo donde de verdad se va a usar?
+parte: "Parte V · Predecir y agrupar: aprendizaje automático espacial"
+etapa:
+  - "Etapa 5 | Validación: la partición imita el uso previsto"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Empezamos la parte de aprendizaje automático por el final: por la validación. Los algoritmos son los mismos de cualquier curso; lo que cambia con datos espaciales es cómo se evalúan.
+  - t: objetivos
+    d: |
+      PROFESOR: Si solo pudieran llevarse un capítulo de esta parte, que sea este.
+  - t: pregunta
+    pregunta: Un modelo predice precios de vivienda en la Ciudad de México con **R² de 0.92**. ¿Lo usarían en Puebla?
+    d: |
+      ACTIVIDAD (2 min): Pidan una sola pregunta que le harían al autor.
+
+      RESPUESTA ESPERADA: ¿Cómo lo validó? Si apartó casas al azar, cada casa de prueba tenía al lado otra de entrenamiento.
+
+      PROFESOR: Ese 0.92 puede ser correcto y no decir nada sobre Puebla.
+  - t: ejemplo
+    titulo: "Ejemplo: el vecino que sopla la respuesta"
+    d: |
+      PROFESOR: Es el mismo modelo, el más simple posible: copiar al vecino más cercano. Con una validación el error es 1; con la otra, 9.
+
+      PREGUNTA AL GRUPO: ¿Cuál es la correcta?
+
+      RESPUESTA ESPERADA: Las dos. Responden preguntas distintas: rellenar huecos o predecir en un lugar nuevo.
+  - t: salida
+    titulo: El mismo modelo, evaluado de cuatro maneras
+    cod: 15_esquemas
+    puntos:
+      - "El R² va de **0.66 a 0.32** sin cambiar datos ni algoritmo"
+      - Mientras más lejos está la prueba, **más crece el error**
+      - Por entidad es peor que por bloques, aunque la distancia sea menor
+      - Una entidad comparte **sistema de salud y criterios de registro**
+    min: 6
+    d: |
+      PROFESOR: Lean la columna de R2 de arriba abajo. Cualquiera de esos cuatro números podría aparecer en un artículo.
+
+      PROFESOR: El último renglón es interesante. No todo es distancia: al dejar fuera un estado completo se pierde también su forma de hacer pruebas y de registrar.
+  - t: figura
+    titulo: Error prometido y error real
+    fig: f15_validacion
+    min: 6
+    d: |
+      PROFESOR: Aquí hacemos lo que casi nadie hace: comprobar qué validación decía la verdad. Reservamos municipios, prometemos un error y luego medimos el real.
+  - t: salida
+    titulo: ¿Cuál validación tiene razón?
+    cod: 15_prueba
+    puntos:
+      - "Municipios **intercalados**: al azar acierta (0.559 contra 0.564)"
+      - "Región **nueva**: al azar promete 0.555 y se obtiene **0.780**"
+      - Los bloques se acercan más, pero también se quedan cortos
+      - No hay una validación correcta **en abstracto**
+    d: |
+      PROFESOR: Si voy a completar municipios que faltan entre otros conocidos, la validación al azar es la buena y los bloques son pesimistas. Si voy a otra región, el error real resulta 40 % mayor que el prometido al azar.
+
+      PROFESOR: La partición debe imitar la distancia entre los datos que tengo y los lugares donde usaré el modelo.
+  - t: tabla
+    titulo: La partición, según el uso
+    tabla:
+      encab: [Uso previsto, Partición]
+      filas:
+        - [Completar municipios faltantes entre otros conocidos, Al azar]
+        - [Aplicar el modelo en otra región, Bloques grandes o regiones completas]
+        - [Aplicarlo en otra entidad o institución, Dejar una entidad fuera]
+        - [Predecir el año siguiente, Corte en el tiempo]
+        - [Otra región en otro año, Corte en el espacio y en el tiempo]
+    d: |
+      PROFESOR: Si el uso es extrapolar, el bloque debe ser al menos del tamaño del alcance de la dependencia. En el correlograma del capítulo 4 eran entre 100 y 200 kilómetros; aquí usamos bloques de 300.
+  - t: salida
+    titulo: Variables que memorizan el lugar
+    cod: 15_variables
+    puntos:
+      - "Al azar, las coordenadas **solas** ganan: 0.546 contra 0.533"
+      - "Por bloques, la relación se **invierte**: 0.238 contra 0.426"
+      - Lo mismo pasa con el código postal o la clave de la entidad
+      - Si elige variables al azar, **ganan las que memorizan**
+    d: |
+      PROFESOR: Las coordenadas no son inútiles. Pero la mayor parte de su mérito aparente es reconocer al vecino.
+
+      PREGUNTA AL GRUPO: ¿Qué otra variable de sus proyectos identifica el lugar sin decirlo?
+
+      RESPUESTA ESPERADA: La clave de la escuela, del hospital, de la estación; la distancia a un punto fijo.
+  - t: def
+    titulo: El área de aplicabilidad
+    nombre: ¿Se parece a algo que el modelo ya vio?
+    txt: El índice de disimilitud mide la distancia al dato de entrenamiento más cercano en el espacio de las variables, no en el mapa. Lo que rebasa un umbral queda fuera.
+    eq: "\\text{RECM dentro}=0.73\\qquad\\qquad \\text{RECM fuera}=1.09"
+    puntos:
+      - "En los más parecidos el error es **0.62**; en los más raros, **0.92**"
+      - "Los raros son municipios pequeños o muy marginados, **donde más interesa predecir**"
+    d: |
+      PROFESOR: Un municipio puede estar a 500 kilómetros y ser casi gemelo de uno conocido. Y otro puede estar al lado y ser único.
+
+      PROFESOR: Cien municipios quedan fuera. La recomendación es pintarlos distinto en el mapa, en lugar de dar una estimación con la misma seguridad que en el resto.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Informar un solo número de desempeño **sin decir cómo se hizo la partición**. Con datos espaciales, ese número no se puede interpretar.
+    d: |
+      PROFESOR: Cuando revisen un artículo, busquen primero la partición. Si no está, pregúntenla.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 2 es el más útil: tres usos, tres particiones. El 3 es una trampa muy común en concursos de datos.
+  - t: cierre
+    puntos:
+      - La validación al azar deja que **los vecinos soplen**
+      - La partición imita el **uso previsto**
+      - "Al azar promete 0.555; en una región nueva se obtiene **0.780**"
+      - Las coordenadas pueden **memorizar**
+      - Muestre dónde el modelo **no tiene en qué apoyarse**
+    siguiente: "Capítulo 16 · Árboles y ensambles con variables espaciales."
+    d: |
+      PROFESOR: Ahora sí, los algoritmos. La próxima clase preguntamos si le ganan a una regresión.

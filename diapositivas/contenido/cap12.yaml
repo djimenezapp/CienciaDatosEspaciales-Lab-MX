@@ -1,0 +1,133 @@
+titulo: Semivariograma y kriging
+corto: Kriging
+archivo: Semivariograma_y_kriging
+subtitulo: Estimar donde nadie midió, y decir qué tan seguro es
+parte: "Parte IV · Superficies, puntos y redes"
+etapa:
+  - "Etapas 3 a 5 | Datos continuos: diagnóstico, modelo y validación"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Hay 26 estaciones de monitoreo en una ciudad con más de mil colonias. ¿Qué temperatura hay en las demás? Hoy aprendemos a estimarla y a decir cuánto confiar.
+  - t: objetivos
+    d: |
+      PROFESOR: El tercer objetivo distingue al kriging de otros interpoladores: no solo da un valor, da su incertidumbre.
+  - t: figura
+    titulo: Los datos y cómo se pierde el parecido
+    fig: f12_variograma
+    min: 5
+    d: |
+      PROFESOR: A la izquierda, la altitud de 1 461 aeródromos. Usamos altitud porque es continua y cualquiera la puede verificar en un mapa. Los pasos son los mismos para temperatura o contaminación.
+
+      PROFESOR: A la derecha está el protagonista de hoy, el semivariograma. Lo construimos en dos diapositivas más.
+  - t: ejemplo
+    titulo: "Ejemplo: la altitud en el kilómetro 15"
+    enunciado: "Tres pistas están en los kilómetros **0, 10 y 30** de una carretera, a **100, 140 y 200 m** de altitud. Estime la altitud en el kilómetro 15."
+    pasos:
+      - "**Distancia inversa.** Distancias 15, 5 y 15; pesos 1/225, 1/25 y 1/225"
+      - "Normalizados: 0.091, 0.818 y 0.091. Estimación: **141.8 m**"
+      - "**Kriging** con semivariograma lineal. Pesos: 0, 0.75 y 0.25"
+      - "Estimación: 0.75(140) + 0.25(200) = **155 m**"
+    resultado: "El kilómetro 0 queda detrás del 10 y no agrega información. La distancia inversa no puede notarlo."
+    d: |
+      PREGUNTA AL GRUPO: ¿Por qué el kriging le da peso cero al primer punto?
+
+      RESPUESTA ESPERADA: Porque el del kilómetro 10 está en medio y ya aporta lo que el primero sabía.
+
+      PROFESOR: La distancia inversa solo mira la distancia de cada dato al punto buscado. El kriging mira además las distancias entre los datos.
+  - t: def
+    titulo: El semivariograma
+    nombre: Diferencia típica a distancia h
+    txt: Mitad del promedio de las diferencias al cuadrado entre pares de lugares separados una distancia h.
+    eq: \gamma(h)=\frac{1}{2N(h)}\sum_{d_{ij}\approx h}(z_i-z_j)^2
+    puntos:
+      - "**Pepita:** lo que cambia a distancias mínimas, más el error de medición"
+      - "**Meseta:** donde deja de crecer · **Alcance:** la distancia a la que llega"
+    d: |
+      PROFESOR: Es el espejo del correlograma del capítulo 4: donde uno baja, el otro sube. Si lo cercano se parece, la curva empieza abajo.
+
+      PREGUNTA AL GRUPO: ¿Qué significaría un semivariograma plano desde el principio?
+
+      RESPUESTA ESPERADA: Que no hay dependencia espacial. El kriging devolvería la media.
+  - t: tabla
+    titulo: Tres modelos para la misma curva
+    tabla:
+      encab: [Modelo, Error de ajuste, Lectura]
+      filas:
+        - [Exponencial, "464", El mejor; cambia rápido cerca del origen]
+        - [Esférico, "547", Muy parecido al anterior]
+        - [Gaussiano, "4 777", Supone un fenómeno muy suave y falla en las distancias cortas]
+    nota: "En el TT 2026-A119, con temperatura, ganó el **gaussiano**. Tiene sentido: la temperatura media varía con suavidad y el relieve no."
+    d: |
+      PROFESOR: Elegir el modelo no es un trámite. Hay que mirar la curva y pensar en el fenómeno.
+  - t: eq
+    titulo: Kriging ordinario
+    eqs:
+      - \hat z(u)=\sum_i\lambda_iz_i,\qquad \sum_i\lambda_i=1
+      - \begin{pmatrix}\Gamma&\mathbf 1\\ \mathbf 1^\top&0\end{pmatrix}\begin{pmatrix}\bm\lambda\\ \mu\end{pmatrix}=\begin{pmatrix}\bm\gamma_u\\ 1\end{pmatrix}
+      - \sigma^2(u)=\bm\lambda^\top\bm\gamma_u+\mu
+    puntos:
+      - Los pesos **minimizan** la varianza del error
+      - Salen de un **sistema lineal**
+      - La varianza sale del **mismo cálculo**
+    d: |
+      PROFESOR: Gamma mayúscula tiene las semivarianzas entre los datos; gamma u, las de cada dato con el punto buscado. Se resuelve un sistema por cada punto del mapa.
+  - t: salida
+    titulo: ¿Vale la pena?
+    cod: 12_kriging
+    puntos:
+      - Reduce el error a la **tercera parte** del de la media nacional
+      - Contra la distancia inversa, la ventaja es **modesta**
+      - Lo que agrega es la **incertidumbre**
+    d: |
+      PROFESOR: Seamos honestos: 246 contra 255 metros. Con muchos datos, casi cualquier método que use a los vecinos funciona. La razón para usar kriging es la siguiente diapositiva.
+  - t: salida
+    titulo: ¿Es confiable la incertidumbre?
+    cod: 12_incertidumbre
+    fs: 16
+    puntos:
+      - "El intervalo de 95 % cubre **94 %**: parece perfecto"
+      - "El de 50 % cubre **79 %**: es demasiado cauteloso casi siempre"
+      - Y en unos pocos lugares **se equivoca mucho**
+      - Un solo semivariograma promedia la costa con la sierra
+    d: |
+      PROFESOR: Si solo revisan el 95 %, creen que todo está bien. El de 50 % delata el problema.
+
+      PROFESOR: Los peores errores están en barrancas, donde una pista a 450 metros queda junto a otra a 1 800. Es heterogeneidad, ahora en la variación.
+  - t: salida
+    titulo: Interpolar no es extrapolar
+    cod: 12_distancia
+    puntos:
+      - "Sin datos a menos de 100 km, el error sube de 246 a **442 m**"
+      - La desviación informada **también sube**
+      - "El kriging **avisa** cuando no sabe"
+    d: |
+      PROFESOR: Quitamos los datos cercanos para imitar una zona sin estaciones. El error casi se duplica, y el modelo lo dice. Muchos algoritmos de aprendizaje automático no avisan; lo veremos en el capítulo 15.
+  - t: figura
+    titulo: La superficie y su incertidumbre
+    fig: f12_superficie
+    min: 5
+    d: |
+      PROFESOR: Los dos mapas van siempre juntos. El de la derecha dice dónde no creerle al de la izquierda.
+
+      PREGUNTA AL GRUPO: Los aeródromos promedian 677 metros y la superficie, 890. ¿Por qué?
+
+      RESPUESTA ESPERADA: Porque las pistas se construyen en costas y valles. No son una muestra al azar del territorio.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: "No use kriging con **datos por área**. La mortalidad de un municipio no es una medición en un punto; para eso está el BYM2."
+    d: |
+      PROFESOR: Se ve mucho en la práctica, porque el mapa queda muy bonito. Tampoco se recomienda con menos de 50 puntos.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 1 se hace a mano con cuatro puntos. El 4 obliga a entender por qué el kriging pasa exactamente por los datos.
+  - t: cierre
+    puntos:
+      - El semivariograma mide **cómo se pierde el parecido**
+      - El kriging pondera con esa información, **no solo con la distancia**
+      - Entrega un valor **y su incertidumbre**
+      - Compruebe la **cobertura** de los intervalos
+      - Las estaciones rara vez son una **muestra al azar**
+    siguiente: "Capítulo 13 · Patrones de puntos y detección de conglomerados."
+    d: |
+      PROFESOR: La próxima clase la ubicación será el dato. Vamos a trabajar con sismos.

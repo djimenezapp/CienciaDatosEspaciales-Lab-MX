@@ -1,0 +1,147 @@
+titulo: Qué es un modelo de ciencia de datos espaciales
+corto: Modelo espacial
+archivo: Que_es_un_modelo_espacial
+subtitulo: Por qué los datos con ubicación necesitan su propio método
+parte: Parte I · Fundamentos
+etapa:
+  - "Todas | Panorama del modelo metodológico de seis etapas"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Buenos días. Hoy empezamos el curso con una idea incómoda: muchos análisis correctos en el papel fallan cuando los datos tienen ubicación. Vamos a ver por qué, y con qué procedimiento lo vamos a resolver durante todo el libro.
+  - t: objetivos
+    d: |
+      PROFESOR: Son cuatro objetivos. El primero es el más importante: entender qué se rompe cuando los datos dependen de sus vecinos. Los otros tres nos dan el lenguaje y el mapa del curso.
+
+      TRANSICIÓN: Empiezo con un experimento mental.
+  - t: pregunta
+    pregunta: Generamos **dos mapas al azar**, sin ninguna relación entre ellos. ¿Con qué frecuencia una regresión dirá que sí están relacionados?
+    opciones:
+      - Nunca, porque son independientes
+      - Cerca del **5 %** de las veces
+      - Más de la **mitad** de las veces
+      - Depende de cómo sean los mapas
+    d: |
+      ACTIVIDAD (2 min): Voten levantando la mano y anoten los votos en el pizarrón.
+
+      RESPUESTA ESPERADA: La correcta es la D. Si las celdas son ajenas a sus vecinas, 5 %. Si las celdas cercanas se parecen, puede llegar a dos de cada tres.
+
+      PROFESOR: La mayoría dirá B, porque eso promete un nivel de significancia de 5 %. Esa promesa tiene letra chiquita: supone observaciones independientes.
+
+      TRANSICIÓN: Veamos los mapas.
+  - t: figura
+    titulo: Dos mapas que no tienen nada que ver
+    fig: f01_campos
+    puntos:
+      - "Izquierda: cada celda es **ajena** a sus vecinas"
+      - "Derecha: las celdas cercanas **se parecen**"
+      - En ambos casos los dos mapas son **independientes** entre sí
+      - Así se comportan la temperatura, el ingreso o la incidencia
+    d: |
+      PROFESOR: Observen el par de la derecha. Tiene manchas, y las manchas de un mapa a veces caen sobre las del otro por pura casualidad. El ojo ve relación, y la regresión también.
+
+      PREGUNTA AL GRUPO: ¿Qué variables de su ciudad se parecen al mapa de la derecha?
+
+      RESPUESTA ESPERADA: Casi todas: precio de la vivienda, escolaridad, contaminación, afluencia del transporte.
+  - t: salida
+    titulo: Falsos hallazgos según la dependencia
+    cod: 01_campos
+    puntos:
+      - Mil pares de mapas **independientes** en cada caso
+      - Sin dependencia, la prueba falla el **5 %** prometido
+      - Con alcance de 6 celdas falla en **2 de cada 3**
+      - El cálculo es correcto. Falla el **supuesto**
+    d: |
+      PROFESOR: Lean la última columna de arriba hacia abajo. Nadie hizo trampa y nadie se equivocó al programar. Lo que cambia es cuánto se parecen las celdas vecinas.
+
+      PROFESOR: La explicación es sencilla. Hay 400 celdas, pero si una se parece mucho a sus vecinas, conocer a las vecinas agrega poca información. Tenemos 400 renglones y muchas menos observaciones efectivas.
+
+      TRANSICIÓN: Pongamos nombre a esta y a otras propiedades.
+  - t: tarjetas
+    titulo: Tres propiedades de los datos con ubicación
+    items:
+      - cab: Dependencia
+        txt: Lo cercano **se parece**. Puede venir de un contagio, de una causa común agrupada o de la forma de medir.
+      - cab: Heterogeneidad
+        txt: Las relaciones **cambian** de un lugar a otro. La distancia al hospital no pesa igual en la sierra que en la ciudad.
+      - cab: Escala
+        txt: El resultado depende de las **unidades**. Localidad, municipio y entidad pueden dar correlaciones distintas.
+    d: |
+      PROFESOR: Estas tres palabras van a aparecer todo el curso. Dependencia: los vecinos se parecen. Heterogeneidad: la regla cambia de lugar en lugar. Escala: cambia la unidad y cambia la respuesta.
+
+      PROFESOR: Una advertencia sobre la dependencia: el mapa no dice de dónde viene. Dos municipios vecinos con mucha incidencia pueden contagiarse, compartir una causa, como la pobreza, o compartir el hospital que registra los casos.
+
+      PREGUNTA AL GRUPO: Un ejemplo de heterogeneidad en su colonia o municipio.
+
+      RESPUESTA ESPERADA: Una estación del Metro sube el precio de la vivienda en unas zonas y lo baja en otras.
+  - t: def
+    titulo: ¿Cuándo es realmente un modelo espacial?
+    nombre: Modelo de ciencia de datos espaciales
+    txt: Procedimiento que representa de forma explícita la ubicación o la vecindad, comprueba si importan y valida sus resultados de acuerdo con esa estructura.
+    eq: \mathcal{M}=\langle\,\mathcal{P},\ \mathcal{Z},\ \mathcal{S},\ \phi,\ \hat f,\ \mathcal{V},\ \mathcal{C}\,\rangle
+    puntos:
+      - Poner en un mapa una regresión común **no** la vuelve espacial
+      - Agregar latitud y longitud como columnas **tampoco basta**
+    d: |
+      PROFESOR: La definición tiene tres verbos: representar, comprobar y validar. Si falta alguno, no es un modelo espacial.
+
+      PROFESOR: La fórmula es la abreviatura del libro: pregunta, datos, estructura espacial, regla de selección, modelo ajustado, validación y comunicación. No la memoricen; cada letra es una etapa.
+
+      TRANSICIÓN: Veamos esas etapas en orden.
+  - t: figura
+    titulo: El modelo metodológico de seis etapas
+    fig: f01_etapas
+    min: 7
+    d: |
+      PROFESOR: Este diagrama es el mapa del curso. Pregunta, datos, diagnóstico, modelado, validación y comunicación. Fíjense en la flecha de regreso: si después de modelar los residuos siguen agrupados en el mapa, algo faltó y volvemos al diagnóstico.
+
+      PROFESOR: Descansa en cuatro principios. La pregunta va antes que el algoritmo. La estructura espacial se diagnostica, no se supone. La validación imita el uso que se dará al modelo. Y el resultado siempre viaja con su incertidumbre y su origen.
+
+      PREGUNTA AL GRUPO: ¿Cuál de las seis etapas suele saltarse en los proyectos que conocen?
+
+      RESPUESTA ESPERADA: Casi siempre el diagnóstico y la validación.
+  - t: tabla
+    titulo: La pregunta y el dato eligen la familia
+    tabla:
+      encab: [Si la pregunta es, Y el dato es, Familia de métodos, Parte]
+      filas:
+        - [Describir, Área, "Moran, LISA, Gi*", II]
+        - [Estimar riesgo, Área, "Poisson-gamma, BYM2", II y III]
+        - [Explicar, Área, "SAR, SEM, GWR, multinivel", III]
+        - [Predecir, Continuo, Kriging, IV]
+        - [Describir, Puntos, "Ripley, Knox, barrido", IV]
+        - [Predecir, Área o imagen, Aprendizaje automático, V]
+    d: |
+      PROFESOR: Esto es la función de selección, escrita como tabla. No sustituye el criterio de ustedes; sirve para dejar por escrito por qué eligieron un método, y para que alguien más pueda discutirlo.
+
+      PROFESOR: También es el índice del libro. Si llegan con un problema de su trabajo, busquen su renglón y vayan a esa parte.
+  - t: ejemplo
+    titulo: "Ejemplo: mortalidad en Oaxaca"
+    d: |
+      PROFESOR: Resolvámoslo juntos. Yo leo la situación y ustedes me dictan cada componente antes de que lo mostremos.
+
+      PREGUNTA AL GRUPO: ¿La secretaría pide causas, pronósticos o un riesgo?
+
+      RESPUESTA ESPERADA: Un riesgo. No pregunta por qué ni qué pasará.
+
+      PROFESOR: Y miren el cierre: si preguntaran por qué, cambiaría una sola letra y con ella toda la familia de métodos. Por eso la pregunta va primero.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: El patrón en el mapa **no prueba un contagio**. Una causa común agrupada, o la forma de registrar, produce exactamente la misma imagen.
+    d: |
+      PROFESOR: Si se llevan una sola advertencia de hoy, que sea esta. En las notas periodísticas se ve todo el tiempo: "el brote se extiende a los municipios vecinos". Puede ser. O puede ser que esos municipios compartan el laboratorio.
+
+      PROFESOR: Repasen los demás errores; todos los vamos a encontrar en artículos publicados.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (10 min): En parejas, resuelvan los cuatro. Pasen a dos equipos al pizarrón con el ejercicio 3, porque cada municipio da una respuesta distinta.
+  - t: cierre
+    puntos:
+      - Los datos con ubicación **no son independientes**
+      - Ignorarlo multiplica los falsos hallazgos, de 5 % a **67 %**
+      - Dependencia, heterogeneidad y escala son problemas **distintos**
+      - La pregunta va **antes** que el algoritmo
+      - Seis etapas, con regreso si los residuos conservan un patrón
+    siguiente: Capítulo 2 · Los datos espaciales y la base municipal de México.
+    d: |
+      PROFESOR: Para la próxima sesión, instalen el entorno con el apéndice B del libro o abran el notebook del capítulo 1 en Colab. Vamos a empezar a trabajar con los municipios de México.

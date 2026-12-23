@@ -1,0 +1,134 @@
+titulo: "Coeficientes que cambian en el territorio: GWR y MGWR"
+corto: GWR y MGWR
+archivo: GWR_y_MGWR
+subtitulo: Mapas de coeficientes, y cómo no creerles de más
+parte: "Parte III · Explicar: regresión espacial"
+etapa:
+  - "Etapas 3 y 4 | Heterogeneidad: diagnóstico y modelo"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Los mapas de coeficientes locales son muy vistosos. Hoy aprendemos a hacerlos y a preguntarnos si dicen algo.
+  - t: objetivos
+    d: |
+      PROFESOR: La mitad de la sesión es el método; la otra mitad, los filtros para saber si la variación es real.
+  - t: pregunta
+    pregunta: ¿Una estación del Metro nueva **sube o baja** el precio de las casas cercanas?
+    d: |
+      ACTIVIDAD (2 min): Voten y pidan ejemplos.
+
+      RESPUESTA ESPERADA: Depende de la zona. En algunas sube por la conectividad; en otras, el ruido y el comercio ambulante lo bajan.
+
+      PROFESOR: Si junto todas las zonas, el promedio puede salir cero y concluiría que el Metro no importa. Eso es heterogeneidad.
+  - t: eq
+    titulo: Una regresión en cada lugar
+    eqs:
+      - \hat{\bm\beta}_i=(X^\top K_iX)^{-1}X^\top K_i\,\vec y
+      - k_{ij}=\left[1-(d_{ij}/h)^2\right]^2\ \text{ si } d_{ij}<h
+    puntos:
+      - Los cercanos **pesan más**; más allá de h, nada
+      - "**h** es el ancho de banda, el tamaño del vecindario"
+      - En México conviene un número de **vecinos** y no una distancia fija
+    d: |
+      PROFESOR: Es la regresión de siempre, repetida 2 456 veces, cada vez con pesos distintos.
+
+      PREGUNTA AL GRUPO: ¿Por qué no una distancia fija?
+
+      RESPUESTA ESPERADA: Por lo mismo del capítulo 3: en Oaxaca entrarían cientos de municipios y en Chihuahua casi ninguno.
+  - t: ejemplo
+    titulo: "Ejemplo: dos relaciones opuestas"
+    enunciado: "Seis lugares en las posiciones 0, 10, 20, 60, 70 y 80. En los tres primeros, y **crece** con x; en los últimos, **decrece**. Use h = 40 y calcule el peso del lugar en 0 visto desde 10."
+    pasos:
+      - "Distancia relativa: 10 / 40 = **0.25**"
+      - "Peso: (1 − 0.25²)² = 0.9375² = **0.879**"
+      - "Los lugares a 50 o más tienen peso **cero**"
+      - "Recta global: pendiente **0**"
+      - "Rectas locales: pendientes **1** y **−1**"
+    resultado: El promedio ocultaba dos relaciones opuestas.
+    d: |
+      PROFESOR: Es el argumento a favor de la GWR en su forma más pura. Ahora veamos qué pasa con datos reales, que no son tan limpios.
+  - t: salida
+    titulo: GWR en los municipios de México
+    cod: 09_gwr
+    puntos:
+      - "El R² sube de **0.41 a 0.75**, con el equivalente a **329 parámetros**"
+      - "La marginación va de **−1.99 a 0.59**: hasta cambia de signo"
+      - Es tentador escribir una historia sobre eso
+    d: |
+      PROFESOR: El óptimo son 55 vecinos. El ajuste mejora muchísimo, pero miren el costo: 329 parámetros.
+
+      PROFESOR: En algunos lugares la marginación aparece con signo positivo. Antes de explicarlo, dos filtros.
+  - t: salida
+    titulo: "Primer filtro: la significancia"
+    cod: 09_pruebas
+    puntos:
+      - Miles de coeficientes son miles de **pruebas**; hay que corregir
+      - Los signos positivos de la marginación **desaparecen**
+      - La inversión de la relación era **ruido**
+    d: |
+      PROFESOR: Es la misma lección del capítulo 5. Después de corregir, ningún coeficiente positivo de marginación es significativo. Quien publicó la historia del cambio de signo, publicó ruido.
+  - t: salida
+    titulo: "Segundo filtro: ¿la variación es real?"
+    cod: 09_placebo
+    fs: 16
+    puntos:
+      - Simulamos datos con coeficientes **constantes** y errores dependientes
+      - Aplicamos la **misma GWR**
+      - "Marginación: 0.419 observado; el placebo llega a **0.454**"
+      - "Pruebas: varía **menos** de lo típico"
+    min: 7
+    d: |
+      PROFESOR: Es un placebo, como en los ensayos clínicos. Fabricamos un país donde la relación es idéntica en todas partes y vemos cuánta variación inventa el método.
+
+      PREGUNTA AL GRUPO: ¿Qué concluyen al comparar los números?
+
+      RESPUESTA ESPERADA: Que la variación observada es la que saldría sin heterogeneidad.
+
+      PROFESOR: Cuidado con la conclusión contraria: no demostramos que la relación sea igual en todas partes. Solo que estos datos no permiten distinguirlo.
+  - t: def
+    titulo: "MGWR: una escala para cada variable"
+    nombre: GWR multiescala
+    txt: Cada variable tiene su propio ancho de banda. Unas relaciones pueden ser locales y otras, casi nacionales.
+    eq: "\\text{constante: }43\\qquad \\text{pruebas: }98\\qquad \\text{marginación: }267\\ \\text{ vecinos}"
+    puntos:
+      - Usa **100 parámetros menos** que la GWR y el AICc mejora de 4 325 a 4 224
+      - "La marginación ya no cambia de signo: de −0.64 a −0.06"
+    d: |
+      PROFESOR: El intercepto es muy local, la marginación es muy amplia. Es una imagen más estable y coherente con el placebo.
+  - t: figura
+    titulo: Coeficientes locales de GWR y MGWR
+    fig: f09_coeficientes
+    min: 6
+    d: |
+      PROFESOR: En gris, lo que no es significativo. Comparen la fila de la marginación: la GWR salta; la MGWR cambia con suavidad.
+  - t: tarjetas
+    titulo: Cuándo usarlas
+    items:
+      - cab: Para explorar
+        txt: Sugieren dónde **falta una variable** o dónde falla el modelo global.
+      - cab: Con muchas unidades
+        txt: Varios **cientos** como mínimo, mejor miles.
+      - cab: Con pocas variables
+        txt: En una ventana pequeña, dos explicativas pueden volverse **casi idénticas**.
+      - cab: No como prueba final
+        txt: Para afirmar que un efecto cambia, use **regiones definidas de antemano**.
+    d: |
+      PROFESOR: Son herramientas de exploración, muy buenas para generar preguntas.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Un mapa de coeficientes **siempre** muestra variación. La pregunta es si muestra **más** de la que aparecería con coeficientes constantes.
+    d: |
+      PROFESOR: Escriban esta frase en grande. Sirve para la GWR y para casi cualquier mapa.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 4 es para practicar cómo decírselo a una autoridad que no es técnica. Escuchen dos respuestas.
+  - t: cierre
+    puntos:
+      - La GWR ajusta **una regresión por lugar**
+      - Un R² mayor **no prueba** que el efecto cambie
+      - Primer filtro, la **significancia corregida**
+      - Segundo filtro, el **placebo** con coeficientes constantes
+      - La MGWR asigna una **escala** a cada variable
+    siguiente: "Capítulo 10 · Modelos bayesianos de riesgo: BYM2."
+    d: |
+      PROFESOR: La próxima clase juntamos dos ideas que ya conocen: el suavizado del capítulo 6 y los vecinos del 8.

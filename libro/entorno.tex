@@ -13,15 +13,17 @@ jupyter lab                           # si no lo tiene: pip install jupyterlab
 Después se abre cualquier archivo de la carpeta \texttt{notebooks}. La primera celda busca la carpeta \texttt{datos} en el directorio actual y en los superiores, así que basta con conservar la estructura del proyecto.
 
 \section{En Google Colab}
-Suba la carpeta completa del proyecto a su Drive y agregue estas líneas al inicio del notebook, con la ruta que corresponda:
+Es la forma más rápida de empezar, porque no hay que instalar ni subir nada. En la página del proyecto, \url{https://github.com/djimenezapp/CienciaDatosEspaciales-Lab-MX}, cada capítulo tiene un enlace \emph{Abrir en Colab}. La primera celda de cada notebook descarga el proyecto con sus datos e instala las bibliotecas que Colab no trae. La del capítulo 4, por ejemplo, es esta:
 \def\captxt{Primera celda en Colab.}
 \begin{codigo}
-from google.colab import drive
-drive.mount("/content/drive")
-%cd /content/drive/MyDrive/Modelos_Ciencia_Datos_Espaciales
-%pip install -q esda libpysal spreg mgwr geopandas
+import sys
+if "google.colab" in sys.modules:
+    URL = "https://github.com/djimenezapp"
+    !git clone -q --depth 1 {URL}/CienciaDatosEspaciales-Lab-MX
+    %cd -q CienciaDatosEspaciales-Lab-MX
+    %pip install -q esda libpysal
 \end{codigo}
-Los capítulos 10 y 11 requieren además \texttt{pymc}, \texttt{arviz} y \texttt{nutpie}; el 16, \texttt{lightgbm} y \texttt{shap}; el 18, \texttt{rasterio} y \texttt{torch}; y el 22, \texttt{topojson}.
+En una computadora propia, esa celda no hace nada. Los cambios que haga en Colab se pierden al cerrar la sesión; para conservarlos, guarde una copia en su Drive.
 
 \section{Qué biblioteca se usa para qué}
 \begin{center}\small

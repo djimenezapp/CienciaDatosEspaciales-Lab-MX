@@ -1,0 +1,143 @@
+titulo: "Regresión y residuos: cuándo hace falta un modelo espacial"
+corto: Regresión y residuos
+archivo: Regresion_y_residuos
+subtitulo: Lo que una regresión común deja sin explicar
+parte: "Parte III · Explicar: regresión espacial"
+etapa:
+  - "Etapas 4 y 5 | Modelo de referencia y revisión de residuos"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Ya sabemos detectar patrones. Ahora intentamos explicarlos. Y el primer paso no es un modelo espacial: es una regresión común y una revisión cuidadosa de lo que deja sin explicar.
+  - t: objetivos
+    d: |
+      PROFESOR: Al terminar deben poder contestar una pregunta práctica: ¿me basta la regresión que ya conozco o necesito otra cosa?
+  - t: pregunta
+    pregunta: Ajustaron una regresión con R² de 0.43 y todos los coeficientes con tres asteriscos. ¿Qué gráfica les falta ver **antes de publicarla**?
+    d: |
+      ACTIVIDAD (2 min): Que propongan.
+
+      RESPUESTA ESPERADA: El mapa de los residuos.
+
+      PROFESOR: Los residuos son lo que el modelo no supo. Si están revueltos en el mapa, bien. Si forman manchas, el modelo ignora algo que tiene geografía.
+  - t: tabla
+    titulo: Las variables, y una decisión que importa
+    tabla:
+      encab: [Variable, Qué mide, Cuidado]
+      filas:
+        - [Mortalidad registrada, Logaritmo de la tasa, Depende de las pruebas]
+        - [Marginación, Índice CONAPO con signo cambiado, El original baja con la marginación]
+        - [Densidad y ruralidad, Forma del poblamiento, Se relacionan entre sí]
+        - [Pruebas **negativas** por 100 mil, Qué tanto se buscó la enfermedad, No contiene a la respuesta]
+    d: |
+      PREGUNTA AL GRUPO: ¿Por qué usamos las pruebas negativas y no el total de personas evaluadas?
+
+      RESPUESTA ESPERADA: Porque entre las evaluadas están las que murieron con diagnóstico confirmado. Estaría relacionada con la mortalidad por construcción.
+
+      PROFESOR: Es un error muy común: meter a la respuesta disfrazada de explicativa.
+  - t: salida
+    titulo: Dos regresiones, con y sin detección
+    cod: 07_mco
+    fs: 15
+    puntos:
+      - "Sin pruebas, la marginación se asocia con **43 %** menos mortalidad registrada"
+      - "Con pruebas, baja a **36 %**"
+      - Parte de la «ventaja» era **falta de detección**
+      - "El I de los residuos sigue en **0.48**"
+    d: |
+      PROFESOR: Comparen los dos modelos. Al agregar las pruebas negativas, la ventaja aparente de los municipios marginados se reduce. Una parte era que ahí se buscó menos.
+
+      PROFESOR: Ahora vean el índice de Moran de los residuos: 0.474 y 0.480. Mejoró el ajuste y el patrón espacial no se movió.
+  - t: figura
+    titulo: Los residuos, en el mapa
+    fig: f07_residuos
+    min: 6
+    d: |
+      PROFESOR: A la izquierda, en rojo, donde hubo más mortalidad de la que el modelo esperaba. No está revuelto: hay regiones completas.
+
+      PROFESOR: A la derecha está la consecuencia, que explicamos enseguida: la confianza real de un intervalo que dice ser de 95 %.
+  - t: ejemplo
+    titulo: "Ejemplo: Moran de cuatro residuos"
+    enunciado: "Cuatro municipios en fila tienen residuos **2, 1, −1 y −2**. Con pesos binarios, calcule el índice de Moran e interprete."
+    pasos:
+      - "Suman cero y Σe² = 4 + 1 + 1 + 4 = **10**"
+      - "Hay 3 pares contados dos veces: S₀ = **6**"
+      - "Productos de vecinos: 2(1) = 2; 1(−1) = −1; (−1)(−2) = 2. Suman **3**, y dos veces, 6"
+      - "I = (4/6) × (6/10) = **0.4**"
+    resultado: El modelo se queda corto en un extremo y se pasa en el otro. Puede faltar una variable que cambie de un lado a otro.
+    d: |
+      PROFESOR: Háganlo en su cuaderno. Es la misma fórmula del capítulo 4, ahora sobre residuos.
+
+      PROFESOR: Un detalle técnico: los residuos cumplen restricciones, así que la media esperada no es exactamente la de siempre. Con miles de unidades no se nota; con 30, sí. La biblioteca spreg ya usa la fórmula correcta.
+  - t: salida
+    titulo: Qué se rompe
+    cod: 07_cobertura
+    puntos:
+      - Los coeficientes siguen siendo **correctos en promedio**
+      - Lo que falla es la medida de su **precisión**
+      - "Con dependencia de 0.6, un intervalo de 95 % acierta **73 %** de las veces"
+      - "Con 0.9, menos de **40 %**"
+    d: |
+      PROFESOR: Es una simulación: conocemos el valor verdadero y contamos cuántas veces el intervalo lo contiene. Debería ser 95 de cada 100.
+
+      PROFESOR: Los asteriscos de la tabla dejan de tener sentido. No porque el coeficiente esté mal, sino porque creemos conocerlo con una precisión que no tenemos.
+  - t: tarjetas
+    titulo: Dos maneras de depender del vecino
+    items:
+      - cab: Rezago (SAR)
+        txt: La mortalidad de un municipio depende **directamente** de la de sus vecinos. Ignorarlo **sesga** los coeficientes.
+      - cab: Error (SEM)
+        txt: Algo que **no medimos** está agrupado. Ignorarlo solo arruina la **precisión**.
+    eq:
+      - \vec y=\rho W\vec y+X\bm\beta+\bm\varepsilon
+      - \vec y=X\bm\beta+\vec u,\ \ \vec u=\lambda W\vec u+\bm\varepsilon
+    d: |
+      PROFESOR: Son dos historias distintas. En la primera, el vecino me afecta. En la segunda, el vecino y yo compartimos algo que nadie midió.
+
+      PREGUNTA AL GRUPO: El precio de una casa, ¿cuál de las dos?
+
+      RESPUESTA ESPERADA: Rezago: los precios se fijan mirando lo que se vendió cerca. Aunque también habrá factores no medidos.
+  - t: salida
+    titulo: Multiplicadores de Lagrange
+    cod: 07_ml
+    lin: 6-10
+    puntos:
+      - Evalúan cada alternativa **sin ajustarla**
+      - Si ambas simples son significativas, se comparan las **robustas**
+      - "Error **329.6** contra rezago **16.3**"
+      - Apunta a **variables omitidas** con patrón geográfico
+    d: |
+      PROFESOR: Con 2 456 unidades, todo sale significativo. Por eso comparamos las robustas entre sí. La del error es veinte veces mayor.
+
+      PROFESOR: Las pruebas orientan, no deciden. Elegir un SAR es afirmar que la mortalidad de un municipio influye en la del vecino, y esa afirmación necesita un mecanismo.
+  - t: tarjetas
+    titulo: Antes de cambiar de modelo, busque la causa
+    items:
+      - cab: Falta una variable
+        txt: "Edad de la población, ocupación, hospitales. En nuestra base **falta la edad**."
+      - cab: La relación no es lineal
+        txt: Una curva ajustada con una recta deja residuos agrupados.
+      - cab: Cambia por región
+        txt: La misma variable pesa distinto en el norte y en el sur. Capítulo 9.
+      - cab: Unidad inadecuada
+        txt: Partir una zona metropolitana en municipios **fabrica** vecinos parecidos.
+    d: |
+      PROFESOR: La autocorrelación de los residuos es un síntoma, como la fiebre. Bajarla con un modelo espacial sin preguntar de dónde viene es tomar un analgésico.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Lo que se prueba son los **residuos**, no la respuesta. Que la mortalidad esté agrupada no obliga a usar un modelo espacial, porque las explicativas pueden dar cuenta del patrón.
+    d: |
+      PROFESOR: Es el primer punto de la lista y el que más se confunde en las tesis.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 3 es revelador: un coeficiente "significativo" deja de serlo al corregir el error estándar.
+  - t: cierre
+    puntos:
+      - Empiece con una regresión común y **mire sus residuos**
+      - Residuos agrupados vuelven **falsa la precisión**
+      - "SAR: el vecino influye. SEM: falta algo **agrupado**"
+      - Los multiplicadores de Lagrange **orientan**
+      - Primero busque la **causa**, después cambie el modelo
+    siguiente: "Capítulo 8 · Modelos SAR, SEM y Durbin."
+    d: |
+      PROFESOR: La próxima clase ajustamos los tres modelos y aprendemos por qué el coeficiente ya no es el efecto.

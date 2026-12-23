@@ -1,0 +1,146 @@
+titulo: Casos integradores en la Ciudad de México
+corto: Casos integradores
+archivo: Casos_integradores_CDMX
+subtitulo: Cinco Trabajos Terminales de la ESCOM-IPN y lo que enseñan
+parte: "Parte VI · Espacio, tiempo y sistemas"
+etapa:
+  - "Todas | Las seis etapas en proyectos completos"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Hoy revisamos cinco Trabajos Terminales de la ESCOM que codirigí. Sus autores son los estudiantes. Los vemos como casos: qué preguntaron, qué hicieron y qué hay que cuidar.
+  - t: objetivos
+    d: |
+      PROFESOR: El tercer objetivo es el que más les va a servir en su trabajo: traducir una métrica a una decisión.
+  - t: tabla
+    titulo: Cinco trabajos, cinco preguntas
+    tabla:
+      encab: [TT, Tema, Pregunta, Dato]
+      filas:
+        - ["2026-A119", Islas de calor, Predecir, Continuo]
+        - ["2026-B131", Socavones en Iztapalapa, Estimar riesgo, Área (AGEB)]
+        - ["2026-A082", Avalúo y gentrificación, Explicar, Puntos]
+        - ["2026-B125", Afluencia del Metro, Describir, Red y tiempo]
+        - ["2026-B104", Modelos epidemiológicos, Predecir, Área y tiempo]
+    d: |
+      PROFESOR: Codirigidos con los doctores Ventura Molina, Zagal Flores y Escalante Notario, y con la doctora Herrera Delgado.
+
+      PREGUNTA AL GRUPO: Con la tabla del capítulo 1, ¿qué familia de métodos le toca a cada uno?
+
+      RESPUESTA ESPERADA: Kriging; riesgo por área; modelos espaciales de precio; análisis de red; modelos temporales con territorio.
+  - t: texto
+    titulo: "Islas de calor: ¿cuántos datos hay en realidad?"
+    puntos:
+      - Unas **20 estaciones** y 1 837 colonias
+      - Kriging por mes y franja horaria; el gaussiano tuvo el menor error, **1.3 °C**
+      - Un panel de colonias por mes, probado con **2025**
+      - "Decenas de miles de renglones que salen de **las mismas estaciones**"
+    nota: El error que cuenta es el que se mide en **estaciones no usadas**. Si no, el modelo aprende la forma del kriging.
+    d: |
+      PROFESOR: Es una trampa sutil. La tabla es enorme, pero la información independiente es la de las estaciones. También separan la altitud antes de hablar de efecto urbano, y hacen bien: las colonias altas son más frescas con o sin ciudad.
+  - t: pregunta
+    pregunta: Un modelo de socavones tiene un **AUC de 0.78**. La alcaldía puede revisar **50 zonas**. ¿Cuántas va a acertar?
+    d: |
+      ACTIVIDAD (2 min): Que cada quien escriba un número.
+
+      RESPUESTA ESPERADA: Muchos dirán 39, el 78 % de 50. No es eso.
+
+      PROFESOR: El AUC no es un porcentaje de aciertos. Dice que, al tomar una zona con socavón y una sin él, el modelo ordena bien 78 de cada 100 pares.
+  - t: salida
+    titulo: De la métrica a la decisión
+    cod: 21_auc
+    puntos:
+      - "Si 45 de 458 AGEB tienen socavones, revisar 50 encuentra **17**"
+      - "Al azar serían **5**: el modelo rinde más del triple"
+      - "Y **dos de cada tres** visitas no encuentran nada"
+      - La proporción de AGEB con socavones es un **supuesto** del ejercicio
+    min: 7
+    d: |
+      PROFESOR: Las dos cosas deben decirse a quien asigna las cuadrillas: es mucho mejor que el azar y fallará en la mayoría de las visitas.
+
+      PROFESOR: Otra advertencia: una zona sin reportes puede ser segura o estar desatendida. Y la prioridad no es la predicción de un colapso.
+  - t: ejemplo
+    titulo: "Vivienda: leer un modelo hedónico"
+    enunciado: "En un modelo del **logaritmo del precio**, el coeficiente por recámara es **0.09**. Si además es un SAR con **ρ = 0.4**, ¿cuál es el efecto total?"
+    pasos:
+      - "Sin dependencia: e^0.09 − 1 = **9.4 %** más de precio"
+      - "Efecto total en el SAR: 0.09 / (1 − 0.4) = **0.15**"
+      - "En porcentaje: e^0.15 − 1 = **16 %**"
+    resultado: Informar 9.4 % como efecto total sería un error.
+    d: |
+      PROFESOR: Este es uno de los pocos casos del curso donde el SAR tiene un mecanismo claro: los precios se fijan mirando los de al lado.
+
+      PROFESOR: Cuidado con los anuncios: muestran precio de oferta, no de venta. Y un precio alto no prueba gentrificación, que es un proceso y exige varias fechas y evidencia de desplazamiento.
+  - t: figura
+    titulo: "Metro: lo que se sale de lo normal"
+    fig: f21_metro
+    min: 5
+    d: |
+      PROFESOR: Con datos abiertos hicimos una versión simple del trabajo. Cada estación se compara con sus nueve días anteriores del mismo día de la semana.
+
+      PREGUNTA AL GRUPO: ¿Qué fechas creen que son los picos?
+
+      RESPUESTA ESPERADA: Navidad y Año Nuevo.
+  - t: salida
+    titulo: Un detector que avisa de la Navidad
+    cod: 21_metro
+    lin: 2-3
+    fs: 17
+    puntos:
+      - "El **5 %** de los días concentra **80 %** de las observaciones atípicas"
+      - Son fechas del **calendario**, perfectamente previsibles
+      - Primero se modela lo previsible; **lo que quede** se investiga
+      - "Cuando Zócalo cae a la mitad, **Allende recibe 1.45 veces** lo normal"
+    d: |
+      PROFESOR: Un sistema que avisa el 25 de diciembre que hay pocos pasajeros funciona y no sirve de nada.
+
+      PROFESOR: Lo de Zócalo y Allende es muy interesante: un evento en la zona sube ambas, y un cierre vacía una y llena la otra. Una matriz W fija no puede representar las dos cosas.
+  - t: texto
+    titulo: "Epidemiología por alcaldía: ajuste o pronóstico"
+    puntos:
+      - "SEIRD: R² de **0.93** en activos y **0.95** en defunciones. Es **ajuste**"
+      - "XGBoost con variables espaciales: **13.5 %** menos error que SARIMA. Es **pronóstico**"
+      - El propio trabajo informa que el SEIRD **no mejora** el pronóstico
+      - Con **16 unidades**, una sola alcaldía puede cambiar una correlación
+    clave: Informar un resultado negativo es un acierto, no un defecto.
+    d: |
+      PROFESOR: Reconozcan el mérito de decir "esto no funcionó". Es lo que permite que el siguiente equipo no repita el camino.
+  - t: tabla
+    titulo: La lección de cada caso
+    tabla:
+      encab: [Caso, Lección]
+      filas:
+        - [Islas de calor, "El tamaño de muestra es el de las estaciones, no el de la tabla"]
+        - [Socavones, La métrica se traduce a la capacidad de quien decide]
+        - [Vivienda, El modelo espacial se elige por el mecanismo]
+        - [Metro, Lo previsible se modela antes de buscar anomalías]
+        - [Epidemiología, Ajustar bien no es pronosticar bien]
+    d: |
+      PROFESOR: En los cinco, el algoritmo fue la parte más corta. El tiempo se fue en integrar fuentes, homologar claves y revisar registros. Reserven para eso al menos la mitad de su calendario.
+  - t: pregunta
+    etiqueta: ACTIVIDAD EN EQUIPOS
+    pregunta: "Diseñen un proyecto para su alcaldía o municipio: **pregunta, datos, vecindad, modelo, validación y producto**."
+    min: 12
+    d: |
+      ACTIVIDAD (12 min): Equipos de tres. Un renglón por etapa. Al final, dos equipos exponen en dos minutos.
+
+      PROFESOR: Revisen sobre todo la validación: ¿imita el uso que le darían? Y pregunten a quién le serviría el resultado.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Entregar una métrica y **no una decisión**. Quien recibe el trabajo necesita saber cuántas visitas, cuántos aciertos y cuántas vueltas en vano.
+    cuantos: 4
+    d: |
+      PROFESOR: Escriban siempre un párrafo que empiece con "si usted puede atender tantas zonas…".
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (10 min): El 1 repasa precisión, detección y ganancia. El 4 pueden dejarlo de tarea.
+  - t: cierre
+    puntos:
+      - La **pregunta** decide el método en los cinco casos
+      - Muchos renglones no son muchas **observaciones independientes**
+      - Traduzca el AUC a **aciertos por visita**
+      - Modele el **calendario** antes de buscar anomalías
+      - La integración de datos consume **la mitad** del proyecto
+    siguiente: "Capítulo 22 · Del modelo al sistema: la arquitectura de SIGES."
+    d: |
+      PROFESOR: Falta la última etapa: que otra persona pueda usar lo que hicimos.

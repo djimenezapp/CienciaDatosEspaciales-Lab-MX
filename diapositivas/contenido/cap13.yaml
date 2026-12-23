@@ -1,0 +1,138 @@
+titulo: Patrones de puntos y detección de conglomerados
+corto: Patrones de puntos
+archivo: Patrones_de_puntos
+subtitulo: Ripley, DBSCAN, Knox y el barrido de Kulldorff
+parte: "Parte IV · Superficies, puntos y redes"
+etapa:
+  - "Etapas 3 y 4 | Datos puntuales: patrón, grupos y focos"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Hoy no preguntamos cuánto vale algo en un lugar, sino por qué ocurrió ahí. Trabajamos con 599 sismos de México y con la letalidad por COVID-19.
+  - t: objetivos
+    d: |
+      PROFESOR: Son cuatro herramientas para cuatro preguntas distintas. Al final tendrán una tabla para saber cuál usar.
+  - t: pregunta
+    pregunta: Tiren **12 frijoles** al azar sobre una hoja dividida en cuatro. ¿Caerán tres en cada cuadrante?
+    d: |
+      ACTIVIDAD (4 min): Si llevaron frijoles o clips, háganlo de verdad y anoten los conteos de cada equipo.
+
+      RESPUESTA ESPERADA: Casi nunca. El azar forma grupos.
+
+      PROFESOR: Es la intuición que más cuesta: lo parejo no es azar. Si cayeran exactamente tres y tres, yo sospecharía que alguien los acomodó.
+  - t: ejemplo
+    titulo: "Ejemplo: la prueba por cuadrantes"
+    d: |
+      PROFESOR: Con azar completo, la varianza de los conteos se parece a la media. Mucho más es agrupado; mucho menos, regular.
+
+      PROFESOR: Tiene un defecto que ya conocen: el resultado depende del tamaño de los cuadrantes. Es otra cara de la unidad de área modificable.
+  - t: figura
+    titulo: Sismos de magnitud 5.5 o mayor
+    fig: f13_sismos
+    min: 7
+    d: |
+      PROFESOR: La gráfica de la derecha es la función L de Ripley. Cuenta cuántos vecinos tiene un sismo típico a cada distancia. Cero sería azar completo.
+
+      PREGUNTA AL GRUPO: ¿Sirve de algo rechazar que los sismos caen al azar por todo el mapa?
+
+      RESPUESTA ESPERADA: No. Ya sabemos que ocurren en los límites entre placas.
+
+      PROFESOR: Por eso hay dos bandas. La segunda conserva la tendencia y pregunta si además hay agrupamiento. Lo hay hasta unos 100 kilómetros.
+  - t: tarjetas
+    titulo: Dos cosas que el azar completo mezcla
+    items:
+      - cab: Intensidad
+        txt: Hay más eventos donde hay **más gente**, más fallas o más calles. Es la tendencia de fondo.
+      - cab: Interacción
+        txt: Un evento **atrae** a otro, como una réplica, un contagio o un robo repetido.
+    d: |
+      PROFESOR: Los asaltos se concentran en el centro. ¿Un asalto provoca otro? No necesariamente: hay más gente y más comercios. Antes de hablar de interacción, comparen contra la intensidad.
+  - t: salida
+    titulo: "DBSCAN: ¿cuáles son los grupos?"
+    cod: 13_dbscan
+    puntos:
+      - "Dos parámetros: un **radio** y un mínimo de puntos"
+      - No exige fijar el número de grupos ni que sean **redondos**
+      - "Con 30 km, 54 % queda como ruido; con 80, se forma **una sola franja**"
+      - Es para **explorar**; no tiene prueba de significancia
+    d: |
+      PROFESOR: Ninguno de los tres radios es el correcto. Describen escalas distintas. Si presentan un DBSCAN, muestren al menos dos radios.
+  - t: salida
+    titulo: "Knox: ¿cerca en el espacio y en el tiempo?"
+    cod: 13_knox
+    puntos:
+      - Se **barajan las fechas** y se dejan fijos los lugares
+      - "En una semana hay **21 veces** más pares cercanos de los esperados"
+      - "El exceso baja al ampliar el plazo: son las **réplicas**"
+      - También sirve para contagios y robos repetidos
+    d: |
+      PREGUNTA AL GRUPO: ¿Por qué se barajan las fechas y no los lugares?
+
+      RESPUESTA ESPERADA: Para conservar las zonas con más sismos. Si moviera los lugares, rechazaría solo por la concentración espacial.
+  - t: eq
+    titulo: El barrido de Kulldorff
+    eqs:
+      - \text{LLR}=O\ln\frac{O}{E}+(N-O)\ln\frac{N-O}{N-E}
+      - \text{si } O>E
+    puntos:
+      - Coloca un **círculo** en cada municipio y lo agranda
+      - Compara lo observado con lo **esperado**
+      - Se queda con el de mayor razón
+      - La simulación corrige por los **millones de círculos** probados
+    d: |
+      PROFESOR: Es la herramienta clásica de los departamentos de epidemiología. Sirve cuando la población es muy desigual, porque compara contra las esperadas.
+  - t: figura
+    titulo: Focos de exceso de letalidad registrada
+    fig: f13_barrido
+    puntos:
+      - Ajustado por **edad y año**
+      - "Foco principal: Puebla, Tlaxcala, Hidalgo y Veracruz"
+      - "**47 %** más defunciones de las esperadas"
+      - Los círculos son grandes; no todos sus municipios tienen exceso
+    d: |
+      PROFESOR: Es la pregunta del capítulo 11 con otra herramienta: dónde murió más gente de la esperada entre los casos confirmados.
+  - t: salida
+    titulo: "¿Qué tan significativo es?"
+    cod: 13_dispersion
+    fs: 16
+    puntos:
+      - "El umbral de Poisson es **10.2** y el primer foco tiene 3 049"
+      - Pero la variación real es **34 veces** la de Poisson
+      - "Con riesgos distintos y **sin** estructura espacial, el umbral sube a **4 872**"
+      - Úselo para **localizar**, no para probar
+    min: 6
+    d: |
+      PROFESOR: Aquí está la trampa. El programa les dirá que los cinco focos son abrumadoramente significativos. Lo son contra una hipótesis falsa: que todos los municipios tendrían exactamente el mismo riesgo.
+
+      PROFESOR: ¿Entonces no hay focos? Sí hay agrupamiento; el Moran de 0.49 lo muestra. Lo que no sirve es ese valor p.
+  - t: tabla
+    titulo: Qué método usar
+    tabla:
+      encab: [Pregunta, Método]
+      colW: [8.1, 4.0]
+      filas:
+        - ["¿Hay agrupamiento, y a qué distancia?", Función K o L de Ripley]
+        - ["¿Cuáles son los grupos de puntos?", DBSCAN]
+        - ["¿Los eventos cercanos ocurren en fechas cercanas?", Knox]
+        - ["¿Dónde hay un exceso, dada la población?", Barrido de Kulldorff]
+        - ["¿Qué áreas se parecen a sus vecinas?", LISA (capítulo 5)]
+    d: |
+      PROFESOR: Esta es la diapositiva para guardar. La pregunta elige el método.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Un foco de letalidad puede ser atención deficiente, llegada tardía al hospital o pruebas solo a los enfermos graves. El barrido dice **dónde investigar**, no la causa.
+    d: |
+      PROFESOR: Es la misma advertencia del LISA. Localizar no es explicar.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 2 es el cálculo de la razón de verosimilitudes de un círculo; lleven calculadora con logaritmo natural.
+  - t: cierre
+    puntos:
+      - El azar **forma grupos**; lo parejo es lo sospechoso
+      - Separe **intensidad** e interacción
+      - DBSCAN **explora**; Knox y Ripley **prueban**
+      - El barrido localiza, pero su valor p supone **Poisson**
+      - Compare siempre contra una hipótesis **interesante**
+    siguiente: "Capítulo 14 · Voronoi, redes y accesibilidad a servicios de salud."
+    d: |
+      PROFESOR: Para la próxima clase, piensen a qué hospital público acudirían desde su casa y cuánto tardarían.

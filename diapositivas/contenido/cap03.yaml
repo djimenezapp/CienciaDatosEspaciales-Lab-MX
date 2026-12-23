@@ -1,0 +1,131 @@
+titulo: "Vecindad: la matriz de pesos espaciales"
+corto: Matriz de pesos
+archivo: Matriz_de_pesos_espaciales
+subtitulo: Cómo convertir la idea de cercanía en números
+parte: Parte I · Fundamentos
+etapa:
+  - "Etapa 3 | Diagnóstico: la estructura de vecindad W"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Decimos "lo cercano se parece". Hoy definimos qué es cercano. Esa definición es la matriz W, y casi todos los modelos del curso la usan.
+  - t: objetivos
+    d: |
+      PROFESOR: Vamos a construirla a mano, compararla con distintos criterios y revisar tres problemas que hay que detectar antes de modelar.
+  - t: pregunta
+    pregunta: "¿Qué municipios son **vecinos** de la alcaldía o municipio donde viven?"
+    d: |
+      ACTIVIDAD (2 min): Escriban su lista. Después pregunten con qué criterio la hicieron.
+
+      RESPUESTA ESPERADA: Unos dirán los que comparten límite, otros los que visitan, otros los que están a cierta distancia.
+
+      PROFESOR: Los tres criterios son válidos y dan vecindades distintas. No hay una respuesta correcta; hay una decisión que se debe declarar.
+  - t: def
+    titulo: La matriz W
+    nombre: Matriz de pesos espaciales
+    txt: Tabla de n × n en la que cada peso es mayor que cero si j es vecino de i, y cero en otro caso. Una unidad no es vecina de sí misma.
+    eq: w_{ij}>0 \ \text{ si } j \text{ es vecino de } i,\qquad w_{ii}=0,\qquad S_0=\sum_i\sum_j w_{ij}
+    d: |
+      PROFESOR: Con 2 456 municipios, la matriz tiene seis millones de celdas, casi todas cero. Las bibliotecas guardan solo las que no lo son.
+
+      PROFESOR: S subcero es la suma de todos los pesos. Aparece en casi todas las fórmulas que siguen.
+  - t: ejemplo
+    titulo: "Ejemplo: la malla de 3 × 3"
+    d: |
+      PROFESOR: Dibujen la malla en su cuaderno y numérenla por renglones. El criterio torre es como en el ajedrez: se comparte un lado. El criterio reina acepta también los vértices.
+
+      PREGUNTA AL GRUPO: ¿Cuántos vecinos tiene el centro con reina?
+
+      RESPUESTA ESPERADA: Ocho.
+
+      PROFESOR: Guarden esta malla. La usaremos en los capítulos 4 y 5.
+  - t: eq
+    titulo: "Rezago espacial: el promedio de los vecinos"
+    eqs:
+      - w^*_{ij}=\frac{w_{ij}}{\sum_k w_{ik}}
+      - (W^*\vec y)_i=\sum_j w^*_{ij}\,y_j
+    puntos:
+      - Al **estandarizar por filas**, cada renglón suma 1
+      - El rezago es el **promedio de los vecinos**
+      - Se parece al valor de ayer en una serie, pero el espacio **no tiene una sola dirección**
+      - "Tiene un costo: W deja de ser **simétrica**"
+    d: |
+      PROFESOR: En la malla, la celda 1 vale 8 y sus vecinas valen 7 y 6. Su rezago es 6.5. Eso es todo: un promedio.
+
+      PREGUNTA AL GRUPO: ¿Qué se pierde al estandarizar?
+
+      RESPUESTA ESPERADA: La influencia de un vecino depende de cuántos otros haya. Un municipio con un solo vecino le da todo el peso a ese.
+  - t: figura
+    titulo: Tres definiciones de vecindad en Oaxaca
+    fig: f03_vecindad
+    min: 6
+    d: |
+      PROFESOR: Es la misma zona, a menos de 45 kilómetros de la ciudad de Oaxaca, con tres criterios. Cambia el número de líneas y cambia quién queda aislado, en rojo.
+
+      PREGUNTA AL GRUPO: ¿Cuál elegirían para estudiar un contagio? ¿Y para la contaminación que mueve el viento?
+
+      RESPUESTA ESPERADA: Para el contagio, contigüidad o movilidad. Para el viento hacen falta distancia y dirección.
+  - t: salida
+    titulo: Cinco matrices para 2 456 municipios
+    cod: 03_mexico
+    wc: 8.6
+    puntos:
+      - Con **30 km** quedan 282 municipios **sin vecinos**
+      - Con **100 km**, un promedio de 127 vecinos
+      - Ninguna distancia sirve a la vez para Oaxaca y Chihuahua
+      - Contigüidad y k vecinos **se adaptan mejor**
+    d: |
+      PROFESOR: Miren el renglón de 30 kilómetros: 282 islas, casi todas en el norte, donde los municipios son enormes, y al mismo tiempo hasta 76 vecinos en otros lugares. México es demasiado desigual para una sola distancia.
+  - t: tarjetas
+    titulo: Tres revisiones antes de modelar
+    items:
+      - cab: Islas
+        txt: Una unidad sin vecinos tiene rezago **cero**, que se confunde con un valor bajo. Decida qué hacer e infórmelo.
+      - cab: Componentes
+        txt: Grupos **desconectados** del resto. En un BYM2, la información no pasa de uno a otro.
+      - cab: Simetría
+        txt: En los k vecinos, A puede elegir a B **sin que B elija a A**. Algunos modelos exigen simetría.
+    d: |
+      PROFESOR: La historia del segundo punto es buena. Quitamos 13 municipios sin datos y parecía inofensivo. Pero San Quintín es el único paso terrestre entre el resto de Baja California y Baja California Sur. Al quitarlo, el país quedó partido en dos.
+
+      PROFESOR: Regla: después de cada filtro se recalcula W.
+  - t: salida
+    titulo: No todas las fronteras pesan igual
+    cod: 03_frontera
+    puntos:
+      - Combina **distancia** y **frontera** compartida
+      - Los siete vecinos pesan 0.14 con contigüidad simple
+      - Mazatán apenas toca a Hermosillo y baja a **0.01**
+      - Propuesta de Cliff y Ord
+    d: |
+      PROFESOR: Con ceros y unos, la matriz olvida el tamaño y la forma. Aquí el peso crece con la frontera compartida y baja con la distancia.
+
+      PROFESOR: No siempre vale la pena. Es una alternativa para comprobar si la conclusión se sostiene.
+  - t: texto
+    titulo: ¿Cuál matriz elegir?
+    puntos:
+      - Pensar primero en el **mecanismo**
+      - Elegir la matriz principal **antes** de ver los resultados
+      - Repetir con una o dos **alternativas** e informar si cambia la conclusión
+      - Nunca probar muchas y quedarse con la **más llamativa**
+    nota: "En este libro, la principal es la contigüidad reina y la alternativa, k vecinos."
+    d: |
+      PROFESOR: El orden importa. Si primero veo los resultados y después elijo la matriz, estoy buscando el resultado que quiero.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Ordenar la tabla **después** de construir W asigna los pesos a otras unidades. No hay ningún aviso y todo parece funcionar.
+    d: |
+      PROFESOR: Este error lo cometemos todos alguna vez. Un sort_values inocente y los vecinos de Oaxaca pasan a ser los de otro municipio.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (10 min): En el 1, observen por qué todos los rezagos salen iguales. En el 3, dibujen la recta.
+  - t: cierre
+    puntos:
+      - W convierte la cercanía en **números**
+      - El rezago espacial es el **promedio de los vecinos**
+      - En México, contigüidad y k vecinos superan a una distancia fija
+      - Revisar **islas, componentes y simetría**
+      - Declarar el criterio y repetir con **otra matriz**
+    siguiente: "Capítulo 4 · Autocorrelación global: el índice de Moran."
+    d: |
+      PROFESOR: Ya sabemos quién es vecino de quién. La próxima clase preguntamos si los vecinos realmente se parecen.

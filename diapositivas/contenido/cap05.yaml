@@ -1,0 +1,143 @@
+titulo: "Autocorrelación local: LISA y puntos calientes"
+corto: LISA
+archivo: LISA_y_puntos_calientes
+subtitulo: Dónde están los focos y cuáles son falsos
+parte: "Parte II · Detectar: patrones y riesgo"
+etapa:
+  - "Etapa 3 | Diagnóstico: localizar la dependencia"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Los mapas de focos son de los productos más pedidos por las autoridades y de los que más se prestan al error. Hoy aprendemos a hacerlos y, sobre todo, a desconfiar de ellos.
+  - t: objetivos
+    d: |
+      PROFESOR: Descomponemos el índice de Moran, clasificamos lugares y corregimos por hacer miles de pruebas. El último objetivo es el más importante de la sesión.
+  - t: pregunta
+    pregunta: Revisamos **2 456 municipios** con una prueba al 5 %. Si no existiera **ningún** foco, ¿cuántos marcaría el mapa?
+    opciones:
+      - Ninguno
+      - Unos 5
+      - Unos **120**
+      - Unos 600
+    d: |
+      ACTIVIDAD (1 min): Voten.
+
+      RESPUESTA ESPERADA: C. El 5 % de 2 456 es 123.
+
+      PROFESOR: Un mapa con 123 municipios coloreados convence a cualquiera, y puede no haber nada.
+  - t: def
+    titulo: "LISA: el índice, por partes"
+    nombre: Indicador local de asociación espacial
+    txt: Mide el agrupamiento alrededor de cada unidad, y su suma es proporcional a un índice global.
+    eq: I_i=z_i\sum_j w^*_{ij}z_j,\qquad \frac1n\sum_i I_i=I
+    puntos:
+      - El primer requisito sirve para **localizar focos**
+      - El segundo, para saber **quién sostiene** el resultado global
+    d: |
+      PROFESOR: Es el producto de dos números: el valor del lugar y el promedio de sus vecinos. Si ambos son altos, foco alto. Si ambos son bajos, foco bajo. Si difieren, tenemos un atípico.
+  - t: tabla
+    titulo: Los cuatro tipos de asociación local
+    tabla:
+      encab: [Tipo, Unidad, Vecinos, Lectura]
+      filas:
+        - [Alto-Alto, Alta, Altos, Foco de valores altos]
+        - [Bajo-Bajo, Baja, Bajos, Foco de valores bajos]
+        - [Alto-Bajo, Alta, Bajos, "Atípico: alto entre bajos"]
+        - [Bajo-Alto, Baja, Altos, "Atípico: bajo entre altos"]
+    d: |
+      PREGUNTA AL GRUPO: Un municipio sale Bajo-Alto en mortalidad. ¿Qué dos explicaciones se les ocurren?
+
+      RESPUESTA ESPERADA: Que de verdad le fue mejor, por ejemplo por tener población más joven, o que ahí se hicieron menos pruebas.
+  - t: ejemplo
+    titulo: "Ejemplo: el Moran local de dos celdas"
+    d: |
+      PROFESOR: Es la misma malla del capítulo anterior. Calculen ustedes la celda 1.
+
+      PROFESOR: El promedio de los nueve índices locales es 0.5434, idéntico al índice global con pesos por filas. Eso es descomponer.
+  - t: texto
+    titulo: Dos detalles que cambian el mapa
+    puntos:
+      - "**Una o dos colas.** La biblioteca esda entrega la cola menor; hay que **duplicar** el valor p"
+      - "**Comparaciones múltiples.** Una prueba por municipio produce falsos por montones"
+      - "**Bonferroni** evita un solo error y es muy estricto"
+      - "**FDR** controla la proporción de errores entre lo que se declara"
+    eq: p_{(k)}\le \frac{\alpha\,k}{n}
+    nota: Usar p_sim directamente con 0.05 equivale a trabajar al **10 %**.
+    d: |
+      PROFESOR: El primer detalle no viene en la mayoría de los tutoriales. El valor que entrega esda es de una sola cola. Si buscan focos altos y bajos a la vez, se duplica.
+
+      PROFESOR: El segundo es la corrección. FDR ordena los valores p y busca hasta dónde puede confiar.
+  - t: figura
+    titulo: "Con corrección quedan 172 de 592"
+    fig: f05_lisa
+    min: 6
+    d: |
+      PROFESOR: A la izquierda, sin corregir: 592 municipios. A la derecha, con FDR: 172. Los focos altos están en el Valle de México, Hidalgo, Sonora y Yucatán. El bajo más grande, en Chiapas.
+
+      PREGUNTA AL GRUPO: ¿Cuál de los dos mapas publicarían?
+
+      PROFESOR: El de la derecha, e informando los dos números.
+  - t: salida
+    titulo: ¿Qué produce el puro azar?
+    cod: 05_azar
+    puntos:
+      - Sin duplicar p, **244** falsos por mapa
+      - Con dos colas, **122**
+      - Con FDR, **ninguno** en cien mapas
+      - Haga siempre esta prueba con **sus propios datos**
+    d: |
+      PROFESOR: Barajamos la mortalidad entre municipios. Todo lo que aparezca es falso por construcción.
+
+      PROFESOR: Regla de oro: antes de creer en un mapa de focos, produzcan el mismo mapa con los datos barajados. Si se parecen, el foco es del método.
+  - t: seccion
+    num: "!"
+    titulo: Focos sin causa local
+    sub: Lo que la corrección no resuelve
+    d: |
+      PROFESOR: Hasta aquí llegan muchos cursos. Demos un paso más, porque este es el error más caro.
+  - t: figura
+    titulo: Un proceso idéntico en todo el país
+    fig: f05_sar
+    min: 7
+    puntos:
+      - Las **mismas reglas** en todos los municipios
+      - "Sin dependencia: ningún foco"
+      - "Con dependencia fuerte: cerca de **390**, aun con FDR"
+      - La mortalidad real tiene **172**
+    d: |
+      PROFESOR: Simulamos un país donde ningún municipio es especial. Lo único que hay es dependencia: cada uno se parece a sus vecinos. Y el método encuentra cientos de focos.
+
+      PREGUNTA AL GRUPO: ¿Se equivocó el método?
+
+      RESPUESTA ESPERADA: No. Los grupos de valores altos existen en ese mapa. Lo que no existe es una causa local; si repito el proceso, salen en otro lugar.
+
+      PROFESOR: Un foco responde "¿dónde se juntaron los valores altos?". No responde "¿qué tiene de especial este lugar?".
+  - t: salida
+    titulo: "Los focos bajos: ¿éxito o poca detección?"
+    cod: 05_donde
+    puntos:
+      - "Alto-Alto: **8 743** evaluados por 100 mil"
+      - "Bajo-Bajo: **2 309**, casi cuatro veces menos"
+      - El foco de mortalidad baja es también de **pocas pruebas**
+    d: |
+      PROFESOR: Sería fácil escribir que Chiapas resistió mejor la pandemia. Vean cuántas personas se evaluaron. Con estos datos no se puede separar una cosa de la otra, y así debe informarse.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Un foco **localiza**, no explica. Para hablar de una causa hace falta que persista en el tiempo, que siga ahí al considerar las explicativas o que el riesgo se mantenga alto en un modelo con dependencia.
+    cuantos: 4
+    d: |
+      PROFESOR: Esas tres comprobaciones son los capítulos 19, 7 y 10.
+  - t: ejercicios
+    cuales: [1, 2, 4, 6]
+    d: |
+      ACTIVIDAD (12 min): El 2 es clásico de examen: cinco valores p con tres criterios.
+  - t: cierre
+    puntos:
+      - LISA **reparte** el índice global entre los lugares
+      - Dos colas y **FDR**, siempre
+      - "Compare con sus datos **barajados**"
+      - Un proceso homogéneo con dependencia **también produce focos**
+      - Un foco bajo puede ser **falta de detección**
+    siguiente: Capítulo 6 · Tasas y riesgo en áreas pequeñas.
+    d: |
+      PROFESOR: Seguimos con Jicotlán, el municipio de 81 habitantes que tiene una de las mayores tasas del país.

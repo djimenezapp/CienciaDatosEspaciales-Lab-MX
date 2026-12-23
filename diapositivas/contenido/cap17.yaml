@@ -1,0 +1,138 @@
+titulo: Agrupamiento de pacientes y de territorios
+corto: Agrupamiento
+archivo: Agrupamiento
+subtitulo: Todo algoritmo entrega grupos, aunque no existan
+parte: "Parte V · Predecir y agrupar: aprendizaje automático espacial"
+etapa:
+  - "Etapas 4 y 5 | Perfiles, regiones y su validación"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Agrupar es buscar perfiles sin que nadie nos diga cuál es la respuesta. Hoy aprendemos a hacerlo y a dudar de lo que encontremos.
+  - t: objetivos
+    d: |
+      PROFESOR: Agrupamos dos cosas distintas: personas y territorios. Cada una con sus reglas.
+  - t: eq
+    titulo: "Pacientes: variables mixtas"
+    eqs:
+      - d(\vec x,\vec c)=\sum_{\text{num}}(x_j-c_j)^2+\gamma\sum_{\text{cat}}\mathbb 1[x_j\neq c_j]
+    puntos:
+      - K-medias no sirve para sexo o diabetes; no hay **promedio** de un sí y un no
+      - "**K-prototipos** suma distancia numérica y categorías distintas"
+      - "**γ** decide cuánto vale una categoría, y debe informarse"
+    d: |
+      PROFESOR: El centro de cada grupo usa la media en lo numérico y la moda en lo categórico. Es el método de muchos estudios clínicos de COVID-19.
+  - t: ejemplo
+    titulo: "Ejemplo: distancia de un paciente a un prototipo"
+    enunciado: "Paciente: **62 años**, hombre, diabetes e hipertensión. Prototipo: **47 años**, hombre, sin diabetes, con hipertensión. Desviación estándar de 15 años y **γ = 0.5**."
+    pasos:
+      - "Parte numérica: ((62 − 47) / 15)² = 1² = **1**"
+      - "Categorías distintas: solo la diabetes, **1**"
+      - "Distancia: 1 + 0.5(1) = **1.5**"
+      - "Con γ = 3 sería 1 + 3 = **4**"
+    resultado: Con γ = 3, la diabetes pesa tres veces más que 15 años de diferencia. Esa decisión cambia los grupos.
+    d: |
+      PREGUNTA AL GRUPO: ¿Quién decide gamma?
+
+      RESPUESTA ESPERADA: Quien analiza, idealmente con un médico. No hay un valor correcto universal.
+
+      PROFESOR: Otra advertencia clínica: si incluyen la defunción entre las variables para agrupar, después no pueden presentar la letalidad del grupo como hallazgo. El grupo se construyó con ella.
+  - t: salida
+    titulo: "Municipios: ¿cuántos perfiles?"
+    cod: 17_kmedias
+    fs: 15
+    puntos:
+      - La varianza explicada **siempre crece**; no sirve sola
+      - "La **silueta** prefiere K = 2; la **estabilidad**, K = 3"
+      - Pero los valores de la silueta son **bajos**
+    d: |
+      PROFESOR: Silueta: qué tan cerca estoy de mi grupo comparado con el vecino; va de menos uno a uno. Estabilidad: si repito con otra muestra, ¿salen los mismos grupos?
+
+      PROFESOR: 0.25 de silueta. ¿Es poco? ¿Comparado con qué? Eso sigue.
+  - t: pregunta
+    pregunta: Si aplico K-medias a una **sola nube de puntos**, sin ningún grupo, ¿qué me va a entregar?
+    d: |
+      ACTIVIDAD (2 min): Dibujen una nube en el pizarrón y pidan que alguien trace los tres grupos.
+
+      RESPUESTA ESPERADA: Los K grupos que le pedí. Siempre.
+
+      PROFESOR: El algoritmo no sabe decir "aquí no hay nada". Eso nos toca a nosotros.
+  - t: tabla
+    titulo: La comparación que casi nadie hace
+    tabla:
+      encab: [K, Silueta con los municipios, Silueta con datos sin grupos]
+      filas:
+        - ["2", "0.277", "0.262"]
+        - ["3", "0.248", "0.209"]
+        - ["4", "0.216", "0.203"]
+    nota: Los municipios no forman grupos separados, sino un **continuo** de lo urbano a lo rural marginado. K-medias lo corta en tramos.
+    d: |
+      PROFESOR: Los datos reales apenas superan a una nube sin estructura. Eso no vuelve inútiles los perfiles. Pueden ser tramos útiles y estables; lo que no son es tipos naturales de municipio. Cuiden esa redacción.
+  - t: salida
+    titulo: Los tres perfiles
+    cod: 17_perfiles
+    puntos:
+      - "**Grupo 1:** las ciudades, con 103 millones de habitantes"
+      - "**Grupos 2 y 3:** tamaño parecido; difieren en marginación y detección"
+      - "El 3 tiene la **menor mortalidad** registrada y también **las menores pruebas**"
+    d: |
+      PROFESOR: Otra vez la misma historia. El grupo con mortalidad de 47 hizo 885 pruebas negativas por cada 100 mil; el grupo 1, más de 10 mil.
+  - t: salida
+    titulo: Grupos difusos
+    cod: 17_difuso
+    fs: 16
+    puntos:
+      - Cada municipio pertenece **en parte** a cada grupo
+      - "**m** controla la difusión; con m = 2, **48 %** no llega a 0.6 en ninguno"
+      - Lo más útil es señalar los municipios **de transición**
+      - Informe el valor de m y muestre **más de uno**
+    d: |
+      PROFESOR: Si no hay fronteras claras, no las impongamos. Un municipio conurbado puede ser 50 % urbano y 50 % rural, y eso es información.
+  - t: figura
+    titulo: Perfiles y regiones no son lo mismo
+    fig: f17_grupos
+    min: 6
+    d: |
+      PROFESOR: A la izquierda, perfiles: 253 piezas regadas por el mapa. A la derecha, regiones contiguas: 15 bloques continuos.
+
+      PREGUNTA AL GRUPO: ¿Cuál sirve para diseñar una campaña y cuál para ubicar un hospital regional?
+
+      RESPUESTA ESPERADA: El perfil, para la campaña, porque agrupa necesidades parecidas. La región, para el hospital, porque necesita continuidad.
+  - t: salida
+    titulo: El precio de la contigüidad
+    cod: 17_regiones
+    puntos:
+      - "Con 15 grupos, la varianza explicada baja de **0.75 a 0.51**"
+      - A cambio hay 15 regiones y no 844 fragmentos
+      - "Las 32 entidades explican **43 %**; 32 regiones trazadas con datos, **61 %**"
+    d: |
+      PROFESOR: El último renglón pone a prueba los límites políticos. Los estados agrupan bastante bien sin haber sido diseñados para eso. Oaxaca y Chiapas, en cambio, quedan divididos en varias regiones.
+  - t: texto
+    titulo: Cómo validar un agrupamiento
+    puntos:
+      - Comparar con datos **sin estructura**
+      - Medir la **estabilidad** con remuestreo
+      - Probar otra escala, otras variables y otro algoritmo
+      - Contrastar con una variable que **no** se usó para agrupar
+      - Preguntar a quien **conoce el territorio**
+    clave: Si un agrupamiento pasa las cinco, vale la pena ponerles nombre a los grupos.
+    d: |
+      PROFESOR: Usen esta lista como requisito de sus proyectos. La última no es de adorno: los técnicos locales detectan un grupo sin sentido en un minuto.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Probar con un valor p que los grupos **difieren en las mismas variables** con que se formaron. Difieren por construcción.
+    d: |
+      PROFESOR: Está en muchísimos artículos: tabla de grupos con p menor que 0.001 en todos los renglones. No informa nada.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 4 describe un artículo con ese problema; que lo expliquen con sus palabras.
+  - t: cierre
+    puntos:
+      - Todo algoritmo entrega grupos, **aunque no existan**
+      - Compare contra una **nube sin grupos**
+      - "Los municipios forman un **continuo**"
+      - Perfil y región responden **necesidades distintas**
+      - No use la **defunción** para agrupar y luego presentarla como hallazgo
+    siguiente: "Capítulo 18 · GeoAI: imágenes de satélite y redes de grafos."
+    d: |
+      PROFESOR: La próxima clase usamos aprendizaje profundo con imágenes de León, Guanajuato. Quien vaya a correr el notebook, descargue antes las imágenes.

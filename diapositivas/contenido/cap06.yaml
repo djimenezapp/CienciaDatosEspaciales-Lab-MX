@@ -1,0 +1,136 @@
+titulo: Tasas y riesgo en áreas pequeñas
+corto: Áreas pequeñas
+archivo: Tasas_y_riesgo_en_areas_pequenas
+subtitulo: Bayes empírico y probabilidad de excedencia
+parte: "Parte II · Detectar: patrones y riesgo"
+etapa:
+  - "Etapa 4 | Modelado: riesgo con conteos por área"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Hoy ajustamos el primer modelo de riesgo del curso. Resuelve un problema que tienen todos los sistemas de información: los lugares pequeños siempre salen en los extremos.
+  - t: objetivos
+    d: |
+      PROFESOR: Primero entendemos por qué pasa, después lo corregimos con Bayes empírico y al final cambiamos la pregunta por una más útil para decidir.
+  - t: pregunta
+    pregunta: Un municipio de **81 habitantes** tuvo **2 defunciones**. Su tasa es nueve veces la nacional. ¿Declaramos una emergencia?
+    d: |
+      ACTIVIDAD (3 min): Pidan argumentos a favor y en contra.
+
+      RESPUESTA ESPERADA: Con una defunción menos la tasa baja a la mitad; con cero, sería el municipio más seguro del país. El dato casi no trae información.
+
+      PROFESOR: No es que el dato esté mal. Es que es muy poco.
+  - t: eq
+    titulo: "Observadas entre esperadas"
+    eqs:
+      - \text{razón de mortalidad}=\frac{O_i}{E_i}
+      - E_i=\text{población}_i\times\text{tasa nacional}
+      - \operatorname{Var}\!\left(\frac{O_i}{E_i}\right)=\frac{R_i}{E_i}
+    puntos:
+      - "1.5 significa **50 % más** defunciones que las esperadas"
+      - Con E pequeño, la varianza es **enorme**
+      - Aquí E **no** está ajustada por edad, y hay que decirlo
+    d: |
+      PROFESOR: La tercera fórmula explica todo el capítulo. La varianza va dividida entre las esperadas. Si espero media defunción, la razón puede ser cualquier cosa.
+  - t: salida
+    titulo: Los extremos viven en los municipios pequeños
+    cod: 06_rme
+    puntos:
+      - Con menos de 2 mil habitantes, de **0 a 9.35**
+      - Con más de 200 mil, de 0.05 a **2.61**
+      - La **mediana** también crece, de 0.26 a 1.13
+      - "Eso último **no es azar**: sugiere menor detección"
+    d: |
+      PROFESOR: Vean cómo el máximo baja cuando crece la población. Es la forma de embudo que verán en la gráfica.
+
+      PREGUNTA AL GRUPO: ¿Por qué sube la mediana?
+
+      RESPUESTA ESPERADA: Porque en los municipios pequeños se detecta menos, o de verdad hubo menos mortalidad. No es ruido: el ruido no mueve la mediana en una sola dirección.
+  - t: def
+    titulo: El modelo Poisson-gamma
+    nombre: Bayes empírico
+    txt: El riesgo de cada municipio combina su propio dato con lo que dicen todos los demás, según cuánta información tenga.
+    eq: \hat R_i=\frac{O_i+\alpha}{E_i+\beta}=\underbrace{\frac{E_i}{E_i+\beta}}_{\text{peso del dato}}\frac{O_i}{E_i}+\underbrace{\frac{\beta}{E_i+\beta}}_{\text{peso del grupo}}\frac{\alpha}{\beta}
+    d: |
+      PROFESOR: Es un promedio ponderado. Con muchas esperadas manda el municipio; con pocas, el grupo. Se llama empírico porque alfa y beta salen de los mismos datos.
+
+      PREGUNTA AL GRUPO: ¿Cuándo pesan igual el dato y el grupo?
+
+      RESPUESTA ESPERADA: Cuando E es igual a beta, 3.1 defunciones esperadas.
+  - t: ejemplo
+    titulo: "Ejemplo: Jicotlán contra Iztapalapa"
+    enunciado: "Con **α = 1.869** y **β = 3.100**, calcule el riesgo suavizado de Santa Magdalena Jicotlán (O = 2, E = 0.21) y de Iztapalapa (O = 8 608, E = 4 847)."
+    pasos:
+      - "Jicotlán, razón cruda: 2 / 0.21 = **9.35** (con E sin redondear)"
+      - "Suavizada: (2 + 1.869) / (0.21 + 3.100) = 3.869 / 3.31 = **1.17**"
+      - "Peso de su dato: 0.21 / 3.31 = **0.06**"
+      - "Iztapalapa, razón cruda: 8 608 / 4 847 = **1.78**"
+      - "Peso de su dato: 4 847 / 4 850 ≈ **1**; su razón no cambia"
+    resultado: El dato escaso se apoya en el grupo; el abundante habla por sí mismo.
+    d: |
+      PROFESOR: Háganlo con calculadora. De 9.35 a 1.17: eso es el suavizado.
+
+      PROFESOR: Atizapán, el de las 328 defunciones, conserva un riesgo de 8.8. El modelo no lo corrige porque hay muchos registros que lo respaldan. El suavizado quita ruido, no errores de captura.
+  - t: figura
+    titulo: "El embudo, antes y después"
+    fig: f06_embudo
+    puntos:
+      - Antes, los pequeños se **dispersan**
+      - Después, se acercan al **promedio**
+      - Los grandes **casi no se mueven**
+    d: |
+      PROFESOR: Esta gráfica vale por todo el capítulo. A la izquierda de cada panel, los municipios pequeños.
+  - t: seccion
+    num: 2
+    titulo: De la estimación a la decisión
+    sub: Una probabilidad responde mejor que un número
+    d: |
+      PROFESOR: Un riesgo de 1.17 no dice si hay que actuar. Cambiemos la pregunta.
+  - t: figura
+    titulo: Probabilidad de excedencia
+    fig: f06_mapas
+    min: 6
+    d: |
+      PROFESOR: La pregunta útil es qué tan probable es que el riesgo verdadero supere al nacional. A la derecha hay tres colores: alto con evidencia, bajo con evidencia y no se sabe.
+
+      PROFESOR: De 87 municipios con razón mayor que 1.5, solo 61 tienen evidencia sólida. Y para 595 la respuesta honesta es "con estos datos no se sabe". Pongan ese color en sus mapas.
+  - t: salida
+    titulo: Suavizar hacia los vecinos
+    cod: 06_local
+    puntos:
+      - Del crudo al global, sube porque se **quitó ruido**
+      - Del global al local, sube porque el método **fabrica parecido**
+      - El índice de **Assunção y Reis** es el adecuado para tasas
+    d: |
+      PROFESOR: Cuidado aquí. Si promedio a cada municipio con sus vecinos y después mido si se parecen a sus vecinos, claro que se parecen. Yo lo hice.
+
+      PROFESOR: Nunca usen valores suavizados localmente para demostrar autocorrelación.
+  - t: tabla
+    titulo: ¿Funciona? Una simulación con respuesta conocida
+    tabla:
+      encab: [Estimador, Error (raíz del ECM), Lectura]
+      filas:
+        - [Razón cruda, "0.238", Referencia]
+        - [Bayes empírico, "0.172", 28 % menos error]
+        - [La media nacional para todos, "0.442", La peor opción]
+    nota: La simulación usa los **mismos supuestos** del modelo. Muestra que funciona cuando son correctos, no que lo sean en México.
+    d: |
+      PROFESOR: Con datos reales no conocemos el riesgo verdadero. En una simulación, sí. El suavizado gana, y miren la nota: la comparación lo favorece. Hay que decirlo siempre.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: El suavizado quita **ruido aleatorio**, no errores de registro. Un dato equivocado con muchos casos pasa intacto.
+    d: |
+      PROFESOR: Revisen los extremos que sobreviven al suavizado. Esos son los que vale la pena investigar, porque son reales o son un error grande.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 3 compara dos municipios con la misma razón y distinta información. El 4 es para quien quiera la demostración.
+  - t: cierre
+    puntos:
+      - La varianza de una razón es **inversa** a las esperadas
+      - Los extremos se concentran en **poblaciones pequeñas**
+      - Poisson-gamma combina el dato y el grupo
+      - La excedencia separa evidencia de **azar**
+      - El suavizado local **introduce** autocorrelación
+    siguiente: "Capítulo 7 · Regresión y residuos: cuándo hace falta un modelo espacial."
+    d: |
+      PROFESOR: Terminamos la parte de detectar. La próxima clase empezamos a explicar.

@@ -1,0 +1,12 @@
+{
+  "name": "ciencia-datos-espaciales-diapositivas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generador de presentaciones por capítulo del libro Modelos de Ciencia de Datos Espaciales",
+  "scripts": {
+    "todo": "for n in $(seq 1 22); do python3 preparar.py $n && node deck.js $n; done"
+  },
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}

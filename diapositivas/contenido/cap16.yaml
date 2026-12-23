@@ -1,0 +1,130 @@
+titulo: Árboles y ensambles con variables espaciales
+corto: Ensambles
+archivo: Arboles_y_ensambles
+subtitulo: ¿Le ganan a una regresión cuando la validación es honesta?
+parte: "Parte V · Predecir y agrupar: aprendizaje automático espacial"
+etapa:
+  - "Etapas 4 y 5 | Predicción con datos por área"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Bosques aleatorios y potenciación del gradiente ganan casi todos los concursos con tablas. Veamos si también ganan aquí.
+  - t: objetivos
+    d: |
+      PROFESOR: Un algoritmo, una comparación honesta, una trampa y una forma de explicar lo que aprendió el modelo.
+  - t: ejemplo
+    titulo: "Ejemplo: ¿dónde corta el árbol?"
+    enunciado: "Con **x = 1, …, 6** y **y = 2, 3, 2, 7, 8, 8**, encuentre el corte que más reduce la suma de cuadrados."
+    pasos:
+      - "Media general: 30 / 6 = **5**. Suma de cuadrados: 9 + 4 + 9 + 4 + 9 + 9 = **44**"
+      - "Corte en x = 3.5. Medias **2.33** y **7.67**"
+      - "Sumas de cuadrados: 0.67 y 0.67, en total **1.33**"
+      - "Reducción: 44 − 1.33 = **42.67**, la mayor posible"
+    resultado: El árbol predice 2.33 a la izquierda y 7.67 a la derecha.
+    d: |
+      PROFESOR: Un árbol hace esto con todas las variables y todos los cortes, y repite dentro de cada grupo. Que calculen el corte en 2.5 para comparar; da 18.75.
+  - t: tarjetas
+    titulo: De un árbol a muchos
+    items:
+      - cab: Un árbol
+        txt: Fácil de leer y muy **inestable**. Unos cuantos datos distintos cambian toda su estructura.
+      - cab: Bosque aleatorio
+        txt: **Promedia** cientos de árboles con muestras y variables distintas. Reduce la varianza.
+      - cab: Potenciación
+        txt: Árboles pequeños **en secuencia**, cada uno sobre los errores del anterior. LightGBM y XGBoost.
+    d: |
+      PROFESOR: El bosque pregunta a muchos expertos y promedia. La potenciación tiene un solo equipo que va corrigiendo sus errores.
+  - t: pregunta
+    pregunta: Con 2 456 municipios y ocho variables, ¿quién gana al predecir en **regiones nuevas**?
+    opciones:
+      - Regresión lineal
+      - Un árbol
+      - Bosque aleatorio
+      - LightGBM
+    d: |
+      ACTIVIDAD (1 min): Voten y anoten los resultados.
+
+      TRANSICIÓN: Veamos quién acertó.
+  - t: salida
+    titulo: ¿Le ganan a la regresión?
+    cod: 16_comparar
+    puntos:
+      - "Al azar, los ensambles ganan con claridad: **0.54** contra 0.45"
+      - "Por bloques, **empate**: 0.39, 0.39 y 0.36"
+      - Aprendieron **detalles de cada región** que no se repiten en otra
+      - Compare siempre contra algo **sencillo**
+    d: |
+      PROFESOR: Quien solo vea la primera columna compra el modelo complejo. Quien vea la segunda se queda con la regresión, que rinde lo mismo y se explica en una línea.
+
+      PROFESOR: No es una regla general. Con más datos y relaciones muy curvas, los ensambles suelen ganar también fuera. Lo general es la obligación de comparar.
+  - t: texto
+    titulo: Variables que llevan el territorio
+    puntos:
+      - Un árbol ve cada renglón por separado; **no sabe quién es vecino**
+      - "**Coordenadas:** trazan regiones rectangulares"
+      - "**Promedio de los vecinos** de cada explicativa, como en Durbin"
+      - "**Distancias** a hospitales, carreteras o costas"
+      - "**Superficies interpoladas**, como temperatura o altitud"
+    nota: "Por bloques, el R² sube de 0.36 a **0.45** con coordenadas y a 0.40 con el promedio de los vecinos."
+    d: |
+      PROFESOR: Aquí las coordenadas ayudan incluso por bloques, porque los bloques de prueba suelen tener otros alrededor y hay una tendencia de norte a sur. Pero cuidado: fuera del rango conocido, un árbol repite el valor de la orilla.
+  - t: salida
+    titulo: "Fuga de información: el rezago de la respuesta"
+    cod: 16_fuga
+    fs: 17
+    puntos:
+      - ¿Se vale usar la mortalidad de los vecinos como variable?
+      - "Con todos los datos: **0.551**, y es ficticio"
+      - "Con el cálculo honesto: **0.332**, menos que sin la variable"
+      - En un bloque nuevo **casi nadie tiene vecinos conocidos**
+    min: 6
+    d: |
+      PROFESOR: Los vecinos del municipio de prueba también son de prueba. Si calculo su promedio con la base completa, el modelo ya vio la respuesta.
+
+      PROFESOR: La pregunta que evita el error es: ¿voy a tener esta variable, calculada igual, en el momento de predecir?
+  - t: salida
+    titulo: Los residuos siguen agrupados
+    cod: 16_residuos
+    puntos:
+      - Un algoritmo flexible **no elimina** la dependencia espacial
+      - Falta medir algo que **varía por región**
+      - "Salida práctica: combinar el ensamble con **kriging o BYM2** de sus residuos"
+    d: |
+      PROFESOR: El índice queda cerca de 0.47 con cualquier modelo. Es la misma conclusión de la Parte III, ahora con aprendizaje automático.
+  - t: figura
+    titulo: ¿Qué aprendió el modelo?
+    fig: f16_shap
+    min: 6
+    d: |
+      PROFESOR: Los valores SHAP reparten cada predicción entre las variables. Sumadas con el valor base dan exactamente la predicción.
+
+      PROFESOR: En Iztapalapa, el número de pruebas es lo que más eleva la mortalidad prevista. Eso describe al modelo. No significa que hacer menos pruebas habría evitado muertes.
+  - t: tabla
+    titulo: Cuatro variables que miden lo mismo
+    tabla:
+      encab: [Se desordena…, El error aumenta]
+      filas:
+        - [Solo la marginación, "0.08"]
+        - ["Marginación, analfabetismo, educación e ingreso juntas", "**0.63**"]
+        - [Solo las pruebas, "0.10"]
+    nota: SHAP **reparte el crédito** entre variables correlacionadas y ninguna parece dominante. Evalúe por grupos.
+    d: |
+      PROFESOR: Si desordeno solo la marginación, el modelo la recupera de las otras tres. Si desordeno las cuatro, se derrumba. El tema de las carencias es lo más importante, y una tabla variable por variable lo esconde.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Leer la importancia de una variable como si fuera **una causa**. SHAP explica al modelo, no al mundo.
+    d: |
+      PROFESOR: Es el error más repetido con las herramientas de explicabilidad.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 2 contrasta un bosque y una regresión fuera de rango. El 4 pide decidir si una variable es fuga o no.
+  - t: cierre
+    puntos:
+      - Al azar ganan los ensambles; por bloques, **empate**
+      - El territorio hay que **dárselo** al modelo como variables
+      - "Pregunta contra la fuga: ¿la tendré **al predecir**?"
+      - Los residuos **siguen agrupados**
+      - Evalúe la importancia por **grupos** de variables
+    siguiente: "Capítulo 17 · Agrupamiento de pacientes y de territorios."
+    d: |
+      PROFESOR: La próxima clase no hay respuesta correcta que comparar. Y por eso hay que ser más exigentes.

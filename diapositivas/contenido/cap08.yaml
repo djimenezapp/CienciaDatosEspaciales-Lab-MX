@@ -1,0 +1,142 @@
+titulo: Modelos SAR, SEM y Durbin
+corto: SAR, SEM y SDM
+archivo: Modelos_SAR_SEM_y_Durbin
+subtitulo: Cuando el coeficiente ya no es el efecto
+parte: "Parte III · Explicar: regresión espacial"
+etapa:
+  - "Etapa 4 | Modelado: dependencia en la regresión"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Hoy incluimos a los vecinos en la ecuación. Y al hacerlo cambia algo que parecía seguro: la lectura de los coeficientes.
+  - t: objetivos
+    d: |
+      PROFESOR: Tres ecuaciones, una regla de interpretación y un criterio para elegir.
+  - t: eq
+    titulo: Tres ecuaciones
+    eqs:
+      - "\\text{SAR:}\\quad \\vec y=\\rho W\\vec y+X\\bm\\beta+\\bm\\varepsilon"
+      - "\\text{SEM:}\\quad \\vec y=X\\bm\\beta+\\vec u,\\quad \\vec u=\\lambda W\\vec u+\\bm\\varepsilon"
+      - "\\text{SDM:}\\quad \\vec y=\\rho W\\vec y+X\\bm\\beta+WX\\bm\\theta+\\bm\\varepsilon"
+    puntos:
+      - El **SDM** (Durbin) incluye las explicativas de los vecinos
+      - "Contiene a los otros dos: es SAR si **θ = 0** y SEM si **θ = −ρβ**"
+      - Se estiman por **máxima verosimilitud**; mínimos cuadrados con Wy da sesgo
+    d: |
+      PROFESOR: El de Durbin es el más general. Por eso es un buen punto de partida: se ajusta y se pregunta si puede simplificarse.
+  - t: pregunta
+    pregunta: Un municipio construye un hospital y su mortalidad baja. En un modelo SAR, ¿**a quién más** le cambia la mortalidad?
+    d: |
+      ACTIVIDAD (2 min): Discutan en parejas.
+
+      RESPUESTA ESPERADA: A sus vecinos, a los vecinos de sus vecinos y así hasta todo el país, cada vez menos. Y parte del efecto regresa al municipio de origen.
+  - t: eq
+    titulo: El multiplicador espacial
+    eqs:
+      - \vec y=(I-\rho W)^{-1}(X\bm\beta+\bm\varepsilon)
+      - (I-\rho W)^{-1}=I+\rho W+\rho^2W^2+\cdots
+    puntos:
+      - "I: el efecto **propio**"
+      - "ρW: el de los **vecinos**"
+      - "ρ²W²: los vecinos de los vecinos, que **incluyen al origen**"
+      - Un cambio llega a todos, cada vez más débil
+    d: |
+      PROFESOR: Es una piedra en el agua. La primera onda toca a los vecinos; la segunda va más lejos y también regresa.
+  - t: ejemplo
+    titulo: "Ejemplo: dos municipios vecinos"
+    enunciado: "Dos municipios son vecinos entre sí, con **ρ = 0.5** y **β = 1**. La explicativa del primero aumenta una unidad. ¿Cuánto cambia cada uno?"
+    pasos:
+      - "I − ρW tiene unos en la diagonal y −0.5 fuera"
+      - "Su determinante: 1 − 0.5² = **0.75**"
+      - "Inversa: 1/0.75 = **1.33** en la diagonal; 0.5/0.75 = **0.67** fuera"
+      - "El primero sube **1.33**, no 1: parte del efecto va y regresa"
+      - "El segundo sube **0.67** sin que cambiara nada suyo"
+    resultado: "Efecto directo 1.33, indirecto 0.67, total 2 = β / (1 − ρ)."
+    d: |
+      PROFESOR: Resuélvanlo a mano; es una matriz de dos por dos.
+
+      PREGUNTA AL GRUPO: Si alguien informa "el efecto es 1, porque beta vale 1", ¿qué omitió?
+
+      RESPUESTA ESPERADA: El regreso y el derrame. El efecto total es el doble.
+  - t: figura
+    titulo: El derrame, desde la ciudad de Puebla
+    fig: f08_derrame
+    puntos:
+      - "**Directo:** cambio en el propio municipio"
+      - "**Indirecto:** lo que cambia en los demás"
+      - "**Total:** la suma"
+      - Con ρ Wy en el modelo, **β no es el efecto**
+    d: |
+      PROFESOR: Cambiamos una variable solo en Puebla y miramos hasta dónde llega. Se apaga en pocos anillos.
+
+      PROFESOR: Regla que deben memorizar: si el modelo tiene rho W y, no se interpreta beta. Se informan los efectos directo, indirecto y total.
+  - t: salida
+    titulo: Cuatro modelos con las mismas variables
+    cod: 08_ajuste
+    fs: 15
+    puntos:
+      - Los espaciales mejoran la verosimilitud en más de **450 puntos**
+      - El **AIC** prefiere el SDM; el **BIC**, el SEM
+      - Domina la dependencia en **lo no medido**
+      - Que los criterios discrepen **se informa**
+    d: |
+      PROFESOR: Comparen la columna del AIC: de 5 312 a 4 250, más o menos. Cualquier modelo espacial es mucho mejor que ignorar el espacio.
+
+      PROFESOR: Entre el SEM y el SDM, los criterios no se ponen de acuerdo. No es un defecto. Reducir el Durbin a un SAR empeora mucho; a un SEM, poco. Coincide con los multiplicadores de Lagrange de la clase pasada.
+  - t: salida
+    titulo: ¿Quedó autocorrelación?
+    cod: 08_residuos
+    puntos:
+      - El índice pasa de **0.48** a casi cero
+      - Queda una autocorrelación **negativa** pequeña en SEM y SDM
+      - Una sola dependencia para todo el país **corrige de más** en algunas zonas
+    d: |
+      PROFESOR: Este es el criterio de cierre de la etapa 5: los residuos ya no conservan patrón. Queda una fracción mínima, y lo decimos.
+  - t: tabla
+    titulo: Efectos del modelo de Durbin
+    tabla:
+      encab: [Variable, Directo, Indirecto, Lectura]
+      filas:
+        - [Marginación, "−0.331", "−0.230", Se asocia también con la mortalidad registrada de los vecinos]
+        - [Pruebas, "0.283", "−0.074", Asociación local; el derrame incluye el cero]
+    nota: "**Efecto** es el nombre técnico de estas cantidades. No implica causalidad."
+    d: |
+      PROFESOR: La marginación de los vecinos importa, más allá de la propia. Una lectura posible es que las regiones marginadas comparten la falta de hospitales y laboratorios. Es una hipótesis, no un resultado del modelo.
+  - t: salida
+    titulo: Equivocarse de modelo
+    cod: 08_simulacion
+    puntos:
+      - Ajustamos una **regresión común** a datos con dependencia conocida
+      - "Con datos **SEM**, el coeficiente sale bien: 0.51"
+      - "Con datos **SAR**, casi el doble: **0.96**"
+      - No coincide con β (0.5) ni con el efecto total (1.25)
+    d: |
+      PROFESOR: Por eso importa distinguirlos. Si la dependencia está en el error, la regresión común acierta en el coeficiente y falla en la precisión. Si está en la respuesta, falla en todo.
+  - t: tabla
+    titulo: ¿Qué afirma cada modelo?
+    tabla:
+      encab: [Modelo, Afirma que…, Ejemplo razonable]
+      filas:
+        - [SAR, El resultado de un lugar influye en el del vecino, Precio de la vivienda]
+        - [SEM, Hay factores agrupados que no se midieron, Mortalidad sin datos de edad]
+        - [SDM, Importan además las características de los vecinos, Casos según los hospitales de la región]
+    d: |
+      PROFESOR: Elegir un modelo es hacer una afirmación sobre el mundo. Y con datos de un solo momento rara vez se pueden separar estas historias solo por el ajuste: un contagio y una causa común dejan la misma huella.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Interpretar **β** como el efecto de la variable en un SAR o un SDM. El efecto propio incluye lo que regresa, y falta sumar el derrame.
+    d: |
+      PROFESOR: Revisen artículos con modelos SAR: muchos reportan solo la tabla de coeficientes.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 1 y el 2 son directos. El 4 es la demostración de que el SEM es un caso particular del Durbin; que pase un voluntario.
+  - t: cierre
+    puntos:
+      - El SDM **contiene** al SAR y al SEM
+      - Con ρWy, informe efectos **directo, indirecto y total**
+      - En la mortalidad registrada domina **lo no medido**
+      - Ignorar un SAR **sesga**; ignorar un SEM engaña en la precisión
+      - Cada ecuación es una **afirmación** que necesita un mecanismo
+    siguiente: "Capítulo 9 · Coeficientes que cambian en el territorio: GWR y MGWR."
+    d: |
+      PROFESOR: Hasta hoy supusimos que la relación es la misma en Sonora y en Chiapas. La próxima clase levantamos ese supuesto.

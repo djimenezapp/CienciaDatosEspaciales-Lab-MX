@@ -1,0 +1,175 @@
+titulo: Datos espaciales y la base municipal de México
+corto: Datos espaciales
+archivo: Datos_espaciales_y_base_municipal
+subtitulo: Coordenadas, uniones, tasas y el efecto de la escala
+parte: Parte I · Fundamentos
+etapa:
+  - "Etapa 2 | Datos: la tabla integrada con geometría"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Hoy construimos la tabla con la que vamos a trabajar todo el curso: los municipios de México, con su población, su marginación y los casos de COVID-19. Es la etapa menos vistosa y donde nacen más errores.
+  - t: objetivos
+    d: |
+      PROFESOR: Cuatro objetivos prácticos: qué tipos de datos hay, en qué coordenadas medir, cómo unir puntos con polígonos y qué pasa cuando cambio la unidad de análisis.
+  - t: tarjetas
+    titulo: Cuatro tipos de datos espaciales
+    items:
+      - cab: De área
+        txt: Un valor por **polígono**, como las defunciones por municipio. La unidad la define alguien.
+      - cab: Puntuales
+        txt: La **ubicación misma** es el dato, como los domicilios, socavones o accidentes.
+      - cab: Continuos
+        txt: Existen **en todas partes** y se miden en algunas, como la temperatura o la lluvia.
+      - cab: De red
+        txt: Ocurren sobre **calles o líneas** del Metro. La línea recta engaña.
+    d: |
+      PROFESOR: Reconocer el tipo es el primer paso para elegir el método.
+
+      PREGUNTA AL GRUPO: ¿De qué tipo son los reportes de baches de su alcaldía? ¿Y la contaminación por PM2.5?
+
+      RESPUESTA ESPERADA: Los baches son puntos; las PM2.5 son continuas, aunque solo se midan en las estaciones.
+
+      PROFESOR: Un fenómeno puede cambiar de tipo. Los domicilios son puntos, pero se publican por municipio, casi siempre por privacidad.
+  - t: salida
+    titulo: La base municipal
+    cod: 02_leer
+    fs: 15
+    puntos:
+      - La clave **cvegeo** une las cuatro fuentes
+      - Se lee como **texto**; como número pierde el cero de 01001
+      - "13 municipios nuevos quedan **fuera**: sus casos se registraron en el municipio de origen"
+    d: |
+      PROFESOR: La clave tiene cinco dígitos: dos de la entidad y tres del municipio. Si la abren en Excel y la guardan, Aguascalientes pierde su cero y la unión falla sin avisar.
+
+      PROFESOR: Los 13 municipios sin población merecen atención. El dato de población existe. Lo que falla son los casos: San Quintín aparece con cero casos en tres años. Su tasa sería un cero falso, así que preferimos dejarlo fuera y decirlo.
+  - t: pregunta
+    pregunta: ¿Cuántos kilómetros de más marca **Web Mercator**, la proyección de los mapas en línea, entre Mérida y Tijuana?
+    opciones:
+      - Ninguno
+      - Unos 3 km
+      - Unos 27 km
+      - Más de **370 km**
+    d: |
+      ACTIVIDAD (1 min): Voten.
+
+      RESPUESTA ESPERADA: D. Son 373 kilómetros de error en casi 3 mil.
+
+      TRANSICIÓN: Veamos los cuatro sistemas lado a lado.
+  - t: salida
+    titulo: La misma distancia en cuatro sistemas
+    cod: 02_crs
+    puntos:
+      - Los **grados** no miden distancia ni superficie
+      - "**EPSG:6372** (INEGI) sirve para todo el país"
+      - UTM solo funciona **dentro de su zona**
+      - Web Mercator es **solo para dibujar**
+    d: |
+      PROFESOR: Haversine es la referencia, sobre la esfera. La cónica de Lambert del INEGI se equivoca 3 kilómetros; es excelente. La UTM zona 14 falla porque la usamos fuera de su franja. Y Web Mercator, la de Google Maps, exagera 373.
+
+      PROFESOR: Con las áreas pasa igual: Web Mercator le agrega 21 % a la superficie de México, y más en el norte.
+  - t: tabla
+    titulo: Qué sistema de referencia usar
+    tabla:
+      encab: [Tarea, EPSG, Nota]
+      filas:
+        - [Guardar e intercambiar puntos, "4326", No medir en grados]
+        - [Análisis de todo el país, "6372", Metros]
+        - [Una ciudad o un estado, "32611–32616", La zona UTM que corresponda]
+        - [Comparar superficies con precisión, "6933", Conserva áreas]
+        - [Fondo de un mapa web, "3857", Solo para dibujar]
+    d: |
+      PROFESOR: Tómenle foto. La confusión más común en geopandas es usar set_crs, que solo pone la etiqueta, cuando se necesitaba to_crs, que transforma las coordenadas.
+
+      PREGUNTA AL GRUPO: Para medir áreas verdes en Monterrey, ¿cuál usarían?
+
+      RESPUESTA ESPERADA: UTM zona 14 norte, 32614.
+  - t: codigo
+    titulo: "Unión espacial: de coordenadas a municipio"
+    sal: 02_union
+    wc: 6.6
+    fss: 9
+    hs: 2.5
+    codigo: |
+      import geopandas as gpd
+
+      # x es la longitud; y, la latitud
+      pts = gpd.GeoDataFrame(
+          lugares,
+          geometry=gpd.points_from_xy(
+              lugares.lon, lugares.lat),
+          crs=4326)
+
+      # mismo sistema en ambas capas
+      pts = pts.to_crs(mun.crs)
+
+      union = gpd.sjoin(
+          pts, mun, predicate="within")
+    puntos:
+      - Ambas capas en el **mismo sistema**
+      - Primero **longitud**, luego latitud
+      - Una latitud de −99° delata el error
+    d: |
+      PROFESOR: Tres pasos: crear los puntos, llevarlos al sistema de los municipios y unir. La unión pregunta, para cada punto, dentro de qué polígono cae.
+
+      PROFESOR: El orden longitud, latitud es contraintuitivo, porque al hablar decimos "latitud y longitud". Es el error número uno de quien empieza.
+  - t: figura
+    titulo: Conteo y tasa cuentan historias distintas
+    fig: f02_mapas
+    min: 6
+    d: |
+      PROFESOR: A la izquierda, defunciones; a la derecha, defunciones por cada 100 mil habitantes. El primero es, en buena medida, un mapa de dónde vive la gente.
+
+      PREGUNTA AL GRUPO: Si reparto recursos con el mapa de la izquierda, ¿a quién beneficio?
+
+      RESPUESTA ESPERADA: Siempre a los municipios más poblados, tengan o no un problema mayor.
+  - t: salida
+    titulo: Las tasas extremas también engañan
+    cod: 02_tasas
+    puntos:
+      - "Jicotlán: 81 habitantes y **2** defunciones dan una tasa enorme"
+      - "Atizapán: 328 defunciones con 13 mil habitantes, posible **confusión de nombre**"
+      - Son dos problemas distintos y ningún modelo corrige el segundo
+    d: |
+      PROFESOR: Jicotlán es inestabilidad de números pequeños: dos defunciones mueven todo. Lo resolvemos en el capítulo 6.
+
+      PROFESOR: Atizapán es otra cosa. Se llama casi igual que Atizapán de Zaragoza, que tiene medio millón de habitantes. Una explicación posible es un error al capturar la residencia. Ahí no hay fórmula que ayude: hay que revisar los registros.
+  - t: figura
+    titulo: La unidad modifica el resultado
+    fig: f02_maup
+    puntos:
+      - Mismos datos, distinta **unidad**
+      - "Por municipio: r = **−0.50**"
+      - "Por entidad: r = **−0.71**"
+      - Al agregar, las diferencias internas **se promedian**
+    d: |
+      PROFESOR: Es el problema de la unidad de área modificable. No cambió ni una defunción y la correlación pasó de menos 0.50 a menos 0.71. Con rejillas de distintos tamaños llega a menos 0.72.
+
+      PROFESOR: Consecuencia práctica: una correlación entre estados no describe a los municipios, y una entre municipios no describe a las personas.
+  - t: pregunta
+    etiqueta: DISCUSIÓN EN PAREJAS
+    pregunta: Los municipios más marginados aparecen con **menos** mortalidad por COVID-19. ¿La pobreza protege?
+    d: |
+      ACTIVIDAD (3 min): Discutan en parejas y propongan qué dato pedirían.
+
+      RESPUESTA ESPERADA: No. Son defunciones confirmadas, y para confirmar se necesita una prueba. Donde hay menos pruebas se registran menos casos. El dato que hay que pedir es el número de personas evaluadas.
+
+      PROFESOR: Guarden esta idea; vuelve en casi todos los capítulos.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: "**set_crs** solo pone la etiqueta del sistema; **to_crs** transforma las coordenadas. Confundirlos desplaza el mapa completo sin ningún aviso."
+    d: |
+      PROFESOR: El error no truena, y por eso es peligroso. Siempre dibujen la capa sobre un mapa conocido antes de seguir.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (10 min): El 3 es el más importante: muestra con cuatro números que la correlación depende de cómo agrupo. Háganlo a mano.
+  - t: cierre
+    puntos:
+      - El **tipo de dato** condiciona el método
+      - Para medir en todo el país, **EPSG:6372**
+      - Las tasas permiten comparar, pero son **inestables** con poca población
+      - La fuerza de una relación depende de la **unidad**
+      - Un caso confirmado depende de que hubo una **prueba**
+    siguiente: "Capítulo 3 · Vecindad: la matriz de pesos espaciales."
+    d: |
+      PROFESOR: Ya tenemos la tabla. Falta decidir quién es vecino de quién, y esa decisión la toma quien analiza.

@@ -1,0 +1,142 @@
+titulo: "Autocorrelación global: el índice de Moran"
+corto: Índice de Moran
+archivo: Indice_de_Moran
+subtitulo: ¿Los vecinos se parecen más de lo que daría el azar?
+parte: "Parte II · Detectar: patrones y riesgo"
+etapa:
+  - "Etapa 3 | Diagnóstico: componente de dependencia"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Hoy vemos el índice más usado del análisis espacial. Resume en un número si los vecinos se parecen. Lo vamos a calcular a mano y después para todo el país.
+  - t: objetivos
+    d: |
+      PROFESOR: Lo calculamos, evaluamos si pudo salir por casualidad y vemos cuánto depende de nuestras decisiones. Al final queda una regla escrita.
+  - t: pregunta
+    pregunta: "Una malla tiene los valores altos **arriba a la izquierda** y los bajos **abajo a la derecha**. ¿Cómo demostrarían, sin decir «se ve», que hay un patrón?"
+    d: |
+      ACTIVIDAD (3 min): Que propongan ideas. Anótenlas en el pizarrón.
+
+      RESPUESTA ESPERADA: Comparar cada celda con sus vecinas; ver si las diferencias son pequeñas; barajar los valores y comparar.
+
+      PROFESOR: Acaban de inventar el índice de Geary, el de Moran y la prueba de permutación.
+  - t: eq
+    titulo: El índice de Moran
+    eqs:
+      - I=\frac{n}{S_0}\;\frac{\sum_i\sum_j w_{ij}\,z_i z_j}{\sum_i z_i^2}
+      - z_i=y_i-\bar y,\qquad \mathbb{E}(I)=-\frac{1}{n-1}
+    puntos:
+      - Vecinos del **mismo lado** de la media dan producto positivo
+      - De lados **opuestos**, negativo
+      - Positivo indica **agrupamiento**; negativo, alternancia
+      - Sin autocorrelación, casi **cero** con n grande
+    d: |
+      PROFESOR: Léanlo por partes. Arriba, los productos de cada par de vecinos. Abajo, la varianza. El factor n entre S subcero corrige por el número de pares.
+
+      PREGUNTA AL GRUPO: En un tablero de ajedrez, ¿qué signo tendría?
+
+      RESPUESTA ESPERADA: Negativo: cada celda es distinta de sus vecinas.
+  - t: ejemplo
+    titulo: "Ejemplo: Moran en la malla de 3 × 3"
+    cual: 1
+    fs: 14
+    d: |
+      PROFESOR: Hagan los pares horizontales mientras yo hago los verticales. Son seis y seis.
+
+      PREGUNTA AL GRUPO: ¿Por qué multiplicamos por dos?
+
+      RESPUESTA ESPERADA: Porque en W cada par aparece dos veces: de i a j y de j a i.
+
+      PROFESOR: El resultado es 0.489. ¿Es mucho o es poco? Esa es la siguiente pregunta.
+  - t: salida
+    titulo: ¿Qué valores puede tomar?
+    cod: 04_limites
+    puntos:
+      - El máximo en la malla de 3 × 3 es **0.53**
+      - Nuestro 0.489 está **cerca del tope**
+      - Con reina, no puede bajar de **−0.54**
+      - Un mismo I significa cosas distintas en **mapas distintos**
+    d: |
+      PROFESOR: Mucha gente lee el índice como una correlación, entre menos uno y uno. No lo es. Sus límites dependen de la matriz W.
+
+      PROFESOR: Conclusión: no comparen el índice de dos estudios que usaron mapas o matrices diferentes.
+  - t: salida
+    titulo: ¿Podría ser casualidad?
+    cod: 04_exacta
+    puntos:
+      - Si el lugar no importara, los valores estarían en **cualquier orden**
+      - Solo **224 de 362 880** órdenes dan un índice igual o mayor
+      - Con más unidades se toma una **muestra** de permutaciones
+      - "Con 999 permutaciones, el menor p posible es **0.001**"
+    d: |
+      PROFESOR: Barajamos los nueve números de todas las formas posibles y contamos. Es la idea más limpia de la estadística: comparar lo que vi con lo que daría el azar.
+
+      PROFESOR: Cuidado con el valor p. Un p de 0.001 con 999 permutaciones solo quiere decir que ningún mapa barajado alcanzó al real. No mide qué tan fuerte es el patrón.
+  - t: figura
+    titulo: Mortalidad registrada en México
+    fig: f04_moran
+    puntos:
+      - "I = **0.608** con el logaritmo de la tasa"
+      - A casi **50 desviaciones** del azar
+      - La pendiente de la recta **es** el índice
+      - Con la tasa sin transformar baja a 0.376
+    d: |
+      PROFESOR: A la izquierda, cada punto es un municipio: su valor contra el promedio de sus vecinos. La pendiente de la recta es exactamente el índice. A la derecha, los 9 999 mapas barajados y, muy lejos, el real.
+
+      PREGUNTA AL GRUPO: ¿Por qué usamos el logaritmo?
+
+      RESPUESTA ESPERADA: Porque la tasa es muy asimétrica y unos pocos extremos dominarían el índice.
+  - t: figura
+    titulo: "¿Hasta dónde llega el parecido?"
+    fig: f04_correlograma
+    puntos:
+      - Fuerte hasta **100 km**
+      - Casi desaparece después de **200 km**
+      - Servirá para fijar los **bloques** de validación del capítulo 15
+    d: |
+      PROFESOR: El correlograma calcula el índice por anillos de distancia. Es la pregunta "¿hasta dónde se nota el vecindario?". Aquí, entre 100 y 200 kilómetros.
+  - t: tabla
+    titulo: ¿Cuánto depende de nuestras decisiones?
+    tabla:
+      encab: [Decisión, Resultado, Lectura]
+      filas:
+        - [Reina, "0.608", Referencia]
+        - [4 vecinos más cercanos, "0.641", Vecindario más pequeño]
+        - [32 vecinos más cercanos, "0.503", Incluye lugares menos parecidos]
+        - [Solo Chiapas, "0.601", Patrón claro]
+        - [Solo Tamaulipas, "0.009", No se distingue del azar]
+    nota: La conclusión nacional se mantiene con todas las matrices. Dentro de las entidades **no es uniforme**, y un promedio nacional puede ocultarlo.
+    d: |
+      PROFESOR: El valor se mueve, la conclusión no. Eso es lo que buscamos con el análisis de sensibilidad.
+
+      PROFESOR: Tamaulipas tiene 43 municipios, así que la prueba tiene poca potencia. Ausencia de evidencia no es evidencia de ausencia.
+  - t: ejemplo
+    titulo: "Variables de sí o no: conteo de uniones"
+    cual: 2
+    d: |
+      PROFESOR: Si la variable es presencia o ausencia, contamos pares de vecinos. BB son dos que sí; WW, dos que no; BW, uno y uno.
+
+      PROFESOR: En México lo aplicamos a los municipios con hospital: hay 939 pares de vecinos con hospital, 66 % más de lo que daría el azar. Los hospitales están agrupados, y quedan zonas contiguas sin ninguno.
+
+      PREGUNTA AL GRUPO: ¿Eso prueba mala planeación?
+
+      RESPUESTA ESPERADA: No. También la población está agrupada. Hay que comparar con la necesidad, y eso lo hacemos en el capítulo 14.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Un índice alto **no demuestra contagio**. Además, si la capacidad de hacer pruebas está agrupada, una parte del índice refleja al **sistema de vigilancia** y no a la enfermedad.
+    d: |
+      PROFESOR: Y al revés: un índice cercano a cero no significa que no pase nada. Puede haber focos altos y bajos que se cancelen. Para eso está el capítulo siguiente.
+  - t: ejercicios
+    cuales: [1, 2, 5, 6]
+    d: |
+      ACTIVIDAD (12 min): El 1 tiene truco: hay un gradiente evidente y el índice da cero. Con cuatro celdas no alcanza a reflejarlo.
+  - t: cierre
+    puntos:
+      - Moran compara cada valor con los de **sus vecinos**
+      - Sus límites **dependen de W**; no siempre llega a 1
+      - La permutación dice si pudo ser **casualidad**, no qué tan fuerte es
+      - La mortalidad registrada está agrupada, con alcance de **100 a 200 km**
+      - "Regla: significativo con la matriz principal **y** con la alternativa"
+    siguiente: "Capítulo 5 · Autocorrelación local: LISA y puntos calientes."
+    d: |
+      PROFESOR: Hoy supimos que hay agrupamiento. La próxima clase buscamos dónde, y dedicamos medio capítulo a no engañarnos.

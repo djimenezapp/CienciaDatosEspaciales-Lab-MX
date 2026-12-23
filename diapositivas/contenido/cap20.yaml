@@ -1,0 +1,139 @@
+titulo: Modelos SEIRD con territorio y movilidad
+corto: SEIRD
+archivo: Modelos_SEIRD
+subtitulo: Un buen ajuste no demuestra que los parámetros sean correctos
+parte: "Parte VI · Espacio, tiempo y sistemas"
+etapa:
+  - "Etapas 4 y 5 | Modelo mecanicista y su validación"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Un modelo mecanicista propone cómo se produce lo que vemos. A cambio pide supuestos fuertes, y hoy les dedicamos tanto tiempo como a las ecuaciones.
+  - t: objetivos
+    d: |
+      PROFESOR: Al terminar podrán formular un SEIRD, y sobre todo sabrán qué preguntas sí contesta.
+  - t: eq
+    titulo: Cinco compartimentos
+    eqs:
+      - "\\dot S=-\\beta\\frac{SI}{N},\\qquad \\dot E=\\beta\\frac{SI}{N}-\\sigma E"
+      - "\\dot I=\\sigma E-\\gamma I"
+      - "\\dot R=(1-\\mu)\\gamma I,\\qquad \\dot D=\\mu\\gamma I"
+      - "R_0=\\beta/\\gamma"
+    puntos:
+      - Susceptibles, expuestos, infecciosos, recuperados y defunciones
+      - "**β** contagio · **1/σ** incubación · **1/γ** periodo infeccioso · **μ** letalidad"
+      - "**R₀**: contagios de una persona si todos son susceptibles"
+    d: |
+      PROFESOR: Es contabilidad: la gente pasa de una caja a otra y nadie desaparece. Lo que sale de una entra en la siguiente.
+  - t: ejemplo
+    titulo: "Ejemplo: el primer día"
+    enunciado: "Con **N = 1 000**, **I = 10**, β = 0.4, σ = 0.2, γ = 0.1 y μ = 0.01, calcule el primer día."
+    pasos:
+      - "Contagios nuevos: 0.4 × 990 × 10 / 1 000 = **3.96**"
+      - "S = 990 − 3.96 = **986.04** y E = **3.96**"
+      - "Dejan de ser infecciosas 0.1 × 10 = 1 persona: I = **9**"
+      - "De ella, R = **0.99** y D = **0.01**"
+    resultado: "Aunque R₀ = 4, los infecciosos bajan al principio: los nuevos contagios todavía están incubando."
+    d: |
+      PROFESOR: Calculen el primer día en su cuaderno. El segundo es el ejercicio 1.
+
+      PREGUNTA AL GRUPO: R cero vale 4 y los infecciosos bajan de 10 a 9. ¿Está mal?
+
+      RESPUESTA ESPERADA: No. Los nuevos contagios están incubando; todavía no contagian.
+  - t: eq
+    titulo: Regiones conectadas por la movilidad
+    eqs:
+      - \lambda_i=\beta\sum_j m_{ij}\,\frac{\sum_k m_{kj}I_k}{\sum_k m_{kj}N_k}
+      - '\text{gravedad: flujo}\ \propto\ \frac{\text{población del destino}}{\text{distancia}^2}'
+    puntos:
+      - Un SEIRD **por región**, unidos por una matriz de contactos
+      - "La gente se contagia **donde está**, con quienes están ahí"
+      - Sin datos de movilidad se usa un modelo de **gravedad**
+    d: |
+      PROFESOR: Oaxaca tiene sierra, costa y valles. Suponer que cualquiera se encuentra con cualquiera no se sostiene. Lo partimos en sus ocho regiones.
+  - t: pregunta
+    pregunta: Si se reducen los **viajes entre regiones**, ¿se contagia menos gente al final?
+    opciones:
+      - Sí, mucho menos
+      - "Casi igual, pero **más tarde**"
+      - No cambia nada
+    d: |
+      ACTIVIDAD (2 min): Voten y justifiquen.
+
+      RESPUESTA ESPERADA: B, en este modelo.
+  - t: salida
+    titulo: La movilidad cambia el cuándo, no el cuánto
+    cod: 20_meta
+    lin: 1-3
+    puntos:
+      - "El total de infectados es **89 %** en los tres casos"
+      - "Con 0.1 % de contactos fuera, los picos se separan **61 días**; con 20 %, uno"
+      - Reducir viajes **compra tiempo**
+      - La Sierra Norte recibe la epidemia tarde porque **atrae menos viajes**
+    d: |
+      PROFESOR: Comprar tiempo no es poca cosa: sirve para preparar hospitales. Pero hay que decirlo así, y aclarar que es un escenario, no una reconstrucción de lo que ocurrió.
+  - t: figura
+    titulo: Oaxaca, simulación y ajuste
+    fig: f20_seird
+    min: 5
+    d: |
+      PROFESOR: A la derecha, las barras son defunciones semanales reales y encima hay cuatro curvas. No las distinguen porque están una sobre otra. Cada una supone una letalidad distinta.
+  - t: salida
+    titulo: "Cuatro epidemias, una misma curva"
+    cod: 20_ajuste
+    puntos:
+      - "Las cuatro ajustan igual: correlación de **0.96**"
+      - "Una dice que se infectó la **mitad** del estado; otra, **6 %**"
+      - Solo se observa el **producto** de infecciones por letalidad
+      - "Lo que sí se determina es el ritmo: R efectivo de **0.71**"
+    min: 7
+    d: |
+      PROFESOR: Esta es la diapositiva más importante. Se llama falta de identificabilidad. Muchas infecciones poco letales o pocas muy letales dejan la misma huella en las defunciones.
+
+      PREGUNTA AL GRUPO: ¿Qué dato permitiría decidir?
+
+      RESPUESTA ESPERADA: Una encuesta de anticuerpos.
+
+      PROFESOR: Se aplica a la mayoría de los modelos publicados, incluidos los propios: hay que informar qué se fijó, de dónde salió y qué cambia al moverlo.
+  - t: salida
+    titulo: ¿Pronostica?
+    cod: 20_pronostico
+    puntos:
+      - "SEIRD: **27.6** defunciones de error; repetir la última semana, **16.4**"
+      - "El ajuste explica el pasado porque **β se acomoda** a él"
+      - Hacia adelante hay que suponer que β no cambia, **y cambia**
+    d: |
+      PROFESOR: Un modelo con correlación de 0.96 pierde contra repetir el último dato. Ajustar bien no es pronosticar bien.
+
+      PROFESOR: ¿Entonces para qué sirve? Para escenarios, para entender por qué baja una ola aunque queden susceptibles, para estimar el ritmo de contagio y como parte de modelos híbridos.
+  - t: salida
+    titulo: ¿El mapa simulado se parece al real?
+    cod: 20_mapas
+    puntos:
+      - Un brote que arrancó al norte por azar **sigue** al norte
+      - El promedio de las simulaciones es simétrico; **cada brote no**
+      - "Moran de las diferencias rechaza el modelo correcto **siempre**"
+      - Comparar mapas completos por simulación da **6 %**, lo prometido
+    min: 6
+    d: |
+      PROFESOR: Lo natural es restar el mapa esperado al observado y ver si las diferencias están agrupadas. En procesos de difusión, eso condena a modelos correctos.
+
+      PROFESOR: La alternativa: simular muchos mapas con el modelo y preguntar si el observado es más raro que ellos. Es una propuesta de Cliff y Ord.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Presentar un **R² de ajuste** como si fuera capacidad de pronóstico, o como prueba de que los parámetros son correctos.
+    d: |
+      PROFESOR: Dos errores en uno, y muy comunes.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 3 es la identificabilidad en una división: 400 defunciones entre dos letalidades.
+  - t: cierre
+    puntos:
+      - El SEIRD propone un **mecanismo**
+      - La movilidad cambia **cuándo**, no cuántos
+      - "Ajustes idénticos pueden suponer **6 % o 50 %** de infectados"
+      - "Ajustar bien **no es** pronosticar bien"
+      - Los mapas de difusión se comparan por **simulación**
+    siguiente: "Capítulo 21 · Casos integradores en la Ciudad de México."
+    d: |
+      PROFESOR: La próxima clase juntamos todo en cinco proyectos reales de estudiantes de la ESCOM.

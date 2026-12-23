@@ -1,0 +1,129 @@
+titulo: "GeoAI: imágenes de satélite y redes de grafos"
+corto: GeoAI
+archivo: GeoAI_imagenes_y_grafos
+subtitulo: Cuando el modelo aprende cómo combinar a los vecinos
+parte: "Parte V · Predecir y agrupar: aprendizaje automático espacial"
+etapa:
+  - "Etapas 4 y 5 | Aprendizaje profundo con estructura espacial"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: GeoAI es el uso de inteligencia artificial, sobre todo aprendizaje profundo, con datos geográficos. Hoy vemos un caso donde gana con claridad y otro donde casi no aporta.
+  - t: objetivos
+    d: |
+      PROFESOR: No vamos a volvernos expertos en redes en una clase. Vamos a entender qué hacen con los vecinos y cómo evaluarlas.
+  - t: tarjetas
+    titulo: Dos formas de mirar a los vecinos
+    items:
+      - cab: Convolución
+        txt: En una **imagen**, cada píxel tiene ocho vecinos ordenados. Una ventana de pesos recorre todo y calcula sumas ponderadas. Los pesos **se aprenden**.
+      - cab: Paso de mensajes
+        txt: En un **grafo**, cada nodo tiene los vecinos que sea, sin orden. Promedia lo que envían los suyos y lo combina con lo propio.
+    d: |
+      PROFESOR: El paso de mensajes es el rezago espacial del capítulo 3 con pesos aprendidos. No es una idea nueva; es la misma con más libertad.
+  - t: ejemplo
+    titulo: "Ejemplo: los dos cálculos a mano"
+    enunciado: "**(a)** Aplique el filtro de columnas −1, 0 y 1 a una ventana de 3 × 3 cuyas columnas valen 1, 1 y 9. **(b)** Tres municipios en fila valen 3, 0 y 6; cada uno promedia con sus vecinos."
+    pasos:
+      - "**(a)** 3(−1)(1) + 3(0)(1) + 3(1)(9) = −3 + 27 = **24**"
+      - "En una zona uniforme daría 0: el filtro detecta **bordes verticales**"
+      - "**(b)** (3 + 0)/2 = **1.5**; (3 + 0 + 6)/3 = **3**; (0 + 6)/2 = **3**"
+      - "Después de cinco rondas: 2.52, 2.57 y 2.62"
+    resultado: Con muchas rondas todos se vuelven iguales. Por eso las redes de grafos usan dos o tres capas.
+    d: |
+      PROFESOR: Hagan el inciso b dos rondas más y vean cómo se emparejan. Eso se llama exceso de suavizado.
+  - t: salida
+    titulo: "La tarea: la temperatura de León"
+    cod: 18_datos
+    fs: 16
+    puntos:
+      - Landsat 8, píxeles de **30 m**, de marzo a mayo de 2024 a 2026
+      - Estimar la **temperatura de la superficie** a partir de la humedad (NDMI)
+      - "Partición en **bloques** de 4.5 km, no en píxeles"
+      - No es la temperatura del aire, sino la de suelos, techos y copas
+    d: |
+      PREGUNTA AL GRUPO: ¿Por qué no repartir los píxeles al azar? Tenemos millón y medio.
+
+      RESPUESTA ESPERADA: Porque cada píxel de prueba tendría al lado uno de entrenamiento casi idéntico. El error sería un espejismo.
+  - t: figura
+    titulo: Observada, estimada y bloques
+    fig: f18_leon
+    min: 5
+    d: |
+      PROFESOR: A la izquierda, lo que vio el satélite; en medio, lo que estimó la red; a la derecha, qué bloques se usaron para entrenar, validar y probar. Comparen solo en los de prueba.
+  - t: salida
+    titulo: "La información está en el patrón"
+    cod: 18_cnn
+    puntos:
+      - "Con **un píxel**, la humedad no predice nada en bloques nuevos"
+      - "Con promedios del entorno, R² de **0.28**"
+      - "Con la red convolucional, **0.60**, y el error baja de 4.2 a 2.65 °C"
+    min: 6
+    d: |
+      PROFESOR: Fíjense en el orden de la tabla: primero la media, luego lo lineal, luego árboles con contexto hecho a mano, al final la red. Cada escalón se justifica contra el anterior.
+
+      PROFESOR: Lo que la red aprendió es textura: cómo se ve una zona urbana, una parcela o una ladera.
+  - t: salida
+    titulo: ¿Podría ser suerte?
+    cod: 18_bloques
+    puntos:
+      - "La unidad independiente es el **bloque**, no el píxel"
+      - "Gana en **14 de 16** bloques y el intervalo excluye el cero"
+      - Una prueba con cientos de miles de píxeles daría un p ridículo **y sin sentido**
+      - "Entrenado en el oeste, el modelo de árboles falla más en el este: **4.56 °C**"
+    d: |
+      PROFESOR: Es la lección del capítulo 1 a otra escala: un millón de píxeles no son un millón de observaciones.
+
+      PROFESOR: Y nada garantiza que funcione en Mérida o en agosto. Para afirmarlo hay que probarlo ahí.
+  - t: tabla
+    titulo: Una red de grafos para los municipios
+    tabla:
+      encab: [Modelo, Sin vecinos, Con vecinos]
+      filas:
+        - [Regresión lineal, "0.39", "–"]
+        - [LightGBM, "0.36", "0.40"]
+        - [Red neuronal, "0.37", "**0.44**"]
+    nota: "R² por bloques de 300 km. LightGBM con coordenadas llegó a **0.45** en el capítulo 16."
+    d: |
+      PROFESOR: El grafo ayuda: sube de 0.37 a 0.44. Es la mejor de esta tabla por poco y no es la mejor del libro. Con 2 456 renglones, sería razonable quedarse con algo más simple.
+  - t: tarjetas
+    titulo: Cuándo vale la pena
+    items:
+      - cab: Sí
+        n: "✓"
+        txt: Con **imágenes**. El contexto es rico y difícil de resumir a mano.
+      - cab: Quizá
+        n: "~"
+        txt: Con **grafos grandes**, como redes viales, transporte o millones de nodos.
+      - cab: Rara vez
+        n: "✗"
+        txt: Con **tablas** de unos miles de renglones.
+    d: |
+      PROFESOR: Los modelos fundacionales geoespaciales, entrenados con archivos enormes de imágenes, reducen la necesidad de datos propios. No reducen la de validar con bloques en su territorio.
+  - t: pregunta
+    etiqueta: DISCUSIÓN
+    pregunta: Un satélite permite detectar viviendas en **asentamientos irregulares**. ¿Debemos publicar ese mapa?
+    d: |
+      ACTIVIDAD (4 min): Pidan argumentos a favor y en contra.
+
+      RESPUESTA ESPERADA: Puede servir para llevar servicios o para desalojar. Depende de quién lo use y de quién carga con las consecuencias.
+
+      PROFESOR: Que algo sea visible desde el espacio no significa que deba clasificarse. También cuenta el costo: el cómputo y la energía deben justificarse.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: "Informar **99 % de exactitud** con píxeles repartidos al azar de una sola imagen. Pregunte cuántos bloques independientes hay."
+    d: |
+      PROFESOR: Es el ejercicio 4, y van a encontrar ese artículo en su revisión de literatura.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 2 calcula cuántos metros "ve" una red de tres capas; es más sencillo de lo que parece.
+  - t: cierre
+    puntos:
+      - Convolución y mensajes son **promedios de vecinos aprendidos**
+      - "Con imágenes, la red ganó: R² de **0.60** contra 0.28"
+      - Con tablas municipales, la ventaja es **modesta**
+      - La unidad es el **bloque**, no el píxel
+      - Primero la referencia sencilla, **después** la red
+    siguiente: "Capítulo 19 · Modelos espacio-temporales."
+    d: |
+      PROFESOR: Cerramos la Parte V. Hasta ahora sumamos tres años en una cifra; la próxima clase agregamos el tiempo.

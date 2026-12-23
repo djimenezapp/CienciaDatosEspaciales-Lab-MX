@@ -1,0 +1,123 @@
+titulo: "Modelos bayesianos de riesgo: BYM2"
+corto: BYM2
+archivo: Modelos_bayesianos_BYM2
+subtitulo: Conteos, vecinos, explicativas e incertidumbre en un solo modelo
+parte: "Parte III · Explicar: regresión espacial"
+etapa:
+  - "Etapa 4 | Modelado: riesgo con dependencia espacial"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: El BYM2 es el modelo de referencia en epidemiología espacial. Une lo que hicimos en los capítulos 6 y 8.
+  - t: objetivos
+    d: |
+      PROFESOR: Vamos a leer la ecuación pieza por pieza y a terminar con un mapa que sirva para decidir.
+  - t: pregunta
+    pregunta: Un municipio tiene muy pocos casos. Para estimar su riesgo, ¿se apoyarían en **el país** o en **sus vecinos**?
+    d: |
+      ACTIVIDAD (2 min): Discutan en parejas.
+
+      RESPUESTA ESPERADA: En los vecinos, si el riesgo está agrupado. Y ya medimos que lo está.
+
+      PROFESOR: El Poisson-gamma se apoyaba en el país. El BYM2 deja que los datos digan cuánto de cada cosa.
+  - t: def
+    titulo: El modelo
+    nombre: BYM2
+    txt: Conteos de Poisson con explicativas y un efecto por municipio, que se reparte entre una parte independiente y otra espacial.
+    eq:
+      - O_i\sim\text{Poisson}(E_i\,e^{\eta_i}),\qquad \eta_i=\alpha+\vec x_i^\top\bm\beta+b_i
+      - b_i=\sigma\left(\sqrt{1-\phi}\;v_i+\sqrt{\phi}\;u_i^*\right)
+    d: |
+      PROFESOR: Primera línea: defunciones que dependen de las esperadas y de las explicativas. Lo nuevo es b, lo que las variables no explican.
+
+      PROFESOR: Segunda línea: sigma dice qué tan grande es eso, y phi, entre cero y uno, qué proporción es espacial. Si phi vale cero, cada municipio va por su cuenta. Si vale uno, todo se comparte con los vecinos.
+  - t: ejemplo
+    titulo: "Ejemplo: lo que los vecinos anticipan"
+    enunciado: "Un municipio tiene **tres vecinos** con efectos 0.2, 0.5 y −0.1. Antes de ver sus datos, ¿qué efecto espera el modelo ICAR y con qué varianza?"
+    pasos:
+      - "Media: (0.2 + 0.5 − 0.1) / 3 = **0.2**"
+      - "Varianza: 1 / 3 = **0.33**"
+      - "Con seis vecinos y el mismo promedio, 1 / 6 = **0.17**"
+    resultado: Se espera parecido al promedio de sus vecinos, y con más certeza mientras más tenga.
+    d: |
+      PROFESOR: Esa es toda la idea del componente espacial. Se llama ICAR, autorregresivo condicional intrínseco, y detrás del nombre hay un promedio.
+  - t: texto
+    titulo: Un detalle que cambia la interpretación
+    puntos:
+      - La varianza del efecto espacial depende de la **forma del mapa**
+      - No es la misma en Oaxaca que en una malla regular
+      - El BYM2 la divide entre un **factor de escala**
+      - Así, **σ significa lo mismo** en cualquier mapa
+      - El grafo debe estar **conectado**; aquí se repara el paso de Ensenada a Mulegé
+    nota: "Es la diferencia principal entre el BYM original y el BYM2."
+    d: |
+      PROFESOR: ¿Recuerdan San Quintín? Sin él, Baja California Sur quedaba suelta. Aquí la volvemos a unir a mano, porque el modelo comparte información solo entre lo que está conectado.
+  - t: tarjetas
+    titulo: Dos maneras de estimarlo
+    items:
+      - cab: MCMC
+        txt: Genera **muestras** de la posterior con Stan o PyMC. Muy general, pero aquí φ y σ se mezclan con lentitud.
+      - cab: Laplace anidado
+        txt: **Aproxima** la posterior con una normal en cada par (σ, φ) y promedia. Es la idea de INLA y la que usa el libro.
+    d: |
+      PROFESOR: Comprobamos con las dos y coinciden. Pero en PyMC el tamaño efectivo de phi fue de unas decenas, insuficiente para informarlo.
+
+      PROFESOR: Moraleja: que un programa termine sin error no significa que haya convergido. Revisen siempre R-hat y el tamaño efectivo.
+  - t: salida
+    titulo: Resultados
+    cod: 10_malla
+    puntos:
+      - "Marginación: **25 % menos** mortalidad registrada por desviación estándar"
+      - "Pruebas negativas: **40 % más**"
+      - "**96 %** de lo no explicado es espacial"
+    d: |
+      PROFESOR: Fíjense en phi: 0.957. Casi todo lo que el modelo desconoce está compartido entre vecinos. No es ruido de cada municipio, es algo regional que no medimos.
+  - t: salida
+    titulo: ¿Hacía falta la parte espacial?
+    cod: 10_comparar
+    puntos:
+      - Una diferencia mayor que **5** ya es evidencia muy fuerte
+      - Aquí es de **662**
+      - Las dos variables explican cerca de la **mitad** de la varianza territorial
+    d: |
+      PROFESOR: No hay discusión: el componente espacial es indispensable en estos datos.
+  - t: texto
+    titulo: "Precaución: la confusión espacial"
+    puntos:
+      - Las explicativas y el efecto espacial pueden **compartir patrón**
+      - Entonces **compiten** por explicar lo mismo
+      - "La marginación pasó de −0.45 a **−0.29** (en logaritmos)"
+      - Parte del cambio se debe a que los municipios grandes ahora **pesan más**
+    clave: Informe el coeficiente **con y sin** efecto espacial.
+    d: |
+      PROFESOR: Si la marginación también tiene forma de mancha en el mapa, el efecto espacial le puede quitar parte de su asociación. No hay una solución única. Lo honesto es mostrar los dos números.
+  - t: figura
+    titulo: Un mapa para decidir
+    fig: f10_bym2
+    min: 6
+    d: |
+      PROFESOR: Riesgo estimado y probabilidad de superar la tasa nacional. Comparado con el capítulo 6, resuelve 171 de los 595 municipios que estaban sin conclusión.
+
+      PREGUNTA AL GRUPO: ¿De dónde salió esa información adicional?
+
+      RESPUESTA ESPERADA: De los vecinos y de las explicativas.
+
+      PROFESOR: También hay 33 que parecían claros y dejaron de serlo, porque su entorno los contradice.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: "En poblaciones muy pequeñas también las **explicativas** son inestables. Jicotlán, con 81 habitantes y 12 pruebas negativas, recibe un riesgo de 1.82, aunque sus vecinos tienen 0.65."
+    d: |
+      PROFESOR: El modelo no es magia. Con 12 pruebas negativas entre 81 habitantes, su tasa de pruebas parece altísima y el modelo espera más mortalidad. Siempre revisen uno o dos casos que conozcan.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 2 traduce sigma y phi a varianzas. El 4 explica por qué los efectos deben sumar cero.
+  - t: cierre
+    puntos:
+      - El BYM2 une **conteos, vecinos y explicativas**
+      - "σ es el tamaño del efecto; **φ**, la parte espacial"
+      - "En la mortalidad registrada, φ = **0.96**"
+      - Revise la **convergencia** antes de creer
+      - El producto útil es la **probabilidad de excedencia**
+    siguiente: "Capítulo 11 · Personas dentro de territorios: modelos multinivel."
+    d: |
+      PROFESOR: Todo lo anterior habla de municipios. La próxima clase bajamos a las personas.

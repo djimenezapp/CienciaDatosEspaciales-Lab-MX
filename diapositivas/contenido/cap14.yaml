@@ -1,0 +1,132 @@
+titulo: Voronoi, redes y accesibilidad a servicios de salud
+corto: Accesibilidad
+archivo: Voronoi_redes_y_accesibilidad
+subtitulo: Tener un hospital cerca no es lo mismo que tener acceso
+parte: "Parte IV · Superficies, puntos y redes"
+etapa:
+  - "Etapa 4 | Oferta, demanda y separación"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Tres de cada cuatro municipios no tienen camas públicas. ¿Significa que tres de cada cuatro no tienen acceso? Hoy aprendemos a medirlo.
+  - t: objetivos
+    d: |
+      PROFESOR: Combinamos tres cosas: cuánta oferta hay, cuánta gente la necesita y qué tan lejos están.
+  - t: pregunta
+    pregunta: ¿A qué **hospital público** acudirían desde su casa? ¿Está en su mismo municipio?
+    d: |
+      ACTIVIDAD (3 min): Cuenten cuántos cruzan un límite municipal.
+
+      RESPUESTA ESPERADA: Muchos lo cruzan, sobre todo en zonas metropolitanas.
+
+      PROFESOR: Contar camas dentro del municipio supone que nadie sale de él. No es cierto para ustedes ni para nadie.
+  - t: salida
+    titulo: Primero, revisar las coordenadas
+    cod: 14_datos
+    puntos:
+      - "Cinco hospitales de entidades distintas comparten la **misma longitud**: es un relleno"
+      - "**25 de 1 382** se corrigieron comparando con el municipio que declaran"
+      - "Catálogo CLUES con corte de **2018**: ilustra el método, no la situación actual"
+    d: |
+      PROFESOR: Son pocos, pero uno solo mal ubicado cambia el acceso de una región completa. La regla fue simple: si el punto queda a más de 10 kilómetros del municipio que declara, se reubica.
+  - t: salida
+    titulo: ¿Distancia desde dónde?
+    cod: 14_distancia
+    fs: 16
+    puntos:
+      - Con un punto interior, **Chihuahua** queda a 41 km de un hospital
+      - "Es **absurdo**: el punto cayó en el desierto"
+      - "Con la ciudad principal, la población a más de 30 km baja de 10.1 a **3.1 millones**"
+      - Una versión exagera y la otra es optimista
+    min: 6
+    d: |
+      PREGUNTA AL GRUPO: ¿Cómo se habrían dado cuenta del error?
+
+      RESPUESTA ESPERADA: Porque conocen Chihuahua o Saltillo, y saben que tienen hospitales.
+
+      PROFESOR: Regla del capítulo: antes de optimizar, revisen los casos que conocen. Si el resultado dice que una capital no tiene hospital, el problema está en el modelo.
+  - t: texto
+    titulo: Captación flotante en dos pasos
+    puntos:
+      - La **distancia** ignora la capacidad; 20 camas cuentan igual que 500
+      - "**Camas por habitante** del municipio ignora a los vecinos"
+      - "**Paso 1.** Por hospital: camas entre la población a su alcance"
+      - "**Paso 2.** Por municipio: suma de las razones de los hospitales a su alcance"
+    nota: La versión mejorada (**E2SFCA**) da menos peso a los hospitales lejanos.
+    d: |
+      PROFESOR: La idea es que las camas se comparten. Primero reparto cada hospital entre quienes pueden usarlo; después sumo lo que le toca a cada municipio.
+  - t: ejemplo
+    titulo: "Ejemplo: dos hospitales, tres municipios"
+    d: |
+      PROFESOR: Dibujen el esquema en el pizarrón antes de calcular. El municipio 2 alcanza los dos hospitales.
+
+      PROFESOR: Fíjense en la comprobación final: población por accesibilidad devuelve las 90 camas. Ninguna se cuenta dos veces. Hagan siempre esa verificación.
+  - t: figura
+    titulo: Distancia y accesibilidad en el país
+    fig: f14_acceso
+    min: 5
+    d: |
+      PROFESOR: Dos mapas que se parecen y no son iguales. El primero dice qué tan lejos queda el hospital; el segundo, cuánto hospital le toca a cada quien.
+  - t: salida
+    titulo: La desigualdad, por quintil de marginación
+    cod: 14_e2sfca
+    fs: 15
+    puntos:
+      - "**72 %** sin camas propias, pero solo **2 %** sin acceso a 60 km"
+      - "Quintil menos marginado: **84** camas accesibles por 100 mil"
+      - "El más marginado: **34**"
+      - El orden cambia con el **radio**, que debe justificarse
+    d: |
+      PROFESOR: Respondemos la pregunta inicial: no, tres de cada cuatro no carecen de acceso. Pero la desigualdad es clara: más del doble entre los extremos.
+
+      PROFESOR: Con otro radio, el orden de los municipios cambia bastante; la correlación es de 0.6. Informen siempre la sensibilidad.
+  - t: salida
+    titulo: ¿Dónde agregar hospitales?
+    cod: 14_localizacion
+    fs: 15
+    puntos:
+      - "**Máxima cobertura**: el sitio que más población agrega, y se repite"
+      - "Diez hospitales cubrirían a **650 mil** de 3.1 millones"
+      - El beneficio **disminuye** en cada paso
+      - El criterio siempre prefiere la zona **más densa**
+    d: |
+      PREGUNTA AL GRUPO: ¿Qué comunidad nunca saldría elegida con este criterio?
+
+      RESPUESTA ESPERADA: Una pequeña y aislada, aunque no tenga ninguna alternativa.
+
+      PROFESOR: Decidir si eso es justo no le corresponde al algoritmo. Para la población dispersa quizá convengan traslados, unidades móviles o telemedicina.
+  - t: figura
+    titulo: "La distancia por la red: el Metro"
+    fig: f14_metro
+    min: 6
+    d: |
+      PROFESOR: Un grafo: estaciones son nodos y tramos son aristas. En la mediana, el viaje por la red mide 22 % más que la línea recta. Entre Tezozómoc y Aquiles Serdán hay 500 metros a pie y 2.8 kilómetros en tren.
+
+      PROFESOR: El tamaño del círculo es la intermediación: cuántos caminos más cortos pasan por ahí. Candelaria, Pino Suárez y Chabacano. No se relaciona con la afluencia, porque la afluencia cuenta a quienes entran y no a quienes la atraviesan.
+  - t: tarjetas
+    titulo: Dos ideas para llevarse de las redes
+    items:
+      - cab: Intermediación
+        txt: Una estación con **poca entrada** puede ser **crítica** si se cierra, porque muchos caminos pasan por ella.
+      - cab: Voronoi
+        txt: Asigna cada lugar a su punto **más cercano**. Reparte todo, aunque nadie vaya; a una estación del sur le tocan **411 km²** de montaña.
+    d: |
+      PROFESOR: El polígono de Voronoi es útil si lo recortan a una distancia razonable. Solo 16 % de la ciudad está a menos de un kilómetro de una estación.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: "Representar un municipio enorme con **un solo punto**. Antes de creer en un mapa de acceso, busque en él las ciudades que conoce."
+    d: |
+      PROFESOR: Si quieren mejorar este análisis, el siguiente paso es trabajar por localidad.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): El 1 y el 2 van juntos: recalculen y verifiquen que siguen siendo 90 camas.
+  - t: cierre
+    puntos:
+      - Acceso combina **oferta, demanda y separación**
+      - "**2SFCA** reparte las camas entre quienes las comparten"
+      - "Quintil menos marginado, 84; el más marginado, **34**"
+      - La red importa; la línea recta **subestima**
+      - El algoritmo optimiza; **la justicia se decide** aparte
+    siguiente: "Capítulo 15 · Validación espacial."
+    d: |
+      PROFESOR: Terminamos la Parte IV. Empieza la de predecir, y arrancamos con lo más importante: cómo saber si un modelo predice de verdad.

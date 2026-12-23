@@ -1,0 +1,134 @@
+titulo: "Personas dentro de territorios: modelos multinivel"
+corto: Multinivel
+archivo: Modelos_multinivel
+subtitulo: Separar lo que es del paciente y lo que es del lugar
+parte: "Parte III · Explicar: regresión espacial"
+etapa:
+  - "Etapa 4 | Modelado: datos en dos niveles"
+diapositivas:
+  - t: portada
+    d: |
+      PROFESOR: Quienes enferman son personas, y viven en lugares. Hoy usamos un modelo que respeta ambas cosas: siete millones de pacientes dentro de 2 437 municipios.
+  - t: objetivos
+    d: |
+      PROFESOR: El objetivo de fondo es medir cuánto importa el municipio para una persona concreta, y no confundir niveles.
+  - t: salida
+    titulo: La letalidad depende, sobre todo, de la edad
+    cod: 11_datos
+    puntos:
+      - "De **0.3 %** en menores de 30 a **36 %** en mayores de 80"
+      - Siete millones de pacientes caben en **46 mil celdas** sin perder información
+      - Letalidad es defunciones entre **casos confirmados**
+    d: |
+      PROFESOR: Si dos personas comparten municipio, año y grupo de edad, para este modelo son equivalentes. Por eso no hace falta un renglón por paciente.
+
+      PROFESOR: Recuerden la diferencia: mortalidad es entre la población; letalidad, entre los casos.
+  - t: pregunta
+    pregunta: Un municipio tiene **30 % de letalidad** y otro, 8 %. ¿El primero atiende peor a sus enfermos?
+    d: |
+      ACTIVIDAD (3 min): Busquen explicaciones alternas, en parejas.
+
+      RESPUESTA ESPERADA: Población más vieja, muy pocos casos, o pruebas solo a enfermos graves. Con pocas pruebas, el denominador es chico y la letalidad sube.
+
+      PROFESOR: El modelo ayuda a separar algunas de esas razones. No todas.
+  - t: def
+    titulo: Un modelo con dos niveles
+    nombre: Regresión logística multinivel
+    txt: Cada municipio tiene su propio punto de partida, pero todos provienen de una distribución común cuya media depende de sus características.
+    eq:
+      - \text{Pacientes:}\quad \operatorname{logit}(p_{jat})=\beta_a+\gamma_t+u_j
+      - \text{Municipios:}\quad u_j\sim N(\mu+\vec z_j^\top\bm\delta,\ \sigma^2)
+    puntos:
+      - No son 2 437 parámetros libres; los que tienen pocos casos **se acercan a la media**
+    d: |
+      PROFESOR: Primer nivel: la edad, el año y el municipio. Segundo nivel: de dónde sale el efecto del municipio.
+
+      PROFESOR: Es la misma contracción del capítulo 6. Un municipio con 5 casos no puede desviarse mucho; uno con 5 mil, sí.
+  - t: salida
+    titulo: Edad, marginación y pruebas
+    cod: 11_modelo
+    fs: 15
+    puntos:
+      - "80 años o más: **8.9 veces** los momios de alguien de 50 a 59"
+      - "Más pruebas: **37 % menos** momios"
+      - Al detectar casos leves, el **denominador crece** y la letalidad baja
+      - No significa que la enfermedad sea menos grave
+    d: |
+      PROFESOR: Lean la última línea. La marginación aparece con 0.86, como si protegiera. No la lean así. Para que una defunción cuente aquí, la persona debió llegar a que le hicieran una prueba. Quien murió en su casa no está.
+  - t: eq
+    titulo: ¿Cuánto importa el municipio?
+    eqs:
+      - \text{MOR}\approx e^{0.954\,\sigma}
+      - \text{CPV}=\frac{\sigma^2}{\sigma^2+\pi^2/3}
+    puntos:
+      - "**MOR**: dos pacientes idénticos en dos municipios al azar (razón de momios mediana)"
+      - Vale **1** si el municipio no importa
+      - "**CPV**: parte de la variación que corresponde al municipio"
+    d: |
+      PROFESOR: Sigma está en log-momios y nadie piensa en log-momios. La razón de momios mediana lo traduce: tomo dos municipios al azar, pongo al mismo paciente en cada uno y comparo.
+  - t: ejemplo
+    titulo: "Ejemplo: traducir sigma"
+    enunciado: "El modelo sin variables municipales da **σ = 0.641**. Calcule la razón de momios mediana y el coeficiente de partición de la varianza."
+    pasos:
+      - "MOR = e^(0.954 × 0.641) = e^0.611 = **1.84**"
+      - "σ² = 0.411 y π²/3 = 3.290"
+      - "CPV = 0.411 / (0.411 + 3.290) = **0.111**"
+    resultado: En la mitad de las comparaciones, los momios del municipio de mayor riesgo son al menos 84 % más altos.
+    d: |
+      PROFESOR: Pongámoslo en contexto: la diferencia entre un paciente de 50 y uno de 65 es mayor que esa. El municipio importa; la edad, más.
+
+      PROFESOR: Al incluir marginación y pruebas, el MOR baja a 1.60. Esas dos variables explican 41 % de la variación entre municipios.
+  - t: figura
+    titulo: Los efectos municipales
+    fig: f11_efectos
+    min: 6
+    d: |
+      PROFESOR: A la izquierda, cada municipio con su intervalo. A la derecha, el mapa. La capital tiene los efectos más bajos; Puebla y Veracruz, los más altos.
+
+      PREGUNTA AL GRUPO: ¿La capital atendió mejor?
+
+      RESPUESTA ESPERADA: Puede ser, pero también hizo muchas más pruebas por habitante, y eso baja la letalidad registrada.
+
+      PROFESOR: Además, los efectos tienen un Moran de 0.49. El modelo los supone independientes y no lo son. El paso siguiente sería poner un BYM2 en el segundo nivel.
+  - t: salida
+    titulo: La falacia ecológica, medida
+    cod: 11_ecologica
+    puntos:
+      - La **misma pregunta** en dos niveles
+      - "Entre personas: **8.7 %** por año de edad"
+      - "Entre municipios: **15.1 %**, casi el doble"
+      - No hay error de cálculo; responden **preguntas distintas**
+    min: 6
+    d: |
+      PROFESOR: Quien aplicara el 15.1 a un paciente se equivocaría. ¿Por qué difieren? Porque donde la edad media de los casos es alta también se hicieron menos pruebas a jóvenes con síntomas leves, y las dos cosas suben la letalidad.
+  - t: tabla
+    titulo: Qué aportó cada modelo de la Parte III
+    tabla:
+      encab: [Modelo, Conclusión]
+      colW: [3.2, 8.9]
+      filas:
+        - [Regresión común, La marginación y las pruebas importan; quedan residuos agrupados]
+        - ["SAR, SEM, SDM", La dependencia está sobre todo en lo no medido]
+        - ["GWR, MGWR", No hay evidencia firme de que la relación cambie entre regiones]
+        - [BYM2, 96 % de la variación no explicada es espacial]
+        - [Multinivel, "El municipio modifica el riesgo (MOR 1.84); parte se debe a la detección"]
+    d: |
+      PROFESOR: Los cinco coinciden en algo: con estos datos no se puede hablar de la pandemia en México sin hablar de quién tuvo acceso a una prueba.
+  - t: cuidado
+    titulo: Errores frecuentes
+    txt: Una asociación entre territorios **describe territorios**. Para hablar de personas hacen falta datos de personas o un modelo con los dos niveles.
+    d: |
+      PROFESOR: Es la advertencia del capítulo 1, ahora con números.
+  - t: ejercicios
+    d: |
+      ACTIVIDAD (12 min): En el 3 conviertan momios a probabilidad; muchos se equivocan ahí.
+  - t: cierre
+    puntos:
+      - El modelo multinivel separa **persona y lugar**
+      - El **MOR** traduce sigma a algo que se entiende
+      - Más pruebas bajan la letalidad **registrada**
+      - Los municipios con pocos casos **se contraen** a la media
+      - Entre personas 8.7 %; entre municipios 15.1 %
+    siguiente: "Capítulo 12 · Semivariograma y kriging."
+    d: |
+      PROFESOR: Cerramos la parte de explicar. La próxima clase cambiamos de tipo de dato: variables que existen en todas partes y se miden en pocas.

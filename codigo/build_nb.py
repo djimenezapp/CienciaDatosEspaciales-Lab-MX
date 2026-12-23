@@ -5,6 +5,7 @@ Marcadores: '# %% id' -> celda del libro (id usado en \\input{codigo/cNN_id})
             '# %% [md] texto' -> celda markdown"""
 import sys, re, json, pathlib, unicodedata, nbformat
 from nbclient import NotebookClient
+from celda_colab import agregar
 root = pathlib.Path(__file__).resolve().parent.parent   # raíz del repositorio
 src = root/'codigo'/'capitulos'
 def parse(path):
@@ -60,6 +61,7 @@ for path in sorted(src.glob('ch*.py')) if len(sys.argv)<2 else [src/f'{a}.py' fo
     nbformat.write(nb, root/'codigo'/'ejecutados'/f'{num}_{path.stem}.ipynb')
     slug = re.sub(r'[^a-z0-9]+', '_', unicodedata.normalize('NFKD', title.lower()).encode('ascii', 'ignore').decode()).strip('_')
     (root/'notebooks').mkdir(exist_ok=True)
+    agregar(nb, int(num))   # primera celda para Google Colab
     nbformat.write(nb, root/'notebooks'/f'{num}_{slug}.ipynb')   # notebook ejecutado para los alumnos
     (root/'codigo'/'ejecutados'/f'ch{num}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(f'== ch{num} OK'); [print(f'--[{k}]\n{v}') for k, v in out.items()]
