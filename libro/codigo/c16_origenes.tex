@@ -1,0 +1,17 @@
+\begin{codigo}
+from sklearn.cluster import KMeans
+def otra(s):                                      # la misma cuadrícula de 300 km, con otro origen
+    k = np.floor((C - np.random.default_rng(s).uniform(0, 300, 2)) / 300).astype(int); return list(GroupKFold(10).split(C, groups=k[:, 0] * 1000 + k[:, 1]))
+CUAD = [otra(s) for s in range(10)]; REG = list(GroupKFold(8).split(C, groups=KMeans(8, n_init=10, random_state=0).fit_predict(C)))
+print("R2, diez cuadrículas     media   mín.   máx.   gana a la lineal   región nueva")
+for n, g, v in [("Regresión lineal", LinearRegression, propias), ("LightGBM", h, propias), ("LightGBM + vecinos", h, propias + vec), ("LightGBM + coordenadas", h, propias + ["x_km", "y_km"])]:
+    r = np.array([r2(vc(g, mun[v].values, q)) for q in CUAD]); lin = r if n == "Regresión lineal" else lin
+    print(f"{n:23s} {r.mean():6.2f} {r.min():6.2f} {r.max():6.2f} {(r > lin).sum():12d} de 10 {r2(vc(g, mun[v].values, REG)):14.2f}")
+\end{codigo}
+\begin{salida}
+R2, diez cuadrículas     media   mín.   máx.   gana a la lineal   región nueva
+Regresión lineal          0.39   0.37   0.42            0 de 10           0.34
+LightGBM                  0.38   0.34   0.45            3 de 10           0.32
+LightGBM + vecinos        0.42   0.36   0.51            7 de 10           0.34
+LightGBM + coordenadas    0.54   0.47   0.58           10 de 10           0.36
+\end{salida}

@@ -41,7 +41,11 @@ Un árbol ve cada renglón por separado y no sabe quién es vecino de quién. Ha
 
 \cod{16_espaciales}{Aporte de las variables espaciales.}
 
-Las dos opciones ayudan también por bloques, lo que indica información real sobre el entorno. Las coordenadas aportan más de lo que se esperaría después del capítulo 15. Los bloques de prueba suelen tener otros alrededor, y la tendencia nacional de norte a sur sirve entre ellos. Al predecir fuera del rango conocido, en cambio, un árbol repite el valor de la orilla.\index{validacion espacial@validación espacial}
+Las dos opciones ayudan también por bloques. Pero una sola cuadrícula es una sola prueba, y su origen es arbitrario. Repetimos con diez orígenes, y además apartamos regiones completas, como en el capítulo 15.
+
+\cod{16_origenes}{¿Se sostiene la mejora con otras cuadrículas y en regiones nuevas?}
+
+Con las variables propias, el empate se confirma. Con coordenadas, LightGBM supera a la regresión en las diez cuadrículas, con un $R^2$ medio de 0.54; el 0.45 de la primera queda por debajo de todas ellas. La razón es que los bloques de prueba suelen tener otros alrededor, y el modelo interpola entre ellos. En una región completa no hay alrededor, y la ventaja casi desaparece: 0.36 contra 0.34. Fuera del rango conocido, un árbol repite el valor de la orilla.\index{validacion espacial@validación espacial}
 
 \section{Fuga de información}
 ¿Y si se usa la mortalidad de los vecinos como variable? Es legítimo cuando en la práctica se conocerá, y es trampa cuando no.
@@ -79,7 +83,7 @@ La correlación entre explicativas complica la lectura. Marginación, analfabeti
 \end{itemize}
 
 \section{Resumen}
-Los ensambles aprenden relaciones complejas, pero parte de su ventaja es local y no se traslada. Las variables del entorno ayudan de verdad; el rezago de la respuesta solo si estará disponible. SHAP explica el modelo, no el mundo, y las variables correlacionadas deben interpretarse en grupo.
+Los ensambles aprenden relaciones complejas, pero parte de su ventaja es local y no se traslada. Las coordenadas ayudan mucho cuando hay datos alrededor y casi nada en una región nueva; el rezago de la respuesta solo si estará disponible. SHAP explica el modelo, no el mundo, y las variables correlacionadas deben interpretarse en grupo.
 
 \section{Ejercicios}
 \subsection*{A mano}

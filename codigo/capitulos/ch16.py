@@ -47,6 +47,15 @@ for n, h in modelos.items(): print(f"{n:20s} {r2(vc(h, mun[propias].values, AZAR
 h = modelos["LightGBM"]; res = {}
 for n, v in [("Propias", propias), ("+ coordenadas", propias + ["x_km", "y_km"]), ("+ promedio de vecinos", propias + vec), ("+ todo", propias + vec + ["x_km", "y_km"])]:
     a, b = vc(h, mun[v].values, AZAR), vc(h, mun[v].values, BLOQ); res[n] = b; print(f"{n:24s} {r2(a):8.3f} {r2(b):11.3f}")
+# %% origenes
+from sklearn.cluster import KMeans
+def otra(s):                                      # la misma cuadrícula de 300 km, con otro origen
+    k = np.floor((C - np.random.default_rng(s).uniform(0, 300, 2)) / 300).astype(int); return list(GroupKFold(10).split(C, groups=k[:, 0] * 1000 + k[:, 1]))
+CUAD = [otra(s) for s in range(10)]; REG = list(GroupKFold(8).split(C, groups=KMeans(8, n_init=10, random_state=0).fit_predict(C)))
+print("R2, diez cuadrículas     media   mín.   máx.   gana a la lineal   región nueva")
+for n, g, v in [("Regresión lineal", LinearRegression, propias), ("LightGBM", h, propias), ("LightGBM + vecinos", h, propias + vec), ("LightGBM + coordenadas", h, propias + ["x_km", "y_km"])]:
+    r = np.array([r2(vc(g, mun[v].values, q)) for q in CUAD]); lin = r if n == "Regresión lineal" else lin
+    print(f"{n:23s} {r.mean():6.2f} {r.min():6.2f} {r.max():6.2f} {(r > lin).sum():12d} de 10 {r2(vc(g, mun[v].values, REG)):14.2f}")
 # %% fuga
 A = (W > 0).astype(float); base = mun[propias].values
 def con_rezago(pliegues, honesto):

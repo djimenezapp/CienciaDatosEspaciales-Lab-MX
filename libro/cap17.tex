@@ -37,7 +37,7 @@ La silueta prefiere $K=2$ y la estabilidad, $K=3$. Pero los valores de la siluet
 
 \cod{17_nulo}{Silueta de datos simulados sin grupos.}
 
-\begin{interpretacion}Con una sola nube de puntos correlacionados se obtiene 0.262 para $K=2$ y 0.209 para $K=3$. Los datos reales dan 0.277 y 0.248. Los municipios no forman grupos separados, sino un continuo que va de lo urbano a lo rural marginado. $K$-medias corta ese continuo en tramos. Los tramos pueden ser útiles y estables sin ser ``tipos naturales'' de municipio.\end{interpretacion}
+\begin{interpretacion}Con una sola nube de puntos correlacionados se obtiene 0.262 para $K=2$ y 0.209 para $K=3$. Los datos reales dan 0.277 y 0.248. La primera diferencia no significa nada: en veinte nubes simuladas, la silueta con $K=2$ llegó hasta 0.283. La segunda sí supera a todas, aunque por poco. Los municipios no forman grupos separados, sino un continuo que va de lo urbano a lo rural marginado. $K$-medias corta ese continuo en tramos. Los tramos pueden ser útiles y estables sin ser ``tipos naturales'' de municipio.\end{interpretacion}
 
 \begin{ideaclave}Todo algoritmo de agrupamiento entrega grupos, aunque no existan. Compare siempre con datos simulados sin estructura.\end{ideaclave}
 

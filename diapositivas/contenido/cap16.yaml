@@ -65,9 +65,23 @@ diapositivas:
       - "**Promedio de los vecinos** de cada explicativa, como en Durbin"
       - "**Distancias** a hospitales, carreteras o costas"
       - "**Superficies interpoladas**, como temperatura o altitud"
-    nota: "Por bloques, el R² sube de 0.36 a **0.45** con coordenadas y a 0.40 con el promedio de los vecinos."
+    nota: "Con una cuadrícula, el R² sube de 0.36 a **0.45** con coordenadas y a 0.40 con el promedio de los vecinos. ¿Se sostiene con otras?"
     d: |
-      PROFESOR: Aquí las coordenadas ayudan incluso por bloques, porque los bloques de prueba suelen tener otros alrededor y hay una tendencia de norte a sur. Pero cuidado: fuera del rango conocido, un árbol repite el valor de la orilla.
+      PROFESOR: Una sola cuadrícula es una sola prueba, y su origen es arbitrario. En la siguiente lo repetimos con diez.
+  - t: salida
+    titulo: Diez cuadrículas y ocho regiones nuevas
+    cod: 16_origenes
+    fs: 17
+    puntos:
+      - Con las variables propias, el **empate** se confirma
+      - "Con coordenadas gana en **10 de 10**: 0.54 contra 0.39"
+      - "En una **región nueva**, la ventaja casi desaparece: 0.36 contra 0.34"
+    d: |
+      PREGUNTA AL GRUPO: ¿Por qué las coordenadas ayudan tanto en los bloques y casi nada en una región completa?
+
+      RESPUESTA ESPERADA: Los bloques de prueba tienen otros alrededor y el modelo interpola. En una región nueva no hay alrededor, y un árbol repite el valor de la orilla.
+
+      PROFESOR: No pregunten si las coordenadas son buenas o malas. Pregunten dónde se va a usar el modelo.
   - t: salida
     titulo: "Fuga de información: el rezago de la respuesta"
     cod: 16_fuga
@@ -120,10 +134,10 @@ diapositivas:
       ACTIVIDAD (12 min): El 2 contrasta un bosque y una regresión fuera de rango. El 4 pide decidir si una variable es fuga o no.
   - t: cierre
     puntos:
-      - Al azar ganan los ensambles; por bloques, **empate**
+      - "Con las mismas variables, por bloques hay **empate**"
+      - Las coordenadas ayudan si hay **datos alrededor**
       - El territorio hay que **dárselo** al modelo como variables
       - "Pregunta contra la fuga: ¿la tendré **al predecir**?"
-      - Los residuos **siguen agrupados**
       - Evalúe la importancia por **grupos** de variables
     siguiente: "Capítulo 17 · Agrupamiento de pacientes y de territorios."
     d: |

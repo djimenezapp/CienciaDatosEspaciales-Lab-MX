@@ -99,7 +99,7 @@ diapositivas:
         - [Regresión lineal, "0.39", "–"]
         - [LightGBM, "0.36", "0.40"]
         - [Red neuronal, "0.37", "**0.44**"]
-    nota: "R² por bloques de 300 km. LightGBM con coordenadas llegó a **0.45** en el capítulo 16."
+    nota: "R² por bloques de 300 km. LightGBM con coordenadas llegó a **0.45** en el capítulo 16. La mejora del grafo se repite en **6 de 6** cuadrículas."
     d: |
       PROFESOR: El grafo ayuda: sube de 0.37 a 0.44. Es la mejor de esta tabla por poco y no es la mejor del libro. Con 2 456 renglones, sería razonable quedarse con algo más simple.
   - t: tarjetas
